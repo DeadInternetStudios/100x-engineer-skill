@@ -269,7 +269,8 @@ test('a home folder that cannot be written is said so, and nothing is changed', 
   try {
     const failed = run(box, npx);
     assert.equal(failed.code, 1, failed.out);
-    assert.match(failed.err, /^100x: could not start the install in \S+\.100x: .* Nothing was changed\. Make that folder writable, or name another one with --home\./);
+    assert.match(failed.err, /^100x: could not start the install in \S+\.100x: .* Nothing was changed\. Name another folder with --home\.$/m);
+    assert.doesNotMatch(failed.err, /writable/, 'the way out is said once');
   } finally {
     fs.chmodSync(w.home, 0o755);
   }
