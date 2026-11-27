@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import test, { mock } from 'node:test';
-import { copyPackage } from '../lib/package-copy.mjs';
+import { copyPackage, lockInstall } from '../lib/package-copy.mjs';
 import { runProgram } from '../lib/proc.mjs';
 import { BASH, cli, noFileLinks, ROOT, sandbox, symlink } from './helpers.mjs';
 
@@ -257,25 +257,44 @@ test('a copy that cannot be made says why and leaves what was there', { skip: no
   box.cleanup();
 });
 
-test('a copy that fails half way leaves the old copy whole', { skip: WINDOWS || process.getuid?.() === 0 ? 'a read-only folder does not stop an administrator, and Windows has no mode bits' : false }, () => {
+const NO_MODE_BITS = WINDOWS || process.getuid?.() === 0 ? 'a read-only file does not stop an administrator, and Windows has no mode bits' : false;
+
+test('a home folder that cannot be written is said so, and nothing is changed', { skip: NO_MODE_BITS }, () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  run(box, npx);
+  const old = fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8');
+  fs.chmodSync(w.home, 0o555);
+  try {
+    const failed = run(box, npx);
+    assert.equal(failed.code, 1, failed.out);
+    assert.match(failed.err, /^100x: could not start the install in \S+\.100x: .* Nothing was changed\. Make that folder writable, or name another one with --home\./);
+  } finally {
+    fs.chmodSync(w.home, 0o755);
+  }
+  assert.equal(fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8'), old);
+  assert.deepEqual(list(w.home).filter((name) => /^pkg\.|\.lock/.test(name)), []);
+  box.cleanup();
+});
+
+test('a copy that fails half way leaves the old copy whole and no half made one', { skip: NO_MODE_BITS }, () => {
   const box = sandbox();
   const npx = npxCopy(box);
   const w = where(box);
   run(box, npx);
   const newer = npxCopy(box, 'b2c3d4e5f6071829');
-  fs.appendFileSync(path.join(newer.dir, 'README.md'), '\nA newer line.\n');
-  const old = fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8');
-  fs.chmodSync(w.home, 0o555);
-  try {
-    const failed = run(box, newer);
-    assert.equal(failed.code, 1, failed.out);
-    assert.match(failed.err, /^100x: could not copy the package to \S+pkg: /);
-    assert.match(failed.err, /The install that was there is untouched\./);
-  } finally {
-    fs.chmodSync(w.home, 0o755);
-  }
-  assert.equal(fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8'), old);
-  assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), []);
+  const unreadable = path.join(newer.dir, 'skills', '100x-status', 'SKILL.md');
+  fs.appendFileSync(unreadable, '\nA newer line.\n');
+  fs.chmodSync(unreadable, 0o000);
+  const old = fs.readFileSync(path.join(w.copy, 'skills', '100x-status', 'SKILL.md'), 'utf8');
+  const failed = run(box, newer);
+  fs.chmodSync(unreadable, 0o644);
+  assert.equal(failed.code, 1, failed.out);
+  assert.match(failed.err, /^100x: could not copy the package to \S+pkg: /);
+  assert.match(failed.err, /The install that was there is untouched\./);
+  assert.equal(fs.readFileSync(path.join(w.copy, 'skills', '100x-status', 'SKILL.md'), 'utf8'), old);
+  assert.deepEqual(list(w.home).filter((name) => /^pkg\.|\.lock/.test(name)), [], 'no staging folder and no lock is left');
   box.cleanup();
 });
 
@@ -302,6 +321,57 @@ test('a swap that fails on its second rename puts the old copy back', () => {
   }
   assert.equal(fs.readFileSync(path.join(home, 'pkg', 'lib', 'a.mjs'), 'utf8'), 'old', 'the old copy is back, whole');
   assert.deepEqual(list(home), ['pkg'], 'no half made copy and no moved-aside copy is left');
+  box.cleanup();
+});
+
+const done = (child) => new Promise((resolve) => {
+  let out = '';
+  let err = '';
+  child.stdout.on('data', (chunk) => { out += chunk; });
+  child.stderr.on('data', (chunk) => { err += chunk; });
+  child.on('close', (code) => resolve({ code, out, err }));
+});
+
+test('two installs started at once, from two npm caches, leave one whole install', async () => {
+  for (let round = 1; round <= 2; round += 1) {
+    const box = sandbox();
+    const w = where(box);
+    const copies = [npxCopy(box, 'aaaaaaaaaaaaaaaa'), npxCopy(box, 'bbbbbbbbbbbbbbbb')];
+    const results = await Promise.all(copies.map((npx) => done(spawn(process.execPath, [npx.bin, 'install', '--no-unslop'], { env: { ...process.env, ...box.env }, cwd: box.project }))));
+    for (const result of results) assert.equal(result.code, 0, `round ${round}: ${result.out}${result.err}`);
+    assert.deepEqual(list(w.home).filter((name) => /^pkg\.|\.lock/.test(name)), [], 'no half made copy and no lock is left');
+    assert.ok(fs.existsSync(path.join(w.copy, 'lib', 'commands', 'install.mjs')));
+    const checks = JSON.parse(cli(['doctor', '--json'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') }).out);
+    assert.deepEqual(checks.filter((c) => c.status === 'fail'), []);
+    box.cleanup();
+  }
+});
+
+test('the install lock waits for a run that is there, takes over one that is gone, and gives up the home it made when nothing came into it', () => {
+  const box = sandbox();
+  const home = path.join(box.home, 'made-here', '.100x');
+  const said = mock.method(console, 'error', () => {});
+  try {
+    const first = lockInstall(home);
+    assert.deepEqual(first.made, [home], 'the lock made the home folder, so the copy records it');
+    assert.equal(fs.readFileSync(path.join(home, 'install.lock', 'pid'), 'utf8'), String(process.pid));
+    assert.throws(() => lockInstall(home, { waitMs: 600 }), /another 100x install has held \S+install\.lock for \d+ seconds \(process \d+\)\. If none is running, remove that folder and run again\./);
+    assert.match(said.mock.calls[0].arguments[0], /^Another 100x install is running \(process \d+\)\. Waiting for it to finish\.$/);
+    first.release();
+    assert.ok(!fs.existsSync(home), 'a home that the lock made and the copy did not use is not left empty');
+
+    // A process that has ended, the way a crash or Ctrl-C leaves its lock.
+    const ended = spawnSync(process.execPath, ['-e', '']);
+    fs.mkdirSync(path.join(home, 'install.lock'), { recursive: true });
+    fs.writeFileSync(path.join(home, 'install.lock', 'pid'), String(ended.pid));
+    const second = lockInstall(home, { waitMs: 600 });
+    assert.deepEqual(second.made, [], 'the home was there already');
+    assert.equal(fs.readFileSync(path.join(home, 'install.lock', 'pid'), 'utf8'), String(process.pid));
+    second.release();
+    assert.deepEqual(list(home), [], 'the lock folder is gone');
+  } finally {
+    said.mock.restore();
+  }
   box.cleanup();
 });
 
