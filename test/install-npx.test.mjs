@@ -75,6 +75,7 @@ test('run again, the copy and every link are unchanged, and a changed package re
   // A newer package, laid out as npx would in another folder, because `npx 100x@latest` is another cache entry.
   const newer = npxCopy(box, 'b2c3d4e5f6071829');
   fs.appendFileSync(path.join(newer.dir, 'skills', '100x-status', 'SKILL.md'), '\nA line from the newer package.\n');
+  fs.writeFileSync(path.join(w.copy, 'lib', 'dropped-in-the-newer-package.mjs'), '// a file the older package had\n');
   const updated = run(box, newer, '--json');
   assert.equal(updated.code, 0, updated.err);
   assert.equal(events(updated)[0].kind, 'copy');
@@ -83,6 +84,7 @@ test('run again, the copy and every link are unchanged, and a changed package re
   assert.match(fs.readFileSync(path.join(w.skills, '100x-status', 'SKILL.md'), 'utf8'), /A line from the newer package\./, 'the skills read the new copy');
   if (!WINDOWS) assert.equal(linkOf(), before);
   assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), [], 'no half made copy is left beside it');
+  assert.ok(!fs.existsSync(path.join(w.copy, 'lib', 'dropped-in-the-newer-package.mjs')), 'the copy is replaced as a whole, so a file the new package dropped is gone');
   box.cleanup();
 });
 
@@ -133,6 +135,30 @@ test('scripts/install.sh from a clone links to the clone and makes no copy', () 
   assert.equal(fs.realpathSync(path.join(w.skills, '100x')), fs.realpathSync(path.join(ROOT, 'skills', '100x')));
   const record = JSON.parse(fs.readFileSync(path.join(w.home, 'install.json'), 'utf8'));
   assert.equal(record.package, undefined);
+  box.cleanup();
+});
+
+test('npx after a clone install is not finished and says to use --force, and --force makes it whole and uninstall gives the clone back', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  assert.equal(cli(['install', '--no-unslop'], { env: box.env }).code, 0);
+  const clone = fs.realpathSync(path.join(ROOT, 'skills', '100x-status'));
+  const refused = run(box, npx, '--no-unslop');
+  assert.equal(refused.code, 1);
+  assert.match(refused.out, /Not finished\.\nLinks that point somewhere else, such as a clone or an older install: \d+\./);
+  assert.doesNotMatch(refused.out, /Installed\./);
+  assert.match(refused.out, /fix: Run `100x install --force`\./, 'the doctor names the command that works, not the one just run');
+  assert.equal(fs.realpathSync(path.join(w.skills, '100x-status')), clone, 'the link was left as it was');
+
+  const forced = run(box, npx, '--no-unslop', '--force');
+  assert.equal(forced.code, 0, forced.out + forced.err);
+  assert.match(forced.out, /^Installed\./m);
+  assert.ok(inside(path.join(w.skills, '100x-status'), w.copy));
+
+  const gone = cli(['install', '--uninstall'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') });
+  assert.equal(gone.code, 0, gone.err);
+  assert.equal(fs.realpathSync(path.join(w.skills, '100x-status')), clone, 'the link that was there before comes back');
   box.cleanup();
 });
 

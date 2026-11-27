@@ -133,6 +133,8 @@ test('a real folder in the way is never replaced, even with --force, and the res
   const result = install(box, '--force');
   assert.equal(result.code, 1);
   assert.match(result.out, /blocked/);
+  assert.match(result.out, /Not finished\.\nReal files or folders in the way: 1\. They are never replaced, even with `--force`\./);
+  assert.doesNotMatch(result.out, /Installed\./, 'an install that left a core link alone does not say it installed');
   assert.equal(fs.readFileSync(path.join(where.skills, '100x', 'notes.txt'), 'utf8'), 'mine');
   if (WINDOWS) assert.ok(fs.existsSync(path.join(where.global, 'bin', '100x.cmd')));
   else assert.ok(fs.lstatSync(path.join(where.global, 'bin', '100x')).isSymbolicLink());
@@ -150,7 +152,12 @@ test('a link that points elsewhere is a conflict until --force, and uninstall re
   const refused = install(box);
   assert.equal(refused.code, 1);
   assert.match(refused.out, /already points to .*other-setup/);
+  assert.match(refused.out, /Not finished\.\nLinks that point somewhere else, such as a clone or an older install: 1\. They were left as they were\. Run the same command again with `--force`/);
+  assert.doesNotMatch(refused.out, /Installed\./, 'a conflict is not an install');
   assert.equal(fs.realpathSync(path.join(where.skills, '100x')), fs.realpathSync(other));
+  const row = JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env }).out).find((c) => c.name === 'skill 100x');
+  assert.equal(row.status, 'fail');
+  assert.match(row.fix, /^Run `100x install --force`\./, 'the plain command would only repeat the conflict');
 
   const forced = install(box, '--force');
   assert.equal(forced.code, 0, forced.out + forced.err);
