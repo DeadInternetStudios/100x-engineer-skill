@@ -52,3 +52,16 @@ ts	id	event	commit	hash	note	result
 2026-11-27T18:24:34Z	writes-only-its-roots	run	87023b3	3ae5c79a942e137f	exit 0, 0.3 s	holds
 2026-11-27T18:24:35Z	failed-copy-leaves-old-install	run	87023b3	3ae5c79a942e137f	exit 0, 0.6 s	holds
 2026-11-27T18:24:35Z	uninstall-twice-changes-nothing	run	87023b3	3ae5c79a942e137f	exit 0, 0.4 s	holds
+2026-11-27T18:25:41Z	survives-wipe	run	393e381	3ae5c79a942e137f	exit 0, 0.3 s	holds
+2026-11-27T18:25:41Z	no-cache-links	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:41Z	links-into-copy	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:41Z	copy-whole	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:42Z	clone-leaves-pkg	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:42Z	dry-run-writes-nothing	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:42Z	rerun-changes-nothing	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:42Z	uninstall-restores	run	393e381	3ae5c79a942e137f	exit 0, 0.3 s	holds
+2026-11-27T18:25:42Z	ends-honestly	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:43Z	keeps-owners-files	run	393e381	3ae5c79a942e137f	exit 0, 0.3 s	holds
+2026-11-27T18:25:43Z	writes-only-its-roots	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:43Z	failed-copy-leaves-old-install	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
+2026-11-27T18:25:43Z	uninstall-twice-changes-nothing	run	393e381	3ae5c79a942e137f	exit 0, 0.3 s	holds
