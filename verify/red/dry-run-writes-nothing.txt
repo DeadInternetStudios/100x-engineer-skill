@@ -3,7 +3,7 @@ Changed: lib/commands/install.mjs
 Command: node verify/lifecycle.mjs --steps dry-npx-v2 --depth 1 --property dry-run-writes-nothing
 Exit code: 1
 
-Install lifecycle. 1 steps (dry-npx-v2), every sequence of up to 1, 1 real steps run in 1.7 s, the result kept from 2026-11-27T18:09:07.049Z for these exact files (--fresh runs the search again).
+Install lifecycle. 1 steps (dry-npx-v2), every sequence of up to 1, 1 real steps run in 1.3 s, the result kept from 2026-11-27T18:33:39.802Z for these exact files (--fresh runs the search again).
 BOUNDED. Sequences stop at 1 steps, so a pass means no property broke in any of them, not that none can break in a longer one.
   assumes one user on one machine, one install at a time (two at once is the lock, which a test covers)
   assumes the package is this repo's own files in two versions, v1 and v2, and the clone is v1; both are laid out as npx lays them out
@@ -11,3 +11,19 @@ BOUNDED. Sequences stop at 1 steps, so a pass means no property broke in any of 
   assumes macOS or Linux paths, no Windows
   assumes the owner changes nothing in the home folder while a step runs, and the folder run from stays empty
 FAIL  dry-run-writes-nothing. a dry run changed .100x, .100x/pkg, .100x/pkg/LICENSE and 254 more. After: dry-npx-v2.
+
+---
+
+Seeded defect in a throwaway copy of HEAD: a dry run of an uninstall still removes the install record.
+Changed: lib/install.mjs
+Command: node verify/lifecycle.mjs --steps npx-v2,dry-uninstall --depth 2 --property dry-run-writes-nothing
+Exit code: 1
+
+Install lifecycle. 2 steps (npx-v2, dry-uninstall), every sequence of up to 2, 6 real steps run in 2.6 s, the result kept from 2026-11-27T18:34:17.850Z for these exact files (--fresh runs the search again).
+BOUNDED. Sequences stop at 2 steps, so a pass means no property broke in any of them, not that none can break in a longer one.
+  assumes one user on one machine, one install at a time (two at once is the lock, which a test covers)
+  assumes the package is this repo's own files in two versions, v1 and v2, and the clone is v1; both are laid out as npx lays them out
+  assumes no crash between the two renames of a swap (a test covers it)
+  assumes macOS or Linux paths, no Windows
+  assumes the owner changes nothing in the home folder while a step runs, and the folder run from stays empty
+FAIL  dry-run-writes-nothing. a dry run changed .100x/install.json. After: npx-v2 > dry-uninstall.

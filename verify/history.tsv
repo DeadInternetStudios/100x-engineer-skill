@@ -65,3 +65,43 @@ ts	id	event	commit	hash	note	result
 2026-11-27T18:25:43Z	writes-only-its-roots	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
 2026-11-27T18:25:43Z	failed-copy-leaves-old-install	run	393e381	3ae5c79a942e137f	exit 0, 0.2 s	holds
 2026-11-27T18:25:43Z	uninstall-twice-changes-nothing	run	393e381	3ae5c79a942e137f	exit 0, 0.3 s	holds
+2026-11-27T18:33:28Z	dry-run-writes-nothing	amend	51f4b36	0352fca3e1566fbd	was {"property":"A dry run out of npm's npx folder leaves the home folder as it was, down to the bytes of every file.","covers":"lib/package-copy.mjs,lib/install.mjs,lib/commands/install.mjs,lib/install-record.mjs,lib/doctor.mjs,lib/links.mjs,lib/paths.mjs,lib/errors.mjs,lib/proc.mjs,lib/skill-hash.mjs,lib/companions.mjs,bin/100x.mjs,verify/lifecycle.mjs","command":"node verify/lifecycle.mjs --property dry-run-writes-nothing","level":"bounded"} evidence: .100x/review/findings.md round 1 S7: a dry uninstall was not a step of the search, so the sentence covered only the install; it holds, and the step was added	unchecked
+2026-11-27T18:41:12Z	survives-wipe	run	51f4b36	0352fca3e1566fbd	exit 0, 0.7 s	holds
+2026-11-27T18:41:13Z	no-cache-links	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:14Z	links-into-copy	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:14Z	copy-whole	run	51f4b36	0352fca3e1566fbd	exit 0, 0.8 s	holds
+2026-11-27T18:41:15Z	clone-leaves-pkg	run	51f4b36	0352fca3e1566fbd	exit 0, 0.7 s	holds
+2026-11-27T18:41:16Z	dry-run-writes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 0.8 s	holds
+2026-11-27T18:41:17Z	rerun-changes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 1 s	holds
+2026-11-27T18:41:18Z	uninstall-restores	run	51f4b36	0352fca3e1566fbd	exit 0, 0.7 s	holds
+2026-11-27T18:41:18Z	ends-honestly	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:19Z	keeps-owners-files	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:19Z	writes-only-its-roots	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:20Z	failed-copy-leaves-old-install	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:20Z	uninstall-twice-changes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:36Z	survives-wipe	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:37Z	no-cache-links	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:37Z	links-into-copy	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:38Z	copy-whole	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:39Z	clone-leaves-pkg	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:40Z	dry-run-writes-nothing	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:40Z	rerun-changes-nothing	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:41Z	uninstall-restores	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:41Z	ends-honestly	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:42Z	keeps-owners-files	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:43Z	writes-only-its-roots	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:43Z	failed-copy-leaves-old-install	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:44Z	uninstall-twice-changes-nothing	sync	51f4b36	0352fca3e1566fbd	read the change to verify/lifecycle.mjs since the last sync (steps dry-uninstall and repair-npx-v2 added, the repair step added to the copying steps): the search is wider and no judging rule of this row changed; lib and bin did not change; the row ran green on the new search and its red run was rerun	holds
+2026-11-27T18:41:55Z	survives-wipe	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:55Z	no-cache-links	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:56Z	links-into-copy	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:56Z	copy-whole	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:57Z	clone-leaves-pkg	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:57Z	dry-run-writes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:58Z	rerun-changes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:41:59Z	uninstall-restores	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:41:59Z	ends-honestly	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:42:00Z	keeps-owners-files	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:42:00Z	writes-only-its-roots	run	51f4b36	0352fca3e1566fbd	exit 0, 0.6 s	holds
+2026-11-27T18:42:01Z	failed-copy-leaves-old-install	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
+2026-11-27T18:42:01Z	uninstall-twice-changes-nothing	run	51f4b36	0352fca3e1566fbd	exit 0, 0.5 s	holds
