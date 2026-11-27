@@ -64,6 +64,7 @@ test('a fresh install links every skill, the CLI and the PATH entry, and the lin
   const where = layout(box);
   const result = install(box);
   assert.equal(result.code, 0, result.out + result.err);
+  assert.doesNotMatch(result.out, /Update with `npx/, 'a clone updates with git pull, so it is not told to update through npx');
   for (const name of SKILLS) assert.equal(fs.realpathSync(path.join(where.skills, name)), fs.realpathSync(path.join(ROOT, 'skills', name)));
   // Windows runs a program by its file name, so the CLI is a pair of launchers there, 100x.cmd and a script named 100x for Git Bash.
   if (WINDOWS) {

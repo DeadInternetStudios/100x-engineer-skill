@@ -35,7 +35,9 @@ test('out of the npx folder, install copies the package into the home folder and
   const w = where(box);
   const result = run(box, npx);
   assert.equal(result.code, 0, result.out + result.err);
-  assert.match(result.out, /^copy {3}created {8}\S+pkg {2}a copy of /m);
+  assert.match(result.out, /^copy {3}created {8}\S+pkg {2}a copy of the package in npm's npx cache, so the links do not depend on it$/m, 'the line names the cache, not its hash folder');
+  assert.doesNotMatch(result.out, /_npx/, 'the first minute does not print the hash folder of npm\'s cache');
+  assert.match(result.out, /^Update with `npx 100x@latest install`\. Remove with `100x install --uninstall`\.$/m, 'a copy install ends by saying how to update and remove it');
   assert.deepEqual(list(w.copy).filter((name) => ['node_modules', '.git', 'test'].includes(name)), [], 'the copy is the package and nothing else');
   assert.ok(fs.existsSync(path.join(w.copy, 'skills', '100x', 'SKILL.md')));
   if (!WINDOWS) assert.ok(fs.statSync(path.join(w.copy, 'bin', '100x.mjs')).mode & 0o100, 'the command keeps its executable bit');
