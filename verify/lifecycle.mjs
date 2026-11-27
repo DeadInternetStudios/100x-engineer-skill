@@ -249,7 +249,7 @@ function worker() {
 }
 
 // The search takes minutes, and every property of the ledger is judged by the same search. So the result is kept in verify/.cache
-// (not tracked), keyed by a hash of everything the search can see: the package files and this script. Any edit to either one
+// (not tracked), one file for each key, where the key is a hash of everything the search can see: the package files and this script. Any edit to either one
 // runs the search again, and --fresh runs it again on request.
 function cacheKey(names) {
   const hash = crypto.createHash('sha256');
@@ -302,7 +302,7 @@ async function main() {
   const only = arg('property');
   if (only && !PROPERTIES.includes(only)) { console.error(`no property called ${only}. The properties are ${PROPERTIES.join(', ')}`); process.exit(2); }
   const key = cacheKey(names);
-  const file = path.join(ROOT, 'verify', '.cache', 'lifecycle.json');
+  const file = path.join(ROOT, 'verify', '.cache', `lifecycle-${key.slice(0, 16)}.json`);
   let kept = null;
   try { kept = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* no kept result */ }
   const fresh = !flag('fresh') && kept?.key === key ? null : await search(names);
