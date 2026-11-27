@@ -136,9 +136,14 @@ const STEPS = {
   },
   wipe: (c) => { fs.rmSync(c.cache, { recursive: true, force: true }); fs.mkdirSync(c.cache, { recursive: true }); return { code: 0, signal: null, out: '', err: '', ms: 0 }; },
   uninstall: (c) => run(c, linkedBin(c) ?? cloneBin(c), ['install', '--uninstall']),
+  // The owner deleted pkg by hand, or a crash lost it, and runs the install line again.
+  'repair-npx-v2': (c) => {
+    fs.rmSync(path.join(c.home, '.100x', 'pkg'), { recursive: true, force: true });
+    return run(c, stage(c, 'v2'), ['install']);
+  },
   'dry-uninstall': (c) => run(c, linkedBin(c) ?? cloneBin(c), ['install', '--uninstall', '--dry-run']),
 };
-const COPYING = { 'npx-v1': 'v1', 'npx-v2': 'v2', 'npx-v2-force': 'v2', copy: 'v1' };
+const COPYING = { 'npx-v1': 'v1', 'npx-v2': 'v2', 'npx-v2-force': 'v2', 'repair-npx-v2': 'v2', copy: 'v1' };
 const REPEATABLE = new Set(['npx-v1', 'npx-v2', 'npx-v2-force', 'clone', 'copy']);
 
 function observe(c) {
