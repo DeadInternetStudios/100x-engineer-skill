@@ -308,6 +308,14 @@ You need Claude Code, Cursor or Codex, and Node.js 22 or newer.
 
 Choose one:
 
+**npx** (once the package is on npm as `100x`)
+
+```bash
+npx 100x install
+```
+
+It copies the package to `~/.100x/pkg` and links from there, so the install survives `rm -rf ~/.npm`. Update with `npx 100x@latest install`.
+
 **npm**
 
 ```bash

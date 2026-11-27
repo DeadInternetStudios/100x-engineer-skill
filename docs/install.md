@@ -4,7 +4,7 @@ The short version is in the [README](../README.md#install). This page has every 
 
 100x is two parts. The skills are folders an agent reads. They call one command line tool, `100x`, for what a prompt cannot do: the clock, the screenshots, the judge, the checks and the report. Both parts are in this repo. You need Node 22 or newer. Playwright is found in the project or in `~/.100x`. If neither has it, `100x browsers` installs it into `~/.100x`.
 
-There are three ways in. The first gives you everything and is the one this repo is tested on.
+There are four ways in. The first gives you everything and is the one this repo is tested on.
 
 ### From a clone
 
@@ -24,6 +24,24 @@ The installer makes symlinks, a few small files and the folders for them, and no
 
 Run it again any time. It reports `unchanged` for what is already right. It never replaces a real folder or file, and it replaces a link that points elsewhere only with `--force`. A `git pull` in this repo updates the install because everything is a link.
 
+### With npx, no clone and nothing to keep
+
+This works once the package is published to npm as `100x`.
+
+```bash
+npx 100x install
+```
+
+`npx` unpacks the package into npm's cache (`<npm cache>/_npx/<hash>/node_modules/100x`) for that one run. That folder is npm's, and `rm -rf ~/.npm` or a cleaner app empties it. Links into it would then point at nothing. So the installer notices where it is running from, copies the package to `~/.100x/pkg` (inside `X100_HOME` when you set one) and links from there. The skills, the `100x` command and `100x doctor` all read that copy, and they keep working after npm's cache is gone.
+
+The copy holds what npm publishes (`package.json`, the README, the LICENSE and the folders listed in `files`) and nothing else. It is swapped in as a whole, so `pkg` is the old package or the new one and never half of either. If the copy fails, the install that was there stays as it was, and the message says why.
+
+To update, run `npx 100x@latest install`. The copy is replaced in place and the links, which point at `~/.100x/pkg`, do not change. Run it again with the same package and everything reports `unchanged`. `100x install --uninstall` removes the copy and, when the install made `~/.100x`, the folder too. A `pkg` the install did not make is left alone.
+
+`npx` is the only launcher the installer detects by itself. For `pnpm dlx`, `bunx` or `yarn dlx`, pass `--copy`: `pnpm dlx 100x install --copy`. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone.
+
+What has not been measured: Windows, `bunx` and `yarn dlx` were not run, and `npx 100x@latest` was run against an offline tarball, not against the registry.
+
 ### With npm, no clone
 
 ```bash
@@ -31,7 +49,9 @@ npm install -g github:DeadInternetStudios/100x-engineer-skill
 100x install
 ```
 
-The first line puts the tool on your PATH, with the skills inside the package. The second does what the installer above does, from there. `npm update -g` replaces the package, so run `100x install` again after it.
+The first line puts the tool on your PATH, with the skills inside the package. The second does what the installer above does, from there. `npm update -g` replaces the package, so run `100x install` again after it. This links to npm's global folder, which is not a cache and stays.
+
+The package was called `100x-engineer-skill` before it was `100x`. A global install of the old name owns the `100x` command, so a global install of the new package (`npm install -g 100x` or the line above) stops with `EEXIST` until you run `npm uninstall -g 100x-engineer-skill`.
 
 ### On Windows
 

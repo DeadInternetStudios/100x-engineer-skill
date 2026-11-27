@@ -1,0 +1,261 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { runProgram } from '../lib/proc.mjs';
+import { cli, noFileLinks, ROOT, sandbox } from './helpers.mjs';
+
+const WINDOWS = process.platform === 'win32';
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const SKILLS = fs.readdirSync(path.join(ROOT, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'skills', d.name, 'SKILL.md'))).map((d) => d.name).sort();
+
+// npx unpacks a package into <npm cache>/_npx/<hash>/node_modules/<name> and runs it there. This is a copy of the package laid out the same
+// way, made without the code under test: the entries of `files`, and the three files npm always ships.
+function npxCopy(box, hash = 'a1b2c3d4e5f60718') {
+  const dir = path.join(box.dir, 'npm-cache', '_npx', hash, 'node_modules', pkg.name);
+  for (const entry of ['package.json', 'README.md', 'LICENSE', ...pkg.files]) {
+    if (!fs.existsSync(path.join(ROOT, entry))) continue;
+    fs.mkdirSync(path.dirname(path.join(dir, entry)), { recursive: true });
+    fs.cpSync(path.join(ROOT, entry), path.join(dir, entry), { recursive: true });
+  }
+  return { dir, bin: path.join(dir, 'bin', '100x.mjs'), cache: path.join(box.dir, 'npm-cache') };
+}
+
+const where = (box) => ({ home: path.join(box.home, '.100x'), copy: path.join(box.home, '.100x', 'pkg'), skills: path.join(box.home, '.agents', 'skills'), bin: path.join(box.home, '.local', 'bin') });
+const run = (box, npx, ...args) => cli(['install', ...args], { env: box.env, bin: npx.bin });
+const events = (result) => JSON.parse(result.out).events;
+const list = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []);
+const inside = (child, parent) => !path.relative(fs.realpathSync(parent), fs.realpathSync(child)).startsWith('..');
+
+test('out of the npx folder, install copies the package into the home folder and links from the copy, and the install outlives that folder', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  const result = run(box, npx);
+  assert.equal(result.code, 0, result.out + result.err);
+  assert.match(result.out, /^copy {3}created {8}\S+pkg {2}a copy of /m);
+  assert.deepEqual(list(w.copy).filter((name) => ['node_modules', '.git', 'test'].includes(name)), [], 'the copy is the package and nothing else');
+  assert.ok(fs.existsSync(path.join(w.copy, 'skills', '100x', 'SKILL.md')));
+  if (!WINDOWS) assert.ok(fs.statSync(path.join(w.copy, 'bin', '100x.mjs')).mode & 0o100, 'the command keeps its executable bit');
+  for (const name of [...SKILLS, 'unslop-text']) {
+    assert.ok(fs.existsSync(path.join(w.skills, name, 'SKILL.md')), `${name} is linked`);
+    assert.ok(inside(path.join(w.skills, name), w.copy), `${name} points into the copy`);
+  }
+  if (!WINDOWS) assert.ok(inside(path.join(w.bin, '100x'), w.copy), 'the command points into the copy');
+  assert.equal(fs.readFileSync(path.join(w.home, 'repo'), 'utf8').trim(), fs.realpathSync.native(w.copy));
+  const record = JSON.parse(fs.readFileSync(path.join(w.home, 'install.json'), 'utf8'));
+  assert.equal(record.package, w.copy);
+  assert.ok(record.dirs.includes(w.home), 'the copy made the home folder, so the record says the install did');
+  assert.equal(record.links.filter((l) => l.target.includes('_npx')).length, 0, 'nothing is linked into the npx folder');
+
+  // The folder npx used is gone, as it is after `rm -rf ~/.npm`. Every link still resolves and the linked command still works.
+  fs.rmSync(path.join(npx.cache, '_npx'), { recursive: true, force: true });
+  for (const name of [...SKILLS, 'unslop-text']) assert.ok(fs.existsSync(path.join(w.skills, name, 'SKILL.md')), `${name} still resolves`);
+  const linked = runProgram(path.join(w.bin, WINDOWS ? '100x.cmd' : '100x'), ['doctor', '--json'], { encoding: 'utf8', env: { ...process.env, ...box.env } });
+  assert.equal(linked.status, 0, linked.stdout + linked.stderr);
+  const checks = JSON.parse(linked.stdout);
+  assert.deepEqual(checks.filter((c) => c.status === 'fail'), []);
+  assert.equal(checks.find((c) => c.name === 'skill 100x-status').status, 'ok');
+  box.cleanup();
+});
+
+test('run again, the copy and every link are unchanged, and a changed package replaces the copy in place', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  run(box, npx);
+  const linkOf = () => fs.readlinkSync(path.join(w.skills, '100x-status'));
+  const before = WINDOWS ? null : linkOf();
+  const same = run(box, npx, '--json');
+  assert.equal(same.code, 0, same.err);
+  assert.deepEqual([...new Set(events(same).filter((e) => e.kind !== 'path').map((e) => e.status))], ['unchanged']);
+
+  // A newer package, laid out as npx would in another folder, because `npx 100x@latest` is another cache entry.
+  const newer = npxCopy(box, 'b2c3d4e5f6071829');
+  fs.appendFileSync(path.join(newer.dir, 'skills', '100x-status', 'SKILL.md'), '\nA line from the newer package.\n');
+  const updated = run(box, newer, '--json');
+  assert.equal(updated.code, 0, updated.err);
+  assert.equal(events(updated)[0].kind, 'copy');
+  assert.equal(events(updated)[0].status, 'updated');
+  assert.deepEqual([...new Set(events(updated).filter((e) => e.kind === 'link').map((e) => e.status))], ['unchanged'], 'no link had to change');
+  assert.match(fs.readFileSync(path.join(w.skills, '100x-status', 'SKILL.md'), 'utf8'), /A line from the newer package\./, 'the skills read the new copy');
+  if (!WINDOWS) assert.equal(linkOf(), before);
+  assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), [], 'no half made copy is left beside it');
+  box.cleanup();
+});
+
+test('a dry run out of the npx folder writes nothing and plans the links into the copy', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  const before = list(box.home);
+  const dry = run(box, npx, '--dry-run', '--json');
+  assert.equal(dry.code, 0, dry.err);
+  assert.deepEqual(list(box.home), before, 'not even the copy is made');
+  const plan = events(dry);
+  assert.equal(plan[0].kind, 'copy');
+  assert.equal(plan[0].status, 'would create');
+  assert.equal(plan[0].path, w.copy);
+  const links = plan.filter((e) => e.kind === 'link' && e.status === 'would link');
+  assert.ok(links.length >= SKILLS.length + 1);
+  for (const e of links.filter((l) => l.path.startsWith(w.skills))) assert.ok(e.detail.startsWith(w.copy), `${e.path} would point into the copy, not ${e.detail}`);
+  assert.equal(links.filter((e) => e.detail.includes('_npx')).length, 0, 'no planned link points into the npx folder');
+  box.cleanup();
+});
+
+test('--copy copies from a clone too, copies the package and not the clone, and does nothing when already running from the copy', () => {
+  const box = sandbox();
+  const w = where(box);
+  const first = cli(['install', '--copy', '--no-unslop', '--json'], { env: box.env });
+  assert.equal(first.code, 0, first.err);
+  assert.equal(events(first)[0].status, 'created');
+  assert.deepEqual(list(w.copy).filter((name) => ['test', 'bench', 'docs', 'i18n', '.git', '.100x', 'node_modules'].includes(name)), [], 'the clone is not in the copy');
+  assert.ok(inside(path.join(w.skills, '100x'), w.copy));
+  const again = cli(['install', '--copy', '--no-unslop', '--json'], { env: box.env });
+  assert.equal(events(again)[0].status, 'unchanged');
+  const fromCopy = cli(['install', '--copy', '--no-unslop', '--json'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') });
+  assert.equal(fromCopy.code, 0, fromCopy.err);
+  assert.ok(!events(fromCopy).some((e) => e.kind === 'copy'), 'the copy is not copied onto itself');
+  box.cleanup();
+});
+
+test('a clone install links to the clone and makes no copy', () => {
+  const box = sandbox();
+  const w = where(box);
+  const result = cli(['install', '--no-unslop', '--json'], { env: box.env });
+  assert.equal(result.code, 0, result.err);
+  assert.ok(!events(result).some((e) => e.kind === 'copy'));
+  assert.ok(!fs.existsSync(w.copy));
+  assert.equal(fs.realpathSync(path.join(w.skills, '100x')), fs.realpathSync(path.join(ROOT, 'skills', '100x')));
+  const record = JSON.parse(fs.readFileSync(path.join(w.home, 'install.json'), 'utf8'));
+  assert.equal(record.package, undefined);
+  box.cleanup();
+});
+
+test('uninstall, from the copy itself, takes the copy and the home folder away and leaves what it did not make', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  run(box, npx);
+  const gone = cli(['install', '--uninstall', '--json'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') });
+  assert.equal(gone.code, 0, gone.err);
+  assert.ok(events(gone).some((e) => e.kind === 'copy' && e.status === 'removed' && e.path === w.copy));
+  assert.ok(!fs.existsSync(w.home), 'the home folder the install made is gone');
+
+  // A `pkg` that the install did not make is not its to remove, and neither is a path that an edited record names.
+  const other = sandbox();
+  const o = where(other);
+  fs.mkdirSync(o.copy, { recursive: true });
+  fs.writeFileSync(path.join(o.copy, 'mine.txt'), 'not made by the install\n');
+  assert.equal(cli(['install', '--no-unslop'], { env: other.env }).code, 0);
+  const undone = cli(['install', '--uninstall', '--json'], { env: other.env });
+  assert.equal(undone.code, 0, undone.err);
+  assert.equal(fs.readFileSync(path.join(o.copy, 'mine.txt'), 'utf8'), 'not made by the install\n');
+  assert.ok(!events(undone).some((e) => e.kind === 'copy'), 'nothing is recorded, so nothing is said');
+
+  const edited = sandbox();
+  const e = where(edited);
+  const precious = path.join(edited.dir, 'precious');
+  fs.mkdirSync(precious);
+  fs.writeFileSync(path.join(precious, 'keep.txt'), 'keep\n');
+  assert.equal(cli(['install', '--no-unslop'], { env: edited.env }).code, 0);
+  const file = path.join(e.home, 'install.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), package: precious }));
+  const refused = cli(['install', '--uninstall', '--json'], { env: edited.env });
+  assert.equal(refused.code, 0, refused.err);
+  assert.ok(events(refused).some((ev) => ev.kind === 'copy' && ev.status === 'kept'));
+  assert.equal(fs.readFileSync(path.join(precious, 'keep.txt'), 'utf8'), 'keep\n');
+  for (const b of [box, other, edited]) b.cleanup();
+});
+
+test('a copy that cannot be made says why and leaves what was there', { skip: noFileLinks }, () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  fs.mkdirSync(w.home, { recursive: true });
+  const elsewhere = path.join(box.dir, 'elsewhere');
+  fs.mkdirSync(elsewhere);
+  fs.symlinkSync(elsewhere, w.copy, 'dir');
+  const linked = run(box, npx);
+  assert.equal(linked.code, 1);
+  assert.match(linked.err, /pkg is a symbolic link, so the package would be copied through it\. Remove the link and run again\./);
+  assert.deepEqual(list(elsewhere), [], 'nothing was written through the link');
+  fs.unlinkSync(w.copy);
+  fs.writeFileSync(w.copy, 'a file\n');
+  const file = run(box, npx);
+  assert.equal(file.code, 1);
+  assert.match(file.err, /pkg is a file, so the package cannot be copied there\./);
+  fs.unlinkSync(w.copy);
+  fs.rmSync(w.home, { recursive: true });
+  fs.writeFileSync(w.home, 'a file\n');
+  const home = run(box, npx);
+  assert.equal(home.code, 1);
+  assert.match(home.err, /is a file, so the 100x home folder cannot be made there\./);
+  box.cleanup();
+});
+
+test('a copy that fails half way leaves the old copy whole', { skip: WINDOWS || process.getuid?.() === 0 ? 'a read-only folder does not stop an administrator, and Windows has no mode bits' : false }, () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  run(box, npx);
+  const newer = npxCopy(box, 'b2c3d4e5f6071829');
+  fs.appendFileSync(path.join(newer.dir, 'README.md'), '\nA newer line.\n');
+  const old = fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8');
+  fs.chmodSync(w.home, 0o555);
+  try {
+    const failed = run(box, newer);
+    assert.equal(failed.code, 1, failed.out);
+    assert.match(failed.err, /^100x: could not copy the package to \S+pkg: /);
+    assert.match(failed.err, /The install that was there is untouched\./);
+  } finally {
+    fs.chmodSync(w.home, 0o755);
+  }
+  assert.equal(fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8'), old);
+  assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), []);
+  box.cleanup();
+});
+
+test('a run that stopped between the two renames is put right by the next one', () => {
+  const box = sandbox();
+  const npx = npxCopy(box);
+  const w = where(box);
+  run(box, npx);
+  fs.renameSync(w.copy, `${w.copy}.old-4242`);
+  fs.mkdirSync(`${w.copy}.new-4242`);
+  fs.writeFileSync(path.join(`${w.copy}.new-4242`, 'half.txt'), 'half a copy\n');
+  const next = run(box, npx, '--json');
+  assert.equal(next.code, 0, next.err);
+  assert.equal(events(next)[0].status, 'unchanged', 'the old copy was put back, and it is the same package');
+  assert.deepEqual(list(w.home).filter((name) => /^pkg/.test(name)), ['pkg']);
+  box.cleanup();
+});
+
+test('a real npm exec of the packed package installs it, and the install outlives npm\'s cache', { skip: WINDOWS ? 'npm exec unpacks differently on Windows, which was not measured' : false }, () => {
+  const box = sandbox();
+  const packed = runProgram('npm', ['pack', '--pack-destination', box.dir, '--ignore-scripts', '--json'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(packed.status, 0, packed.stderr);
+  const tarball = path.join(box.dir, JSON.parse(packed.stdout)[0].filename);
+  const cache = path.join(box.dir, 'npm-cache');
+  const env = { ...process.env, ...box.env, npm_config_cache: cache, npm_config_update_notifier: 'false', npm_config_fund: 'false', npm_config_audit: 'false' };
+  const w = where(box);
+  const exec = runProgram('npm', ['exec', '--offline', '--yes', `--package=${tarball}`, '--', '100x', 'install'], { encoding: 'utf8', env, cwd: box.project });
+  assert.equal(exec.status, 0, exec.stdout + exec.stderr);
+  assert.match(exec.stdout, /^copy {3}created /m);
+  assert.ok(fs.readdirSync(path.join(cache, '_npx')).length >= 1, 'npm did unpack the package into its npx folder');
+  for (const name of SKILLS) assert.ok(inside(path.join(w.skills, name), w.copy), `${name} points into the copy`);
+
+  fs.rmSync(path.join(cache, '_npx'), { recursive: true, force: true });
+  for (const name of SKILLS) assert.ok(fs.existsSync(path.join(w.skills, name, 'SKILL.md')), `${name} resolves once npm's cache is gone`);
+  const version = runProgram(path.join(w.bin, '100x'), ['version'], { encoding: 'utf8', env: { ...process.env, ...box.env } });
+  assert.equal(version.status, 0, version.stderr);
+  assert.ok(version.stdout.trim().startsWith(pkg.version));
+  const doctor = runProgram(path.join(w.bin, '100x'), ['doctor', '--json'], { encoding: 'utf8', env: { ...process.env, ...box.env } });
+  assert.deepEqual(JSON.parse(doctor.stdout).filter((c) => c.status === 'fail'), []);
+
+  // A second npx run, in an npm cache of its own as `npx 100x@latest` would use, changes nothing.
+  const second = runProgram('npm', ['exec', '--offline', '--yes', `--package=${tarball}`, '--', '100x', 'install', '--json'], { encoding: 'utf8', env: { ...env, npm_config_cache: path.join(box.dir, 'npm-cache-2') }, cwd: box.project });
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.deepEqual([...new Set(JSON.parse(second.stdout).events.filter((e) => e.kind !== 'path').map((e) => e.status))], ['unchanged']);
+  box.cleanup();
+});

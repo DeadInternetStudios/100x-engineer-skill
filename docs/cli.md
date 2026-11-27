@@ -44,6 +44,7 @@ Back to the [README](../README.md).
 
 ```text
 ~/.100x/                 global: bin/100x, repo, config.json, profile.md, runs.jsonl, morning/, install.json
+  pkg/                   a copy of the package, made by `npx 100x install` or `100x install --copy`; the links point here
 <project>/.100x/         per project, kept out of git
   project.md             brief, Asks ledger, moment, must not break, stack
   decisions.tsv          one row per decision

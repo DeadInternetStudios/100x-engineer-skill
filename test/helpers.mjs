@@ -38,8 +38,9 @@ export function sandbox() {
 const HELPER_ENV = /^X100_(MODEL|PROVIDER|EFFORT|TASK|BRIEF|FINDINGS|ROOT|OPT_\w+)$/;
 const inherited = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !HELPER_ENV.test(name)));
 
-export function cli(args, { cwd = ROOT, env = {} } = {}) {
-  const result = spawnSync(process.execPath, [BIN, ...args], { cwd, env: { ...inherited(), ...env }, encoding: 'utf8' });
+// `bin` runs another copy of the CLI, such as the package as npx unpacks it.
+export function cli(args, { cwd = ROOT, env = {}, bin = BIN } = {}) {
+  const result = spawnSync(process.execPath, [bin, ...args], { cwd, env: { ...inherited(), ...env }, encoding: 'utf8' });
   return { code: result.status, out: result.stdout, err: result.stderr };
 }
 
