@@ -17,7 +17,7 @@
 //   copy-whole             pkg is, in every file, one of the two package versions, with no half made folder or lock beside it, and
 //                          the install record names pkg exactly when pkg exists.
 //   clone-leaves-pkg       a plain install from a clone changes nothing inside pkg.
-//   dry-run-writes-nothing a dry run leaves the home folder as it was, down to every file's bytes.
+//   dry-run-writes-nothing a dry run, of an install or of an uninstall, leaves the home folder as it was, down to every file's bytes.
 //   rerun-changes-nothing  the same install run twice in a row changes nothing the second time.
 //   uninstall-restores     an uninstall that finished leaves no file and no link in the home folder, except the links of an earlier
 //                          install that it gives back, and it gives back every one.
@@ -136,6 +136,7 @@ const STEPS = {
   },
   wipe: (c) => { fs.rmSync(c.cache, { recursive: true, force: true }); fs.mkdirSync(c.cache, { recursive: true }); return { code: 0, signal: null, out: '', err: '', ms: 0 }; },
   uninstall: (c) => run(c, linkedBin(c) ?? cloneBin(c), ['install', '--uninstall']),
+  'dry-uninstall': (c) => run(c, linkedBin(c) ?? cloneBin(c), ['install', '--uninstall', '--dry-run']),
 };
 const COPYING = { 'npx-v1': 'v1', 'npx-v2': 'v2', 'npx-v2-force': 'v2', copy: 'v1' };
 const REPEATABLE = new Set(['npx-v1', 'npx-v2', 'npx-v2-force', 'clone', 'copy']);

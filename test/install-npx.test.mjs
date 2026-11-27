@@ -78,6 +78,8 @@ test('run again, the copy and every link are unchanged, and a changed package re
   const newer = npxCopy(box, 'b2c3d4e5f6071829');
   fs.appendFileSync(path.join(newer.dir, 'skills', '100x-status', 'SKILL.md'), '\nA line from the newer package.\n');
   fs.writeFileSync(path.join(w.copy, 'lib', 'dropped-in-the-newer-package.mjs'), '// a file the older package had\n');
+  fs.appendFileSync(path.join(w.copy, 'skills', '100x-status', 'SKILL.md'), '\nan edit inside the copy\n');
+  fs.appendFileSync(path.join(w.home, 'profile.md'), '\nMy own line.\n');
   const updated = run(box, newer, '--json');
   assert.equal(updated.code, 0, updated.err);
   assert.equal(events(updated)[0].kind, 'copy');
@@ -87,6 +89,8 @@ test('run again, the copy and every link are unchanged, and a changed package re
   if (!WINDOWS) assert.equal(linkOf(), before);
   assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), [], 'no half made copy is left beside it');
   assert.ok(!fs.existsSync(path.join(w.copy, 'lib', 'dropped-in-the-newer-package.mjs')), 'the copy is replaced as a whole, so a file the new package dropped is gone');
+  assert.doesNotMatch(fs.readFileSync(path.join(w.copy, 'skills', '100x-status', 'SKILL.md'), 'utf8'), /an edit inside the copy/, 'an update replaces what was edited inside pkg, as docs/install.md says');
+  assert.match(fs.readFileSync(path.join(w.home, 'profile.md'), 'utf8'), /My own line\./, 'an update leaves profile.md alone, as docs/install.md says');
   box.cleanup();
 });
 
