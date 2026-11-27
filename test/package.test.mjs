@@ -18,6 +18,13 @@ test('npm install -g from the repository carries what the tool reads at run time
   assert.ok(fs.statSync(path.join(ROOT, pkg.bin['100x'])).isFile());
 });
 
+test('the package is named for what npx runs: public, with one command of the same name', () => {
+  assert.equal(pkg.name, '100x');
+  assert.notEqual(pkg.private, true, 'npm refuses to publish a private package');
+  assert.deepEqual(Object.keys(pkg.bin), ['100x']);
+  assert.ok(pkg.version && pkg.engines.node, 'a published package has a version and says which Node it needs');
+});
+
 test('package.json says where the repository is, which is what the skills and the README name', () => {
   assert.match(pkg.repository.url, /^git\+https:\/\/github\.com\/[^/]+\/[^/]+\.git$/);
   assert.equal(pkg.homepage, `${pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')}#readme`);

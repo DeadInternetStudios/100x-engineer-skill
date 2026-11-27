@@ -38,7 +38,7 @@ The copy holds what npm publishes (`package.json`, the README, the LICENSE and t
 
 To update, run `npx 100x@latest install`. The copy is replaced in place and the links, which point at `~/.100x/pkg`, do not change. Run it again with the same package and everything reports `unchanged`. `100x install --uninstall` removes the copy and, when the install made `~/.100x`, the folder too. A `pkg` the install did not make is left alone.
 
-`npx` is the only launcher the installer detects by itself. For `pnpm dlx`, `bunx` or `yarn dlx`, pass `--copy`: `pnpm dlx 100x install --copy`. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone.
+`npx` is the only launcher the installer detects by itself. `pnpm dlx` runs the code from pnpm's own store, at a path that does not say it is a cache (measured), so it needs `--copy`: `pnpm dlx 100x install --copy`. Pass `--copy` for `bunx` and `yarn dlx` too. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone.
 
 What has not been measured: Windows, `bunx` and `yarn dlx` were not run, and `npx 100x@latest` was run against an offline tarball, not against the registry.
 

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import test, { mock } from 'node:test';
+import { copyPackage } from '../lib/package-copy.mjs';
 import { runProgram } from '../lib/proc.mjs';
-import { cli, noFileLinks, ROOT, sandbox } from './helpers.mjs';
+import { BASH, cli, noFileLinks, ROOT, sandbox } from './helpers.mjs';
 
 const WINDOWS = process.platform === 'win32';
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -119,10 +121,12 @@ test('--copy copies from a clone too, copies the package and not the clone, and 
   box.cleanup();
 });
 
-test('a clone install links to the clone and makes no copy', () => {
+test('scripts/install.sh from a clone links to the clone and makes no copy', () => {
   const box = sandbox();
   const w = where(box);
-  const result = cli(['install', '--no-unslop', '--json'], { env: box.env });
+  const script = path.join(ROOT, 'scripts', 'install.sh').replaceAll('\\', '/');
+  const spawned = spawnSync(BASH, [script, '--no-unslop', '--json'], { encoding: 'utf8', env: { ...process.env, ...box.env } });
+  const result = { code: spawned.status, out: spawned.stdout, err: spawned.stderr };
   assert.equal(result.code, 0, result.err);
   assert.ok(!events(result).some((e) => e.kind === 'copy'));
   assert.ok(!fs.existsSync(w.copy));
@@ -213,6 +217,32 @@ test('a copy that fails half way leaves the old copy whole', { skip: WINDOWS || 
   }
   assert.equal(fs.readFileSync(path.join(w.copy, 'README.md'), 'utf8'), old);
   assert.deepEqual(list(w.home).filter((name) => /^pkg\./.test(name)), []);
+  box.cleanup();
+});
+
+test('a swap that fails on its second rename puts the old copy back', () => {
+  const box = sandbox();
+  const home = path.join(box.home, 'elsewhere');
+  const source = (text) => {
+    const dir = path.join(box.dir, `source-${text}`);
+    fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'x', files: ['lib'] }));
+    fs.writeFileSync(path.join(dir, 'lib', 'a.mjs'), text);
+    return dir;
+  };
+  assert.equal(copyPackage({ home, from: source('old') }).event.status, 'created');
+  const rename = fs.renameSync;
+  const failing = mock.method(fs, 'renameSync', (from, to) => {
+    if (String(from).includes('.new-')) throw Object.assign(new Error('EXDEV: cross-device link not permitted'), { code: 'EXDEV' });
+    return rename(from, to);
+  });
+  try {
+    assert.throws(() => copyPackage({ home, from: source('new') }), /could not copy the package to \S+pkg: .*The install that was there is untouched\./);
+  } finally {
+    failing.mock.restore();
+  }
+  assert.equal(fs.readFileSync(path.join(home, 'pkg', 'lib', 'a.mjs'), 'utf8'), 'old', 'the old copy is back, whole');
+  assert.deepEqual(list(home), ['pkg'], 'no half made copy and no moved-aside copy is left');
   box.cleanup();
 });
 
