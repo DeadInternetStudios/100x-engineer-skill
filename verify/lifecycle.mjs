@@ -21,6 +21,12 @@
 //   rerun-changes-nothing  the same install run twice in a row changes nothing the second time.
 //   uninstall-restores     an uninstall that finished leaves no file and no link in the home folder, except the links of an earlier
 //                          install that it gives back, and it gives back every one.
+//   keeps-owners-files     the owner's own files (a skill, a tool in ~/.local/bin, a note, and the runs the owner made in the home
+//                          folder) are never edited or deleted by any step, uninstall included.
+//   writes-only-its-roots  nothing is written outside ~/.100x, ~/.agents and ~/.local, nothing into npm's npx folder and nothing
+//                          into the folder the command was run from.
+//   failed-copy-leaves-old-install  a copy that fails (a file of the package cannot be read) exits 1 and leaves the home folder as it was.
+//   uninstall-twice-changes-nothing  a second uninstall right after a first changes nothing and exits 0.
 //   ends-honestly          every step ends within a minute with exit 0 or 1, with no message meant for the program's maker (a stack trace, a runtime error,
 //                          an errno code), and says something when it exits 1.
 import { spawn, spawnSync } from 'node:child_process';
@@ -40,12 +46,17 @@ const NPM_CACHE = /[\\/]_npx[\\/]/;
 const PKG = '.100x/pkg';
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-const PROPERTIES = ['survives-wipe', 'no-cache-links', 'links-into-copy', 'copy-whole', 'clone-leaves-pkg', 'dry-run-writes-nothing', 'rerun-changes-nothing', 'uninstall-restores', 'ends-honestly'];
+const PROPERTIES = ['survives-wipe', 'no-cache-links', 'links-into-copy', 'copy-whole', 'clone-leaves-pkg', 'dry-run-writes-nothing', 'rerun-changes-nothing', 'uninstall-restores', 'keeps-owners-files', 'writes-only-its-roots', 'failed-copy-leaves-old-install', 'uninstall-twice-changes-nothing', 'ends-honestly'];
+const IS_ROOT = typeof process.getuid === 'function' && process.getuid() === 0;
+// What the owner has before any install, and what the owner makes in the home folder by using it. Nothing the install does may touch these.
+const OWNER = { '.agents/skills/my-own-skill/SKILL.md': 'my own skill\n', '.local/bin/my-tool': '#!/bin/sh\necho mine\n', 'notes.txt': 'owner notes\n' };
+const isOwners = (name) => name in OWNER || name.startsWith('.100x/runs/') || ['.agents/skills/my-own-skill', '.local/bin', '.agents', '.agents/skills', '.local', '.100x', '.100x/runs'].includes(name);
 const ASSUMES = [
   'one user on one machine, one install at a time (two at once is the lock, which a test covers)',
   'the package is this repo\'s own files in two versions, v1 and v2, and the clone is v1; both are laid out as npx lays them out',
   'no crash between the two renames of a swap (a test covers it)',
   'macOS or Linux paths, no Windows',
+  'the owner changes nothing in the home folder while a step runs, and the folder run from stays empty',
 ];
 
 const sha = (bytes) => crypto.createHash('sha1').update(bytes).digest('hex');
@@ -65,7 +76,9 @@ function walkTree(root, base = root, map = new Map()) {
       const record = JSON.parse(fs.readFileSync(abs, 'utf8'));
       delete record.installedAt;
       map.set(rel, 'f:' + sha(JSON.stringify(record)));
-    } else map.set(rel, 'f:' + sha(fs.readFileSync(abs)));
+    } else {
+      try { map.set(rel, 'f:' + sha(fs.readFileSync(abs))); } catch { map.set(rel, 'f:unreadable'); }
+    }
   }
   return map;
 }
@@ -87,8 +100,12 @@ function makeSource(dest, marker) {
 const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(X100_|npm_)/.test(name)));
 function run(c, bin, args) {
   const started = Date.now();
+  const watched = () => [walkTree(c.cache), walkTree(c.project)];
+  const before = watched();
   const result = spawnSync(process.execPath, [bin, ...args], { cwd: c.project, env: { ...cleanEnv(), ...c.env }, encoding: 'utf8', timeout: LIMIT_MS, killSignal: 'SIGKILL' });
-  return { code: result.status, signal: result.signal, out: result.stdout ?? '', err: result.stderr ?? '', ms: Date.now() - started };
+  const after = watched();
+  const touched = [...differences(before[0], after[0]).map((name) => `npm cache/${name}`), ...differences(before[1], after[1]).map((name) => `the folder run from/${name}`)];
+  return { code: result.status, signal: result.signal, out: result.stdout ?? '', err: result.stderr ?? '', ms: Date.now() - started, touched };
 }
 // npx unpacks each package version into its own hash folder of the npm cache.
 function stage(c, version) {
@@ -106,6 +123,17 @@ const STEPS = {
   clone: (c) => run(c, cloneBin(c), ['install']),
   copy: (c) => run(c, cloneBin(c), ['install', '--copy']),
   'dry-npx-v2': (c) => run(c, stage(c, 'v2'), ['install', '--dry-run']),
+  'npx-v2-unreadable': (c) => {
+    const bin = stage(c, 'v2');
+    const file = path.join(path.dirname(path.dirname(bin)), 'lib', 'zz-v2-only.txt');
+    fs.chmodSync(file, 0o000);
+    try { return run(c, bin, ['install']); } finally { fs.chmodSync(file, 0o644); }
+  },
+  use: (c) => {
+    fs.mkdirSync(path.join(c.home, '.100x', 'runs', 'r1'), { recursive: true });
+    fs.writeFileSync(path.join(c.home, '.100x', 'runs', 'r1', 'notes.txt'), 'the owner made this run\n');
+    return { code: 0, signal: null, out: '', err: '', ms: 0 };
+  },
   wipe: (c) => { fs.rmSync(c.cache, { recursive: true, force: true }); fs.mkdirSync(c.cache, { recursive: true }); return { code: 0, signal: null, out: '', err: '', ms: 0 }; },
   uninstall: (c) => run(c, linkedBin(c) ?? cloneBin(c), ['install', '--uninstall']),
 };
@@ -130,9 +158,31 @@ function judge(c, tally, at, prev, now, step, result, before) {
   const pkgNow = under(now.tree, PKG);
   const which = ['v1', 'v2'].find((version) => key(pkgNow) === key(c.sources[version])) ?? null;
   const pkgExists = now.tree.has(PKG);
+  const said = result.out + result.err;
+
+  count('keeps-owners-files');
+  for (const name of Object.keys(OWNER)) if (now.tree.get(name) !== c.ownerHash[name]) fail('keeps-owners-files', `${step} changed or removed the owner's ${name}`);
+  for (const [name, value] of prev.tree) if (name.startsWith('.100x/runs/') && value.startsWith('f:') && now.tree.get(name) !== value) fail('keeps-owners-files', `${step} changed or removed the owner's run file ${name}`);
+
+  count('writes-only-its-roots');
+  const outside = [...now.tree.keys()].filter((name) => !/^(\.100x|\.agents|\.local)(\/|$)/.test(name) && !(name in OWNER));
+  if (outside.length || result.touched?.length) fail('writes-only-its-roots', `${step} wrote ${some([...outside, ...(result.touched ?? [])])}, which is outside the install's folders`);
+
+  if (step === 'npx-v2-unreadable') {
+    count('failed-copy-leaves-old-install');
+    const changed = differences(prev.tree, now.tree);
+    if (result.code === 0) fail('failed-copy-leaves-old-install', 'the install said it finished and a file of the package could not be read');
+    else if (changed.length) fail('failed-copy-leaves-old-install', `a copy that failed changed ${some(changed)}`);
+  }
+
+  if (step === 'uninstall' && before.step === 'uninstall' && before.code === 0) {
+    count('uninstall-twice-changes-nothing');
+    const changed = differences(prev.tree, now.tree);
+    if (result.code !== 0) fail('uninstall-twice-changes-nothing', `the second uninstall exited ${result.code}: ${said.trim().split('\n')[0]}`);
+    else if (changed.length) fail('uninstall-twice-changes-nothing', `the second uninstall changed ${some(changed)}`);
+  }
 
   count('ends-honestly');
-  const said = result.out + result.err;
   if (result.signal || result.code === null) fail('ends-honestly', `${step} did not end within ${LIMIT_MS / 1000} s`);
   else if (result.code !== 0 && result.code !== 1) fail('ends-honestly', `${step} exited ${result.code}`);
   // The command prints `100x: <message>` for any error, so a message the runtime wrote for the program's maker is told by its shape.
@@ -200,7 +250,7 @@ function judge(c, tally, at, prev, now, step, result, before) {
     count('uninstall-restores');
     // The one thing uninstall may leave is a link it gives back: the link the owner had before the install replaced it.
     const given = new Map((prev.record?.links ?? []).filter((link) => link.replaced && fs.existsSync(link.replaced)).map((link) => [path.relative(c.home, link.path).split(path.sep).join('/'), 'l:' + link.replaced]));
-    const left = [...now.tree].filter(([name, value]) => value !== 'd' && given.get(name) !== value).map(([name]) => name);
+    const left = [...now.tree].filter(([name, value]) => value !== 'd' && given.get(name) !== value && !isOwners(name)).map(([name]) => name);
     const notGiven = [...given].filter(([name, value]) => now.tree.get(name) !== value).map(([name]) => name);
     if (result.code !== 0) fail('uninstall-restores', `uninstall did not finish (exit ${result.code}): ${said.trim().split('\n')[0]}`);
     else if (left.length) fail('uninstall-restores', `uninstall finished and left ${left.length} files or links that are not its to give back: ${some(left)}`);
@@ -242,6 +292,12 @@ function worker() {
     sources: { v1: walkTree(path.join(fx, 'src', 'v1')), v2: walkTree(path.join(fx, 'src', 'v2')) },
   };
   for (const dir of [home, c.cache, c.project]) fs.mkdirSync(dir, { recursive: true });
+  c.ownerHash = {};
+  for (const [name, text] of Object.entries(OWNER)) {
+    fs.mkdirSync(path.dirname(path.join(home, name)), { recursive: true });
+    fs.writeFileSync(path.join(home, name), text);
+    c.ownerHash[name] = 'f:' + sha(text);
+  }
   const tally = newTally();
   const counters = { steps: 0 };
   explore(c, tally, names, observe(c), [], { step: null, code: null }, 0, counters, [first]);
@@ -269,6 +325,11 @@ async function search(names) {
     makeSource(path.join(fx, 'src', 'v1'), 'v1');
     makeSource(path.join(fx, 'src', 'v2'), 'v2');
     copy(path.join(fx, 'src', 'v1'), path.join(fx, 'clone'));
+    // A clone has more than the package: tests, a .git folder, installed modules, a .DS_Store. None of it may reach the copy.
+    for (const [name, text] of [['test/a.test.mjs', 'x'], ['.git/HEAD', 'ref'], ['node_modules/x/index.js', 'x'], ['lib/node_modules/y/index.js', 'y'], ['lib/.DS_Store', 'z'], ['skills/.DS_Store', 'z'], ['benchmarks/big.txt', 'b']]) {
+      fs.mkdirSync(path.dirname(path.join(fx, 'clone', name)), { recursive: true });
+      fs.writeFileSync(path.join(fx, 'clone', name), text);
+    }
     const total = newTally();
     let steps = 0;
     const parts = await Promise.all(names.map((name) => new Promise((resolve, reject) => {
@@ -297,7 +358,7 @@ async function search(names) {
 }
 
 async function main() {
-  const names = (arg('steps', Object.keys(STEPS).join(','))).split(',');
+  const names = (arg('steps', Object.keys(STEPS).filter((name) => !(IS_ROOT && name === 'npx-v2-unreadable')).join(','))).split(',');
   for (const name of names) if (!STEPS[name]) { console.error(`no step called ${name}. The steps are ${Object.keys(STEPS).join(', ')}`); process.exit(2); }
   const only = arg('property');
   if (only && !PROPERTIES.includes(only)) { console.error(`no property called ${only}. The properties are ${PROPERTIES.join(', ')}`); process.exit(2); }
@@ -323,6 +384,8 @@ async function main() {
       bad = true;
       const first = t.fails[0];
       console.log(`FAIL  ${id}. ${first.message}. After: ${first.at}.${t.fails.length + t.more > 1 ? ` ${t.fails.length + t.more - 1} more.` : ''}`);
+    } else if (t.count === 0 && id === 'failed-copy-leaves-old-install' && IS_ROOT) {
+      console.log(`skip  ${id}. running as root, where a file cannot be made unreadable, so this was not checked`);
     } else if (t.count === 0 || (id === 'survives-wipe' && t.doctors === 0)) {
       bad = true;
       console.log(`FAIL  ${id}. vacuous: no state in the search could show it, so nothing was checked`);
