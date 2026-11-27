@@ -3,7 +3,7 @@ Changed: lib/package-copy.mjs
 Command: node verify/lifecycle.mjs --steps npx-v2,clone --depth 1 --property copy-whole
 Exit code: 1
 
-Install lifecycle. 2 steps (npx-v2, clone), every sequence of up to 1, 2 real steps run in 2.5 s, the result kept from 2026-11-27T18:33:35.907Z for these exact files (--fresh runs the search again).
+Install lifecycle. 2 steps (npx-v2, clone), every sequence of up to 1, 2 real steps run in 1.6 s, the result kept from 2026-11-27T19:27:34.653Z for these exact files (--fresh runs the search again).
 BOUNDED. Sequences stop at 1 steps, so a pass means no property broke in any of them, not that none can break in a longer one.
   assumes one user on one machine, one install at a time (two at once is the lock, which a test covers)
   assumes the package is this repo's own files in two versions, v1 and v2, and the clone is v1; both are laid out as npx lays them out
@@ -19,7 +19,7 @@ Changed: lib/package-copy.mjs
 Command: node verify/lifecycle.mjs --steps copy --depth 1 --property copy-whole
 Exit code: 1
 
-Install lifecycle. 1 steps (copy), every sequence of up to 1, 1 real steps run in 1.2 s, the result kept from 2026-11-27T18:34:19.716Z for these exact files (--fresh runs the search again).
+Install lifecycle. 1 steps (copy), every sequence of up to 1, 1 real steps run in 3.6 s, the result kept from 2026-11-27T19:29:25.589Z for these exact files (--fresh runs the search again).
 BOUNDED. Sequences stop at 1 steps, so a pass means no property broke in any of them, not that none can break in a longer one.
   assumes one user on one machine, one install at a time (two at once is the lock, which a test covers)
   assumes the package is this repo's own files in two versions, v1 and v2, and the clone is v1; both are laid out as npx lays them out
