@@ -207,6 +207,7 @@ test('uninstall without a record says there is nothing to remove', () => {
   const result = cli(['install', '--uninstall'], { env: box.env });
   assert.equal(result.code, 0);
   assert.match(result.out, /not recorded/);
+  assert.doesNotMatch(result.out, /Uninstalled\./, 'nothing was removed, so it does not say it uninstalled');
   box.cleanup();
 });
 

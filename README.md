@@ -314,7 +314,7 @@ Choose one:
 npx 100x install
 ```
 
-It copies the package to `~/.100x/pkg` and links from there, so the install survives `rm -rf ~/.npm`. Update with `npx 100x@latest install`.
+It copies the package to `~/.100x/pkg` and links the skills and the `100x` command from there, so the install survives `rm -rf ~/.npm`. Update with `npx 100x@latest install`. Remove with `100x install --uninstall`.
 
 **npm**
 

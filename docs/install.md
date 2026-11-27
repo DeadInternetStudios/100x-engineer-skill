@@ -36,7 +36,9 @@ npx 100x install
 
 The copy holds what npm publishes (`package.json`, the README, the LICENSE and the folders listed in `files`) and nothing else. It is swapped in as a whole, so `pkg` is the old package or the new one and never half of either. If the copy fails, the install that was there stays as it was, and the message says why.
 
-To update, run `npx 100x@latest install`. The copy is replaced in place and the links, which point at `~/.100x/pkg`, do not change. Run it again with the same package and everything reports `unchanged`. The copy is replaced as a whole, so a file you edit inside `~/.100x/pkg` is gone after the next update. Keep your own changes in `~/.100x/config.json` and `~/.100x/profile.md`, which an update leaves alone, or install from a clone, which you can edit and `git pull`. `100x install --uninstall` removes the copy and, when the install made `~/.100x`, the folder too. A `pkg` the install did not make is left alone.
+To update, run `npx 100x@latest install`. The copy is replaced in place and the links, which point at `~/.100x/pkg`, do not change. Run it again with the same package and everything reports `unchanged`. The copy is replaced as a whole, so a file you edit inside `~/.100x/pkg` is gone after the next update. Keep your own changes in `~/.100x/config.json` and `~/.100x/profile.md`, which an update leaves alone, or install from a clone, which you can edit and `git pull`.
+
+To remove it, run `100x install --uninstall`. It removes the copy and, when the install made `~/.100x`, the folder too. A `pkg` the install did not make is left alone.
 
 `npx` is the only launcher the installer detects by itself. `pnpm dlx` runs the code from pnpm's own store, at a path that does not say it is a cache (measured), so it needs `--copy`: `pnpm dlx 100x install --copy`. Pass `--copy` for `bunx` and `yarn dlx` too. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone.
 
