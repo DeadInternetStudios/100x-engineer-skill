@@ -21,7 +21,8 @@
 //   rerun-changes-nothing  the same install run twice in a row changes nothing the second time.
 //   uninstall-restores     an uninstall that finished leaves no file and no link in the home folder, except the links of an earlier
 //                          install that it gives back, and it gives back every one.
-//   ends-honestly          every step ends within a minute with exit 0 or 1, with no stack trace, and says something when it exits 1.
+//   ends-honestly          every step ends within a minute with exit 0 or 1, with no message meant for the program's maker (a stack trace, a runtime error,
+//                          an errno code), and says something when it exits 1.
 import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -134,7 +135,8 @@ function judge(c, tally, at, prev, now, step, result, before) {
   const said = result.out + result.err;
   if (result.signal || result.code === null) fail('ends-honestly', `${step} did not end within ${LIMIT_MS / 1000} s`);
   else if (result.code !== 0 && result.code !== 1) fail('ends-honestly', `${step} exited ${result.code}`);
-  const trace = said.match(/^\s+at .*(file:\/\/|node:internal).*$/m) ?? said.match(/\b(TypeError|ReferenceError|RangeError|ENOTEMPTY|EEXIST|Cannot find module)\b[^\n]*/);
+  // The command prints `100x: <message>` for any error, so a message the runtime wrote for the program's maker is told by its shape.
+  const trace = said.match(/^\s+at .*(file:\/\/|node:internal).*$/m) ?? said.match(/[^\n]*(Cannot read propert|is not a function|is not defined|is not iterable|Cannot find module|\bundefined\b|\[object Object\]|\b(TypeError|ReferenceError|RangeError|SyntaxError)\b|\bE[A-Z]{3,}\b)[^\n]*/);
   if (trace) fail('ends-honestly', `${step} printed what is meant for the program's maker: ${trace[0].trim().slice(0, 140)}`);
   if (result.code === 1 && !said.trim()) fail('ends-honestly', `${step} exited 1 and said nothing`);
 
