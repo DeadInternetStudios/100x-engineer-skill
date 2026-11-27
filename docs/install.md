@@ -40,6 +40,8 @@ To update, run `npx 100x@latest install`. The copy is replaced in place and the 
 
 `npx` is the only launcher the installer detects by itself. `pnpm dlx` runs the code from pnpm's own store, at a path that does not say it is a cache (measured), so it needs `--copy`: `pnpm dlx 100x install --copy`. Pass `--copy` for `bunx` and `yarn dlx` too. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone.
 
+An install that an older `npx` run made links into npm's cache itself. `100x doctor` says so (`npx cache`, a warning), and `npx 100x@latest install --force` moves it to the copy. Without `--force` the installer leaves those links alone, as it does for any link that points somewhere else, and says `Not finished`. `100x install --uninstall` does not give a link into the cache back.
+
 What has not been measured: Windows, `bunx` and `yarn dlx` were not run, and `npx 100x@latest` was run against an offline tarball, not against the registry.
 
 ### With npm, no clone

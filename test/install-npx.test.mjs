@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import test, { mock } from 'node:test';
 import { copyPackage } from '../lib/package-copy.mjs';
 import { runProgram } from '../lib/proc.mjs';
-import { BASH, cli, noFileLinks, ROOT, sandbox } from './helpers.mjs';
+import { BASH, cli, noFileLinks, ROOT, sandbox, symlink } from './helpers.mjs';
 
 const WINDOWS = process.platform === 'win32';
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -159,6 +159,37 @@ test('npx after a clone install is not finished and says to use --force, and --f
   const gone = cli(['install', '--uninstall'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') });
   assert.equal(gone.code, 0, gone.err);
   assert.equal(fs.realpathSync(path.join(w.skills, '100x-status')), clone, 'the link that was there before comes back');
+  box.cleanup();
+});
+
+test('an install an older npx run made links into npm\'s cache: doctor says so, --force moves it to the copy, and uninstall gives no dead link back', { skip: WINDOWS ? 'the launchers Windows makes are not read by this test' : false }, () => {
+  const box = sandbox();
+  const w = where(box);
+  const older = npxCopy(box, 'aaaaaaaaaaaaaaaa');
+  fs.mkdirSync(w.skills, { recursive: true });
+  fs.mkdirSync(path.join(w.home, 'bin'), { recursive: true });
+  for (const name of SKILLS) symlink(path.join(older.dir, 'skills', name), path.join(w.skills, name));
+  symlink(older.bin, path.join(w.home, 'bin', '100x'));
+  const row = (bin) => JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env, bin }).out).find((c) => c.name === 'npx cache');
+
+  const alive = row(older.bin);
+  assert.equal(alive.status, 'warn');
+  assert.match(alive.detail, new RegExp(`^${SKILLS.length + 1} links of this install point into npm's npx cache, which \`rm -rf ~/\\.npm\` empties: `));
+  assert.equal(alive.fix, 'Run `npx 100x@latest install --force`. It copies the package to ~/.100x/pkg and links from there.');
+  fs.rmSync(path.join(older.cache, '_npx'), { recursive: true, force: true });
+  assert.equal(row()?.status, 'warn', 'the cache is gone and the links dangle, and the doctor still names the cause');
+
+  const newer = npxCopy(box, 'bbbbbbbbbbbbbbbb');
+  const plain = run(box, newer, '--no-unslop');
+  assert.equal(plain.code, 1, 'a link that points elsewhere waits for --force');
+  const forced = run(box, newer, '--no-unslop', '--force');
+  assert.equal(forced.code, 0, forced.out + forced.err);
+  assert.ok(inside(path.join(w.skills, '100x-status'), w.copy));
+  assert.equal(row(path.join(w.copy, 'bin', '100x.mjs')), undefined, 'the copy has nothing to warn about');
+
+  const gone = cli(['install', '--uninstall'], { env: box.env, bin: path.join(w.copy, 'bin', '100x.mjs') });
+  assert.equal(gone.code, 0, gone.err);
+  for (const name of SKILLS) assert.equal(fs.lstatSync(path.join(w.skills, name), { throwIfNoEntry: false }), undefined, `${name} is not given back as a link into a cache that is gone`);
   box.cleanup();
 });
 
