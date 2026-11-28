@@ -9,7 +9,7 @@
     {
       "name": "100x-engineer-skill",
       "source": "./",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor and Codex.",
       "license": "MIT"
     }
