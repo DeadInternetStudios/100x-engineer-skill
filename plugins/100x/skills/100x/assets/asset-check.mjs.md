@@ -96,7 +96,7 @@ function rootName(text) {
   }
   const open = /^<(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)/.exec(text.slice(at, at + 256));
   if (!open) return null;
-  // The name is whole only when the character after it ends a name. Where the text ends inside the name it is not known: `<svg` cut off here may be `<svgx`.
+  // The name is whole only when the character after it ends a name. Where the text ends inside the name, a longer name may follow, so the file is not judged.
   const after = text[at + open[0].length];
   if (after === undefined) return null;
   return /[\s/>]/.test(after) ? open[1] : '';
