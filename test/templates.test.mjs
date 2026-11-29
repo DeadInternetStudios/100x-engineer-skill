@@ -160,6 +160,75 @@ test('the asset check passes a clean folder and names empty, corrupt, oversized,
   box.cleanup();
 });
 
+// What opens as an SVG is decided by the root element. The first test is the prologs that exporters write, in every order up to three long, with and without a byte
+// order mark. The second is the shapes that a search for the tag in the first 2000 bytes, the check before this one, took for an SVG and that are not one.
+test('the asset check opens an SVG by its root element, whatever comes before it', () => {
+  const box = sandbox();
+  const art = path.join(box.dir, 'prologs');
+  fs.mkdirSync(art);
+  const subset = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [\n${Array.from({ length: 24 }, (_, n) => `  <!ENTITY ns_${n} "http://ns.example.com/extensibility/${n}.0/">`).join('\n')}\n  <!-- an apostrophe, a ] and a > in a comment: it's ] > -->\n  <!ENTITY quoted 'a "quoted" > value'>\n]>`;
+  assert.ok(subset.length > 1500, 'the doctype is as long as an old exporter wrote it');
+  const prolog = ['<?xml version="1.0" encoding="UTF-8" standalone="no"?>', '<!-- Generator: an exporter, version 1.0 -->', '<?xml-stylesheet href="a.css" type="text/css"?>', subset, '\n  \t'];
+  const root = (n) => `<svg${n % 2 ? ' xmlns="http://www.w3.org/2000/svg"' : " xmlns='http://www.w3.org/2000/svg'"} data-n="${n}" width="20" height="20"></svg>`;
+  const orders = [[]];
+  for (let size = 1; size <= 3; size += 1) for (const before of orders.filter((o) => o.length === size - 1)) for (const piece of prolog) orders.push([...before, piece]);
+  let written = 0;
+  for (const order of orders) for (const mark of ['', '\uFEFF']) fs.writeFileSync(path.join(art, `p${written++}.svg`), `${mark}${order.join('')}${root(written)}`);
+  fs.writeFileSync(path.join(art, `p${written}.svg`), '<svg:svg xmlns:svg="http://www.w3.org/2000/svg"></svg:svg>');
+  assert.equal(written, 2 * (1 + 5 + 25 + 125));
+  const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+  assert.match(run.stdout, new RegExp(`pass {2}opens\\. all ${written + 1} files open`), run.stdout);
+  assert.equal(run.status, 0, run.stdout);
+  box.cleanup();
+});
+
+test('the asset check refuses what only holds the SVG tag: a page with an inline SVG, prose, a comment, another root, an empty file, a cut off prolog', () => {
+  const box = sandbox();
+  const inline = '<svg width="20" height="20"></svg>';
+  const cases = {
+    'a page with an inline SVG': `<!DOCTYPE html><html><body>${inline}</body></html>`,
+    'a page whose doctype is lower case': `<!doctype html><html>${inline}</html>`,
+    'prose that names the tag': 'The <svg> element is the root of an SVG file.',
+    'a comment that holds the tag': `<!-- ${inline} -->\n<p>nothing else</p>`,
+    'another root with the tag inside': `<?xml version="1.0"?><note>${inline}</note>`,
+    'a root that only starts with the name': '<svgx></svgx>',
+    'a root that continues the name': '<svg-ish></svg-ish>',
+    'a comment that never ends': `<!-- ${inline}`,
+    'a declaration that never ends': `<?xml ${inline}`,
+    'a doctype that never ends': `<!DOCTYPE svg [ ${inline}`,
+    'text before the root': `hello ${inline}`,
+    'an empty file': '',
+  };
+  let at = 0;
+  for (const [name, content] of Object.entries(cases)) {
+    const art = path.join(box.dir, `case-${at += 1}`);
+    fs.mkdirSync(art);
+    fs.writeFileSync(path.join(art, 'x.svg'), content);
+    const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+    assert.equal(run.status, 1, `${name} must not open: ${run.stdout}`);
+    assert.match(run.stdout, content ? /x\.svg is not an SVG: its root element is not named svg/ : /x\.svg is empty/, name);
+  }
+  box.cleanup();
+});
+
+test('the asset check reads the first 16 KB of a hostile file in time proportional to its size', () => {
+  const box = sandbox();
+  const art = path.join(box.dir, 'hostile');
+  fs.mkdirSync(art);
+  // These made a pattern with nested repeats take a time that doubles with every added group. The scan here has no pattern to nest.
+  const shapes = [`<!DOCTYPE [${'[a]'.repeat(6000)}`, '<!--'.repeat(5000), '<?'.repeat(9000), `<!DOCTYPE x [${'"'.repeat(30000)}`, '<'.repeat(40000), ' '.repeat(40000), `<!DOCTYPE x ${'[a]'.repeat(5000)}>`];
+  shapes.forEach((shape, n) => {
+    for (let copy = 0; copy < 8; copy += 1) fs.writeFileSync(path.join(art, `h${n}-${copy}.svg`), `${shape}${copy}`);
+  });
+  const started = Date.now();
+  const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+  const seconds = (Date.now() - started) / 1000;
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stdout, new RegExp(`FAIL {2}opens\\. ${shapes.length * 8} of ${shapes.length * 8}\\.`));
+  assert.ok(seconds < 10, `${shapes.length * 8} hostile files took ${seconds} s`);
+  box.cleanup();
+});
+
 // ---- property checker ----
 const CHECKER = path.join(TEMPLATES, 'property-checker.mjs');
 const mutate = (box, from, to, name = 'mutant.mjs') => {
