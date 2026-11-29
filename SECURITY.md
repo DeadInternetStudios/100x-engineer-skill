@@ -53,6 +53,8 @@ If you act in good faith we will treat your research as authorized. That means y
 
 This is written from the code. Where a test pins a sentence to the code, the test is named.
 
+In short. It reads and writes in your project, in `~/.100x`, in `~/.local/bin` and in `~/.agents/skills`. It downloads Playwright with Chromium and the Cursor SDK, each pinned by hash, only when you run `100x browsers` or `100x helper setup`. It runs `git`, `npm`, `gh`, Chromium and your project's own commands, and one command that you set yourself, `review.command`. It has no analytics. Four things can keep running after a command returns, and they are listed under Persistence.
+
 **Reads.** The project folder it runs in, the settings and profile in `~/.100x`, and the list of finished runs in `~/.100x/runs.jsonl` that the report page shows. `100x install` and `100x doctor` check whether the skill folders of other agent apps exist. The tool does not read those apps' own settings.
 
 **Writes.**
@@ -61,13 +63,12 @@ This is written from the code. Where a test pins a sentence to the code, the tes
 - In your home folder: `~/.100x/` (settings, a record of what the installer made, the run list, night plans, a signing key for measured results at `~/.100x/audit.key` with mode 0600, and the packages `100x browsers` and `100x helper setup` install), `~/.local/bin/100x`, and one link per skill in `~/.agents/skills`. `--also` adds links in other apps' skill folders.
 - `100x install --uninstall` removes only what the installer made.
 
-**Network.** The tool has no analytics and no server of its own.
+**Network.** The tool has no analytics and sends nothing to a server of its own. The only server it starts listens on `127.0.0.1`.
 
 - `100x browsers` downloads Playwright 1.65.1 from npm and Chromium from Playwright's download host. `100x helper setup` downloads `@cursor/sdk` 1.4.2 from npm. Both pin the exact version and the SHA-512 of every package, run npm with scripts off, and remove a package whose hash differs (`lib/pins.mjs`, `test/pins.test.mjs`).
 - `100x helper login` and `100x helper run` talk to Cursor through its SDK, on your account.
 - `100x upstream` reads GitHub through `gh`.
 - `100x shots <address>` opens the address in Chromium. It is usually your own dev server, or a preview address.
-- `100x morning --serve` listens on `127.0.0.1` only.
 - The agent app talks to its model provider. 100x does not control that.
 - `npx skills`, a separate tool you may use to install, counts installs anonymously. `DISABLE_TELEMETRY=1` turns it off.
 
