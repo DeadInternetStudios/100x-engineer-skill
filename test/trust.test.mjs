@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,23 +59,31 @@ test('the review brief puts its own rule first and keeps every line of project t
   box.cleanup();
 });
 
-// A mark on every line of a full project.md, on the name of the product, a decision row and the state file. The property: a mark that reaches the brief is inside a block.
+// A mark on every line of a full project.md, on the name of the product, a decision row, the state file, the run command and address, a stage tag, a matrix folder and a check file.
+// The property: a mark that reaches the brief is inside a block.
 test('no line of project text reaches the brief outside a block, whichever section it was written in', () => {
   const box = sandbox();
   let count = 0;
   const marked = PROMPT_MD.split('\n').map((line) => (line.trim() && !line.startsWith('#') ? `${line} [MARK${(count += 1)}]` : line)).join('\n');
-  makeProject(box, { projectMd: marked, run: { ...runJson(), title: 'TITLEMARK' } });
+  makeProject(box, { projectMd: marked, run: { ...runJson(), title: 'TITLEMARK', runCmd: 'npm run dev RUNMARK', url: 'http://127.0.0.1:5999/URLMARK' } });
+  const git = (...args) => execFileSync('git', args, { cwd: box.project, stdio: 'pipe' });
+  try { git('rev-parse', 'HEAD'); } catch { git('init', '-q'); git('-c', 'user.email=a@b.c', '-c', 'user.name=n', 'commit', '-q', '--allow-empty', '-m', 'first'); }
+  git('tag', '100x/TAGMARK');
+  fs.mkdirSync(path.join(box.project, '.100x', 'shots', 'LABELMARK'), { recursive: true });
+  fs.copyFileSync(path.join(box.project, '.100x', 'shots', 'final', 'matrix.json'), path.join(box.project, '.100x', 'shots', 'LABELMARK', 'matrix.json'));
+  fs.writeFileSync(path.join(box.project, '.100x', 'must-not-break', 'FILEMARK.txt'), 'output');
   assert.equal(cli(['log', 'build', 'DECISIONMARK what', 'DECISIONMARK why', 'DECISIONMARK evidence', 'keep'], { cwd: box.project, env: box.env }).code, 0);
   fs.writeFileSync(path.join(box.project, '.100x', 'STATE.md'), '# State\nStage: STATEMARK\n');
   assert.equal(cli(['brief'], { cwd: box.project, env: box.env }).code, 0);
   const text = fs.readFileSync(path.join(box.project, '.100x', 'review', 'brief.md'), 'utf8');
   const { found, outside } = blocks(text);
-  const marks = [...Array.from({ length: count }, (_, i) => `[MARK${i + 1}]`), 'TITLEMARK', 'DECISIONMARK', 'STATEMARK'];
+  const marks = [...Array.from({ length: count }, (_, i) => `[MARK${i + 1}]`), 'TITLEMARK', 'DECISIONMARK', 'STATEMARK', 'RUNMARK', 'URLMARK', 'TAGMARK', 'LABELMARK', 'FILEMARK'];
   const loose = marks.filter((mark) => outside.includes(mark));
   assert.deepEqual(loose, [], 'a mark sits outside every block');
   const inside = marks.filter((mark) => found.some((block) => block.inner.includes(mark)));
   assert.ok(inside.length >= 8, `the marks that reach the brief are inside blocks, and ${inside.length} do`);
   assert.ok(inside.includes('TITLEMARK') && inside.includes('DECISIONMARK'), 'the name and the decision rows are quoted');
+  for (const mark of ['RUNMARK', 'URLMARK', 'TAGMARK', 'LABELMARK', 'FILEMARK']) assert.ok(inside.includes(mark), `${mark} reaches the brief, and inside a block`);
   box.cleanup();
 });
 
