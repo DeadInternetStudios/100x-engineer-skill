@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { tickPrompt } from '../lib/watchdog.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
 import { makeProject } from './projects.mjs';
@@ -197,6 +199,29 @@ test('a clock or a night more than 7 days away gives no end, because a file in a
   const night = run(r, 'record', 'task-night');
   assert.equal(night.code, 0, 'a near night is an end even when the clock is too far');
   assert.match(night.out, /set by the night/);
+  r.cleanup();
+});
+
+test('the 7 day bound is exact: an end 7 days away is an end and one a millisecond further is not', () => {
+  const r = rig();
+  const watchdog = pathToFileURL(path.join(ROOT, 'lib', 'watchdog.mjs')).href;
+  // A fixed "now" and the clock file of a sandbox project, so the edge is hit to the millisecond. The call runs in a child with the sandbox home, so no night of the real home is read.
+  const probe = `
+    import fs from 'node:fs';
+    import { watchdogEnd } from ${JSON.stringify(watchdog)};
+    const [file, root] = process.argv.slice(1);
+    const now = new Date('2026-11-29T20:00:00.000Z');
+    const day = 86400000;
+    const out = {};
+    for (const [label, ms] of [['under', 7 * day - 1000], ['exact', 7 * day], ['over', 7 * day + 1]]) {
+      fs.writeFileSync(file, JSON.stringify({ setAt: now.toISOString(), deadline: new Date(now.getTime() + ms).toISOString() }));
+      out[label] = watchdogEnd(root, { watchdog: { mode: 'schedule' } }, now).ok;
+    }
+    console.log(JSON.stringify(out));`;
+  const clockFile = path.join(r.box.project, '.100x', 'clock.json');
+  const done = spawnSync(process.execPath, ['--input-type=module', '-e', probe, clockFile, r.box.project], { encoding: 'utf8', env: { ...process.env, ...r.env } });
+  assert.equal(done.status, 0, done.stderr);
+  assert.deepEqual(JSON.parse(done.stdout), { under: true, exact: true, over: false });
   r.cleanup();
 });
 

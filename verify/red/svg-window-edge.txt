@@ -1,0 +1,5 @@
+The defect is skills/100x/assets/asset-check.mjs with the read window cut from 16384 to 16000 bytes: a root name that sits inside the real window is not judged.
+FAIL  the asset check reads the window to its last byte: a root name inside it opens, one that starts at the edge is not judged (2079.678667ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1

@@ -216,6 +216,24 @@ test('the asset check says when it did not judge a long file, instead of saying 
   box.cleanup();
 });
 
+test('the asset check reads the window to its last byte: a root name inside it opens, one that starts at the edge is not judged', () => {
+  const box = sandbox();
+  const art = path.join(box.dir, 'edge');
+  fs.mkdirSync(art);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"></svg>';
+  // A comment that fills the file up to the byte where the root starts. The window is 16384 bytes.
+  const at = (offset) => `<!--${' '.repeat(offset - 7)}-->${svg}`;
+  fs.writeFileSync(path.join(art, 'name-fits.svg'), at(16380));
+  fs.writeFileSync(path.join(art, 'well-inside.svg'), at(16300));
+  fs.writeFileSync(path.join(art, 'exact-size.svg'), at(16200).padEnd(16384, ' '));
+  fs.writeFileSync(path.join(art, 'starts-at-edge.svg'), at(16383));
+  const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+  assert.equal(run.status, 1, 'the one file it could not judge is not a pass');
+  assert.match(run.stdout, /opens\. 1 of 4\. starts-at-edge\.svg shows no element in its first 16 KB/, run.stdout);
+  for (const name of ['name-fits.svg', 'well-inside.svg', 'exact-size.svg']) assert.doesNotMatch(run.stdout, new RegExp(`${name} (is not an SVG|shows no element)`), `${name} opens`);
+  box.cleanup();
+});
+
 test('the asset check refuses what only holds the SVG tag: a page with an inline SVG, prose, a comment, another root, an empty file, a cut off prolog', () => {
   const box = sandbox();
   const inline = '<svg width="20" height="20"></svg>';

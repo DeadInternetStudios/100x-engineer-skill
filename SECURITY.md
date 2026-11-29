@@ -66,7 +66,7 @@ In short:
 
 **Writes.**
 
-- In the project: `.100x/` (the prompt, state, decisions, clock, screenshots, review files, report), `verify/ledger.tsv` when property checks are on, and whatever the agent builds there.
+- In the project: `.100x/` (the prompt, state, decisions, clock, screenshots, review files, report), `verify/ledger.tsv` when property checks are on, and whatever the agent builds there. A screen run (`100x shots --steps`) saves the steps it took in a file named matrix.json. A value that a `fill` or `type` step typed is left out. An `eval` step, a `goto` address and a `press` key are saved as written, so keep a token out of those.
 - In your home folder: `~/.100x/` (settings, a record of what the installer made, the run list, night plans, a signing key for measured results at `~/.100x/audit.key` with mode 0600, and the packages `100x browsers` and `100x helper setup` install), `~/.local/bin/100x`, and one link per skill in `~/.agents/skills`. `--also` adds links in other apps' skill folders.
 - `100x install --uninstall` removes only what the installer made.
 

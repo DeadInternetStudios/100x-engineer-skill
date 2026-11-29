@@ -377,3 +377,11 @@ ts	id	event	commit	hash	note	result
 2026-11-29T19:37:42Z	brief-boundary	sync	47bbab2	321a89bf3bd816c3	merge of origin/main (PR 18): lib/review.mjs now has both this branch's fences and PR 18's Where and Evidence lines. The new lines are built inside earlierRounds(), which the brief wraps in one fence, and the row ran green on the merged tree.	holds
 2026-11-29T19:37:46Z	brief-markers	sync	47bbab2	f271fa78b03c4763	merge of origin/main (PR 18): the earlier-rounds lines gained Where, Evidence and a full-text pointer, all inside the earlier-rounds fence. The marker row ran green on the merged tree.	holds
 2026-11-29T19:37:50Z	finding-detail-own	sync	47bbab2	5b67ef7379f73ba8	merge of origin/main (PR 18) with this branch's fence on the earlier-rounds block: the row's own check ran green on the merged tree. Its red run from PR 18 is unchanged.	holds
+2026-11-29T20:27:42Z	watchdog-bound-edge	add	03de372	fc297a08c3366b48	A clock whose end is exactly 7 days away gives a watchdog an end, and one a millisecond further gives none	unchecked
+2026-11-29T20:27:45Z	svg-window-edge	add	03de372	d89475a6e934e1ef	In the asset check, a root element whose name lies inside the first 16384 bytes of an SVG file opens it, and a file that shows no element in those bytes is said not to be judged, never called not an SVG	unchecked
+2026-11-29T20:27:50Z	brief-forged-mark	add	03de372	5269da23b3e04e82	A finding of an earlier round that quotes a mark line in its Where or Evidence cannot give the block it sits in a second end line: the quoted copy does not start a line, and the one end line carries the block's token	unchecked
+2026-11-29T20:27:57Z	watchdog-bound-edge	run	03de372	fc297a08c3366b48	exit 0, 16.3 s	holds
+2026-11-29T20:28:16Z	svg-window-edge	run	03de372	d89475a6e934e1ef	exit 0, 8 s	holds
+2026-11-29T20:28:26Z	brief-forged-mark	run	03de372	5269da23b3e04e82	exit 0, 31 s	holds
+2026-11-29T20:29:19Z	watchdog-refusal	run	03de372	c3a6d846dbe555b2	exit 0, 121 s	holds
+2026-11-29T20:31:21Z	watchdog-refusal	sync	03de372	c3a6d846dbe555b2	review round 3: test/watchdog.test.mjs gained one test and two imports (the exact 7 day edge), no existing assertion changed. The row ran green after the edit.	holds
