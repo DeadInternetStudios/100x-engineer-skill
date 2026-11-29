@@ -185,6 +185,21 @@ test('the next judge is shown the commits the builder made while fixing the last
   box.cleanup();
 });
 
+test('the next judge is shown where and how each earlier finding was seen, and where its full text is', () => {
+  const box = sandbox();
+  makeProject(box, { rounds: 3 });
+  run(box, 'brief');
+  assert.equal(run(box, 'triage').code, 0);
+  run(box, 'brief');
+  const text = fs.readFileSync(dot(box, 'review', 'brief.md'), 'utf8');
+  const earlier = text.slice(text.indexOf('## Earlier rounds'), text.indexOf('## What to judge'));
+  assert.match(earlier, /^- F1 \[major\] Upgrade button clipped at 320px\. accept\. .*\n {2}Where: 320x568, shop\n {2}Evidence: shots\/review\/phone-320 screenshot\n- F2 \[minor\] Hint text is dim\. reject\. .*\n {2}Where: shop\n {2}Evidence: audit contrast 3\.1:1\n/m);
+  assert.ok(earlier.includes(`Full text of round 1: ${path.join(dot(box, 'review', 'round-1'), 'findings.md')} and ${path.join(dot(box, 'review', 'round-1'), 'triage.md')}.`));
+  assert.match(earlier, /A rejection stays closed only when its evidence answers the finding in the screen, size and state the finding names/);
+  assert.match(text, /`matrix\.md` in a shots folder ends with how to reach its states/);
+  box.cleanup();
+});
+
 test('every round tells the judge to decide what matters for this kind of product, and carries the builder focus', () => {
   const box = sandbox();
   const projectMd = '# Pixel pack\n\n## Brief\nA pack of 32 tiles.\n\n## Judge focus\nThe tiles must read as one hand and tile without seams.\n\n## Moment\nA full scene from 12 tiles.\n';
