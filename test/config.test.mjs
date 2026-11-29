@@ -402,7 +402,7 @@ test('the plan standards are a reference the setup skill reads, and none of them
   assert.match(setup, /Claude Code or the Claude desktop app/);
   assert.match(setup, /Which models should do which job\?/, 'the other apps keep the plain question');
   assert.match(setup, /An owner who says OpenCode Go sorts its models from the list instead and gets no plan standard/, 'OpenCode Go is not an OpenAI standard');
-  assert.match(setup, /If the answer is just Go and neither the app nor earlier words identify OpenAI or OpenCode, ask "OpenAI Go or OpenCode Go\?" before sorting and save nothing until it is answered/, 'a bare Go needs the vendor before any setting is written');
+  assert.match(setup, /If the answer names Go and neither the app nor earlier words identify OpenAI or OpenCode, ask "OpenAI Go or OpenCode Go\?" before sorting and save nothing until it is answered/, 'a Go answer without a named vendor needs the vendor before any setting is written');
   for (const plan of ['Pro', 'Max', 'Ultra']) assert.ok(plans.includes(plan) && setup.includes(plan), plan);
   assert.doesNotMatch(plans.split('\n').filter((line) => line.startsWith('|')).join('\n'), /Fable, max/i, 'no table cell gives Fable the max effort');
   assert.match(plans, /Never use Fable at max effort/);
