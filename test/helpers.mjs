@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeLink } from '../lib/links.mjs';
+import { shellWord } from '../lib/paths.mjs';
 import { findSh } from '../lib/proc.mjs';
 import { browserCacheDir, resolvePlaywright } from '../lib/playwright.mjs';
 
@@ -65,6 +67,18 @@ export const noFileLinks = (() => {
 export const SH = findSh();
 // bash.exe sits beside sh.exe in Git for Windows. A bare "bash" on Windows can be the one that starts WSL.
 export const BASH = process.platform === 'win32' ? (SH ? path.join(path.dirname(SH), 'bash.exe') : 'bash') : 'bash';
+
+export function assertCommandEnters(page, root) {
+  const match = /<code data-command>([^<]+)<\/code>/.exec(page);
+  assert.ok(match, 'the page has a <code data-command> block');
+  const command = match[1].replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+  assert.equal(command, `cd ${shellWord(root)} && pwd`);
+  if (process.platform !== 'win32') {
+    const ran = spawnSync(SH, ['-c', command], { encoding: 'utf8' });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.equal(ran.stdout.trim(), fs.realpathSync(root));
+  }
+}
 
 // A stand-in program that runs by its name from a PATH folder: a node script, and the launchers that start it. Returns the path that starts it
 // on this system, a .cmd on Windows (where the same folder also gets a script for sh, which looks a program up without an extension).

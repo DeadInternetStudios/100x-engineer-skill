@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -8,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { freePort, listening, startServer } from '../lib/morning-server.mjs';
 import { shellWord } from '../lib/paths.mjs';
 import { resolvePlaywright } from '../lib/playwright.mjs';
-import { browserSkip as skip, cli, noFileLinks, sandbox, SH, symlink } from './helpers.mjs';
+import { assertCommandEnters, browserSkip as skip, cli, noFileLinks, sandbox, symlink } from './helpers.mjs';
 import { gradientPng } from './png.mjs';
 import { FINDINGS, makeProject, PNG, runJson } from './projects.mjs';
 
@@ -39,8 +38,6 @@ function request(base, route, { method = 'GET', headers = {}, host } = {}) {
     req.end();
   });
 }
-
-const htmlText = (text) => text.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 
 test('morning ranks best verdict first, escapes text and writes a static gallery', () => {
   const box = sandbox();
@@ -79,13 +76,7 @@ test('a gallery card quotes a run folder with a space and an apostrophe', () => 
   const result = cli(['morning', '--all'], { env: box.env });
   assert.equal(result.code, 0, result.err + result.out);
   const page = galleryHtml(box);
-  const command = htmlText(/<code data-command>([^<]+)<\/code>/.exec(page)[1]);
-  assert.equal(command, `cd ${shellWord(root)} && pwd`);
-  if (process.platform !== 'win32') {
-    const ran = spawnSync(SH, ['-c', command], { encoding: 'utf8' });
-    assert.equal(ran.status, 0, ran.stderr);
-    assert.equal(ran.stdout.trim(), fs.realpathSync(root));
-  }
+  assertCommandEnters(page, root);
   box.cleanup();
 });
 

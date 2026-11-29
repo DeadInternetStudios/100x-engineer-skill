@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { shellWord } from '../lib/paths.mjs';
 import { resolvePlaywright } from '../lib/playwright.mjs';
-import { browserSkip as skip, cli, sandbox, SH } from './helpers.mjs';
+import { assertCommandEnters, browserSkip as skip, cli, sandbox } from './helpers.mjs';
 import { CHECK_OUTPUT, FINDINGS, makeProject, PROJECT_MD, runJson } from './projects.mjs';
 
 const finish = (box) => cli(['finish'], { cwd: box.project, env: box.env });
 const read = (box, name) => fs.readFileSync(path.join(box.project, '.100x', name), 'utf8');
-const htmlText = (text) => text.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 
 test('a folder is one shell word on POSIX and Windows', () => {
   assert.equal(shellWord('/Users/me/app-2', 'linux'), '/Users/me/app-2');
@@ -237,13 +235,7 @@ test('the report command quotes a run folder with a space and an apostrophe', ()
   const result = cli(['report'], { cwd: root, env: box.env });
   assert.equal(result.code, 0, result.err + result.out);
   const page = fs.readFileSync(path.join(root, '.100x', 'REPORT.html'), 'utf8');
-  const command = htmlText(/<code data-command>([^<]+)<\/code>/.exec(page)[1]);
-  assert.equal(command, `cd ${shellWord(root)} && pwd`);
-  if (process.platform !== 'win32') {
-    const ran = spawnSync(SH, ['-c', command], { encoding: 'utf8' });
-    assert.equal(ran.status, 0, ran.stderr);
-    assert.equal(ran.stdout.trim(), fs.realpathSync(root));
-  }
+  assertCommandEnters(page, root);
   box.cleanup();
 });
 
