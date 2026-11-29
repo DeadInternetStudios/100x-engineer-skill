@@ -63,7 +63,7 @@ test('every path, link and command the file names exists', () => {
   for (const [, , target] of doc.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
     if (/^https?:/.test(target)) continue;
     const [file, anchor] = target.split('#');
-    const full = path.join(ROOT, file);
+    const full = path.join(ROOT, file || 'SECURITY.md');
     if (!fs.existsSync(full)) broken.push(target);
     else if (anchor && !anchors(fs.readFileSync(full, 'utf8')).has(anchor)) broken.push(target);
   }

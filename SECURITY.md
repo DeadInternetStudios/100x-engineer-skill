@@ -2,6 +2,8 @@
 
 Found a security problem in 100x? Report it privately through GitHub: [report a vulnerability](https://github.com/DeadInternetStudios/100x-engineer-skill/security/advisories/new). Please do not open a public issue for it.
 
+Come to check the tool instead? [What it does on your machine](#what-the-tool-does-on-your-machine) and [how to check a release](#checking-a-release) are below.
+
 ## How to report
 
 Use the link above. It opens a private advisory that only the maintainers can read. If it does not load, open a public issue that says only "security report, please open a private channel", with no details, and we will answer there.
@@ -91,7 +93,11 @@ In short:
 - `100x morning --serve --detach` runs the gallery server in the background, on `127.0.0.1` only. It writes `~/.100x/morning/server.json` and `server.log`, and `100x morning --stop` ends it and the prototypes it started.
 - The gallery's Run button starts the run command of a project, with the permissions of your account, and it keeps running until you stop it from the page.
 - `100x review-run` starts the judge command (`review.command`) in the background. `100x review-run --status` and `--stop` read and end it.
-- A watchdog is a scheduled message in your agent app that revives a stopped run. It is the only one of the four that starts work again by itself, so it is the one with a gate. `100x watchdog prompt` and `100x watchdog record` refuse unless you gave an end time (a running clock, or a night started with `--until`), and they refuse when `watchdog.mode` is `off`. A clock stopped early gives no end, and neither does a clock or a night that ends more than 7 days away, because a clock file in a project someone sent can say anything. Only one watchdog is recorded at a time. While a night is open, any folder on this machine can get a watchdog that ends with the night, because the agent that runs a night works in a folder that is not in the night's plan, so the folder is not checked. The message names the end and tells the agent to delete the task then (`test/watchdog.test.mjs`). The tool cannot reach your app's scheduler, so deleting the task is up to the agent, and you can always stop it from the app.
+- A watchdog is a scheduled message in your agent app that revives a stopped run. It is the only one of the four that starts work again by itself, so it is the one with a gate.
+  - `100x watchdog prompt` and `100x watchdog record` refuse unless you gave an end time (a running clock, or a night started with `--until`), and they refuse when `watchdog.mode` is `off`. A clock stopped early gives no end, and neither does a clock or a night that ends more than 7 days away, because a clock file in a project someone sent can say anything.
+  - Only one watchdog is recorded at a time.
+  - While a night is open, any folder on this machine can get a watchdog that ends with the night, because the agent that runs a night works in a folder that is not in the night's plan, so the folder is not checked.
+  - The message names the end and tells the agent to delete the task then (`test/watchdog.test.mjs`). The tool cannot reach your app's scheduler, so deleting the task is up to the agent, and you can always stop it from the app.
 
 **Sensitive operations.** A table in [trust.md](skills/100x/references/trust.md) lists each one, who may start it, and what it touches: install, browsers, helper setup and login, a global setting, `review.command`, `verify run`, a global package install, a preview deploy, a production deploy and a watchdog. Most are held by the skill text and the log, not by code. The table says which.
 
@@ -109,16 +115,45 @@ What an attestation proves: this file was built by this workflow from this commi
 
 On 2026-11-28 skills.sh published audits of the `100x` skill: Socket passed it, Gen Agent Trust Hub warned and Snyk failed it. What each finding named, and what is different now:
 
-| Finding | What changed | What did not |
-|---|---|---|
-| Snyk E004, critical: a comment about avoiding a scanner | The check reads the root element of the file and carries no such comment. A test fails if text of that shape comes back | |
-| Snyk W011: third-party content, such as pages and READMEs | `trust.md`, a rule in every prompt written for another agent, and project text quoted between hash-marked lines | Reading the pages a brief names is the work of the tool. The boundary is a prompt, not a sandbox |
-| Snyk W012: the pinned release has no independent signature | A release workflow that attests the file, pinned actions, read-only CI, a check against the install page | No release has been built by the workflow yet. Releases up to 0.1.3 have no attestation and cannot get one. The checksum on the install page comes from this repository, so it guards against a changed download, not against a changed repository |
-| Snyk W013: system services (watchdog, config writes, installs, previews) | The watchdog needs an end time you chose. The sensitive operations are listed with who may start each | `100x install`, `browsers` and `helper setup` still install what you ask them to. `deploy.preview` is still `auto`: a project with a deploy setup and a signed-in platform gets a preview. `100x config set deploy.preview off` stops that |
-| Hub: persistence | The watchdog gate above, and the other three background processes are listed under Persistence | The agent deletes the task. The tool cannot. The gallery server, its Run button and `100x review-run` run until you stop them, with no end time |
-| Hub: dynamic execution by two templates | Described above. The claim of a dynamic import is wrong as stated: neither file contains `import()`. In effect it holds, because the agent edits a copy to import the project's code and runs it | Running the project's own code is what a property check is |
-| Hub: briefs placed in prompts with no marker | The brief and the tasks carry the boundary, and quoted project text sits between marked lines | A model can still be misled. The marks make the intent plain and let a judge report an attempt |
-| Hub: command execution, downloads, `CURSOR_API_KEY` | Listed above. The downloads are pinned by hash | A command you configure runs as you |
+**Snyk E004, critical: a comment about avoiding a scanner**
+
+- Changed: The check reads the root element of the file and carries no such comment. A test fails if text of that shape comes back.
+- Not changed: Nothing that this finding named.
+
+**Snyk W011: third-party content, such as pages and READMEs**
+
+- Changed: `trust.md`, a rule in every prompt written for another agent, and project text quoted between hash-marked lines.
+- Not changed: Reading the pages a brief names is the work of the tool. The boundary is a prompt, not a sandbox.
+
+**Snyk W012: the pinned release has no independent signature**
+
+- Changed: A release workflow that attests the file, pinned actions, read-only CI, a check against the install page.
+- Not changed: No release has been built by the workflow yet. Releases up to 0.1.3 have no attestation and cannot get one. The checksum on the install page comes from this repository, so it guards against a changed download, not against a changed repository.
+
+**Snyk W013: system services (watchdog, config writes, installs, previews)**
+
+- Changed: The watchdog needs an end time you chose. The sensitive operations are listed with who may start each.
+- Not changed: `100x install`, `browsers` and `helper setup` still install what you ask them to. `deploy.preview` is still `auto`: a project with a deploy setup and a signed-in platform gets a preview. `100x config set deploy.preview off` stops that.
+
+**Hub: persistence**
+
+- Changed: The watchdog gate above, and the other three background processes are listed under Persistence.
+- Not changed: The agent deletes the task. The tool cannot. The gallery server, its Run button and `100x review-run` run until you stop them, with no end time.
+
+**Hub: dynamic execution by two templates**
+
+- Changed: Described above. The claim of a dynamic import is wrong as stated: neither file contains `import()`. In effect it holds, because the agent edits a copy to import the project's code and runs it.
+- Not changed: Running the project's own code is what a property check is.
+
+**Hub: briefs placed in prompts with no marker**
+
+- Changed: The brief and the tasks carry the boundary, and quoted project text sits between marked lines.
+- Not changed: A model can still be misled. The marks make the intent plain and let a judge report an attempt.
+
+**Hub: command execution, downloads, `CURSOR_API_KEY`**
+
+- Changed: Listed above. The downloads are pinned by hash.
+- Not changed: A command you configure runs as you.
 
 We did not change the pipeline, and we did not try to make a scanner say pass. A scanner may keep flagging text that tells an agent to run commands, write files or arm a scheduled task, because that is what the skills are for.
 

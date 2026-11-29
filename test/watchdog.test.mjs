@@ -229,7 +229,7 @@ test('watchdog.mode off is the owner saying no, and prompt and record both refus
   for (const args of [['prompt'], ['record', 'task-1']]) {
     const said = run(r, ...args);
     assert.equal(said.code, 1, args.join(' '));
-    assert.match(said.err, /watchdog\.mode is off, so the owner asked for no scheduled task/);
+    assert.match(said.err, /Nudges are turned off, so the owner asked for no scheduled task/);
   }
   assert.equal(fs.existsSync(recordPath(r)), false);
   r.cleanup();
