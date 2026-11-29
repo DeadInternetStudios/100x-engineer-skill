@@ -136,6 +136,20 @@ test('a clock that has passed gives no end: a task made now would outlive the ru
   r.cleanup();
 });
 
+test('a fill clock the owner stopped early gives no end, because nothing more is left for a scheduled task to revive', () => {
+  const r = rig();
+  assert.equal(cli(['clock', 'set', '+3h', '--fill'], { cwd: r.box.project, env: r.env }).code, 0);
+  assert.equal(cli(['clock', 'stop', 'nothing more to do'], { cwd: r.box.project, env: r.env }).code, 0);
+  for (const sub of [['prompt'], ['record', 'task-stopped']]) {
+    const refused = run(r, ...sub);
+    assert.equal(refused.code, 1, sub.join(' '));
+    assert.match(refused.err, /The clock was stopped early \(nothing more to do\)/);
+    assert.match(refused.err, /100x clock set/);
+  }
+  assert.equal(fs.existsSync(recordPath(r)), false, 'a refusal leaves no record');
+  r.cleanup();
+});
+
 test('a clock file that cannot be read gives no end, and the message is the clock\'s own', () => {
   const r = rig();
   fs.writeFileSync(path.join(r.box.project, '.100x', 'clock.json'), '{not json');

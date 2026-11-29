@@ -2,20 +2,22 @@
 // Property checker for the SVG check in skills/100x/assets/asset-check.mjs. A `.svg` file opens when its first element, after the prolog, is named svg.
 // The model builds every file the grammar below can write, runs the real script over them, and reads the `opens` line it prints.
 //
-//   node verify/svg-root.check.mjs opens | refuses | hostile | all
+//   node verify/svg-root.check.mjs opens | refuses | hostile | readonly | all
 //
 //   state          a file is a prolog and a root. The prolog is a byte-order mark, white space, an XML declaration, a comment, a doctype and a second comment, each one
 //                  taken from the lists below, and the lists hold the cases that fooled earlier versions: the tag named inside a comment, a `>` inside a comment or a quoted
-//                  entity, `]>` inside a comment in the subset, a processing instruction. The root is one of 5 elements named svg, with or without a prefix, or one of 11 that are not.
+//                  entity, `]>` inside a comment in the subset, a processing instruction, and a quote mark inside a processing instruction in the subset. Each svg file is also
+//                  written in UTF-16 with a byte order mark, in both byte orders. The root is one of 5 elements named svg, with or without a prefix, or one of 11 that are not.
 //   preconditions  `opens`. Whatever the prolog holds, a file whose first element is named svg opens.
 //                  `refuses`. Whatever the prolog holds, a file whose first element is not named svg does not open, even when svg is named
 //                  inside it, around it, before it, in a comment, or as the start of a longer name.
 //   invariants     `hostile`. 8 inputs built to make a scanner slow or confused (unterminated doctypes, comments, quotes and brackets, 200 KB of each) get an answer
 //                  in 10 seconds and never a crash. This one is sampled: it does not say how long any other input takes.
-//   transitions    none. The script reads a file and prints. It changes nothing.
+//   transitions    `readonly`. Run over every file of the `opens` set, the script leaves the folder exactly as it found it: the same names and the same bytes, and nothing new.
 //   liveness       none.
-//   assumptions    the first 16 KB of the file (the script's own window), UTF-8 text, one file at a time. Real browsers and the scanners of other tools are not modelled.
+//   assumptions    the first 16 KB of the file (the script's own window), UTF-8 text or UTF-16 with a byte order mark, one file at a time. Real browsers and the scanners of other tools are not modelled.
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,6 +36,8 @@ const DOCTYPES = [
   '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">',
   '<!DOCTYPE svg [<!ENTITY a "b>c">]>',
   "<!DOCTYPE svg [<!-- ]> --><!ENTITY a 'b'>]>",
+  "<!DOCTYPE svg [<?pi it's?>]>",
+  '<!DOCTYPE svg [<?pi "?>]>',
 ];
 const COMMENTS_AFTER = ['', '<!-- <svg> -->'];
 const OPENING = [
@@ -56,6 +60,11 @@ const REFUSED = [
   '<![CDATA[<svg/>]]>',
   '<SVG/>',
 ];
+
+const utf16 = (text, big) => {
+  const body = Buffer.from(text.replace(/^\uFEFF/, ''), 'utf16le');
+  return Buffer.concat([Buffer.from(big ? [0xfe, 0xff] : [0xff, 0xfe]), big ? Buffer.from(body).swap16() : body]);
+};
 
 function files(roots) {
   const seen = new Set();
@@ -81,17 +90,18 @@ const failures = [];
 const lines = [];
 
 function opens() {
-  const set = files(OPENING);
+  const text = files(OPENING);
+  const set = [...text, ...text.filter((s) => !s.startsWith('\uFEFF')).flatMap((s) => [utf16(s, false), utf16(s, true)])];
   const dir = write(set);
   const { line, result } = runOver(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   if (!line) failures.push(`FAIL opens. the script printed no opens line (exit ${result.status}): ${(result.stderr ?? '').slice(0, 120)}`);
   else if (line[1] !== 'pass') failures.push(`FAIL opens. a file whose first element is named svg was refused: ${line[2].slice(0, 220)}`);
-  else lines.push(`ok opens. ${set.length} files with an svg root and every prolog, all open. EXHAUSTIVE over the grammar`);
+  else lines.push(`ok opens. ${set.length} files with an svg root and every prolog, in UTF-8 and in UTF-16 of both orders, all open. EXHAUSTIVE over the grammar`);
 }
 
 function refuses() {
-  const set = files(REFUSED);
+  const set = [...files(REFUSED), ...REFUSED.slice(0, 2).flatMap((root) => [utf16(root, false), utf16(root, true)])];
   const dir = write(set);
   const { line, result } = runOver(dir);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -129,10 +139,33 @@ function hostile() {
   else lines.push(`ok hostile. ${Object.keys(cases).length} hostile inputs of 200 KB each answered within 10 s and none crashed. SAMPLED, so this says nothing about other inputs`);
 }
 
-const parts = { opens, refuses, hostile };
+function readonly() {
+  const text = files(OPENING);
+  const set = [...text, ...text.filter((s) => !s.startsWith('\uFEFF')).flatMap((s) => [utf16(s, false), utf16(s, true)])];
+  const dir = write(set);
+  const fingerprint = () => {
+    const hash = crypto.createHash('sha256');
+    for (const name of fs.readdirSync(dir, { recursive: true }).sort()) {
+      const full = path.join(dir, name);
+      hash.update(name).update('\0');
+      if (fs.statSync(full).isFile()) hash.update(fs.readFileSync(full));
+      hash.update('\0');
+    }
+    return hash.digest('hex');
+  };
+  const before = fingerprint();
+  const { line, result } = runOver(dir);
+  const after = fingerprint();
+  fs.rmSync(dir, { recursive: true, force: true });
+  if (!line) failures.push(`FAIL readonly. the script printed no opens line (exit ${result.status})`);
+  else if (before !== after) failures.push('FAIL readonly. the script changed the folder it was asked to read');
+  else lines.push(`ok readonly. ${set.length} files read and the folder is byte for byte as it was. EXHAUSTIVE over the grammar`);
+}
+
+const parts = { opens, refuses, hostile, readonly };
 const which = process.argv[2] ?? 'all';
 if (which !== 'all' && !parts[which]) {
-  console.error('Usage: node verify/svg-root.check.mjs opens|refuses|hostile|all');
+  console.error('Usage: node verify/svg-root.check.mjs opens|refuses|hostile|readonly|all');
   process.exit(2);
 }
 for (const [key, run] of Object.entries(parts)) if (which === 'all' || which === key) run();

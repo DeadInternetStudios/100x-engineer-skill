@@ -182,6 +182,26 @@ test('the asset check opens an SVG by its root element, whatever comes before it
   box.cleanup();
 });
 
+test('the asset check opens an SVG whose doctype subset holds a processing instruction with a quote mark in it, and one written in UTF-16', () => {
+  const box = sandbox();
+  const art = path.join(box.dir, 'odd');
+  fs.mkdirSync(art);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"></svg>';
+  const utf16 = (text, big) => Buffer.concat([Buffer.from(big ? [0xfe, 0xff] : [0xff, 0xfe]), big ? Buffer.from(text, 'utf16le').swap16() : Buffer.from(text, 'utf16le')]);
+  fs.writeFileSync(path.join(art, 'apostrophe.svg'), `<!DOCTYPE svg [<?pi it's?>]>${svg}`);
+  fs.writeFileSync(path.join(art, 'double.svg'), `<!DOCTYPE svg [<?pi "?>]>${svg}`);
+  fs.writeFileSync(path.join(art, 'le.svg'), utf16(`<?xml version="1.0"?>${svg}`, false));
+  fs.writeFileSync(path.join(art, 'be.svg'), utf16(`<?xml version="1.0"?>${svg}`, true));
+  const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+  assert.match(run.stdout, /pass {2}opens\. all 4 files open/, run.stdout);
+  const page = path.join(box.dir, 'page');
+  fs.mkdirSync(page);
+  fs.writeFileSync(path.join(page, 'page.svg'), utf16(`<html>${svg}</html>`, false));
+  const refused = node([path.join(TEMPLATES, 'asset-check.mjs'), page]);
+  assert.equal(refused.status, 1, 'a UTF-16 page with an inline SVG is refused as the UTF-8 one is');
+  box.cleanup();
+});
+
 test('the asset check refuses what only holds the SVG tag: a page with an inline SVG, prose, a comment, another root, an empty file, a cut off prolog', () => {
   const box = sandbox();
   const inline = '<svg width="20" height="20"></svg>';

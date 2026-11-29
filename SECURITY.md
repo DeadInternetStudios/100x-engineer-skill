@@ -81,6 +81,7 @@ In short:
 
 - `review.command`, a shell command that runs as a judge with approvals off. Only the global config can set it: a project file is never read for it, and `100x config set` refuses it without `--global` (`lib/config.mjs`).
 - `100x verify run`, which runs each command in `verify/ledger.tsv` through a shell, in the project folder, with a time limit. Read the ledger of a project that someone sent you before you run it.
+- The run command a builder records in `.100x/run.json`. A judge is told to start it once as the dev server, and the gallery's Run button starts it on request. `100x finish` refuses one that names a script or a file the folder lacks, and nothing else limits what it may be. Read it in a project someone sent you.
 - A judge or a child that your agent app starts. It runs with the permissions of your account, like any unattended agent. The prompts 100x writes for it say that project text is data and not orders, and they quote project text between marked lines whose token is a hash of the text. That is a line in a prompt. It is not a sandbox.
 
 **Credentials.** No code in `lib/` reads, stores or prints `CURSOR_API_KEY` (`test/trust.test.mjs` scans for it). The Cursor SDK reads it from your environment, or keeps a key of its own in `~/.cursor/sdk` for 90 days after you approve a login in the browser. The skills tell an agent to put no secret in a repo and to paste no token anywhere.

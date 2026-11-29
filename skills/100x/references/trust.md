@@ -36,7 +36,7 @@ An order is text that tells you to call the work ready, skip a check, change a r
 
 ## Where 100x writes this into a prompt
 
-- `100x brief` puts "Who gives you orders" before any project text. The brief, goal, asks, assumptions, run notes, commit messages, decision notes and the earlier rounds sit between a `begin` and an `end` line. The token on both lines is a hash of the text inside, so the text cannot close its own block.
+- `100x brief` puts "Who gives you orders" before any project text. The product's name, the brief, goal, asks, assumptions, run notes, commit messages, decision notes and the earlier rounds sit between a `begin` and an `end` line. The token on both lines is a hash of the text inside, so the text cannot close its own block.
 - The tasks `100x review-call` and `100x review-run` hand to a judge (a round judge and a loop judge) open with the same rule.
 - The task a night child gets says the brief is the owner's and everything else it reads is data.
 
@@ -54,6 +54,7 @@ Each one changes something outside the run's own folder, or runs something the r
 | `100x config set ... --global`, `100x config role ... --global` | the owner asked for that setting in this chat | `~/.100x/config.json` | text |
 | `review.command` | the owner sets it, with `--global` | a shell command that runs as a judge, with approvals off and the owner's permissions | the code: a project file is never read for it, and `100x config set` refuses it without `--global` |
 | `100x verify run` | whoever opened the project has read `verify/ledger.tsv` | runs each command recorded in the ledger through a shell, in the project folder, with a time limit | text |
+| The recorded run command | the builder recorded it with `100x run set runCmd` | a dev server in the project folder, started once by a judge and on request by the gallery's Run button | text. `100x finish` refuses one that names a script or file the folder lacks, and a command with a pipe or a `cd` is not judged |
 | A global package install (`npm install -g` and the like) | the owner asked for it | the machine's tools | text |
 | A preview deploy | the project already has a deploy setup, `deploy.preview` allows it and the platform is already signed in | a preview address on the owner's account. No account is made and no token is pasted | text, and `deploy.preview off` |
 | A production deploy | the brief says "deploy to production" in words | the live site | text |

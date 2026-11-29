@@ -55,7 +55,7 @@ function imageSize(bytes, ext) {
 // forward through the text once and never backtracks, so a hostile file costs time in proportion to its first 16 KB and no more.
 const SNIFF_BYTES = 16384;
 
-// The index just past the doctype that starts at `from`, or -1 when it never ends. Quotes and comments inside the entity subset can hold a ">" or a "]".
+// The index just past the doctype that starts at `from`, or -1 when it never ends. Quotes, comments and processing instructions inside the entity subset can hold a ">", a "]" or a quote mark.
 function afterDoctype(text, from) {
   let depth = 0;
   let quote = '';
@@ -68,6 +68,10 @@ function afterDoctype(text, from) {
       const end = text.indexOf('-->', at + 4);
       if (end < 0) return -1;
       at = end + 2;
+    } else if (text.startsWith('<?', at)) {
+      const end = text.indexOf('?>', at + 2);
+      if (end < 0) return -1;
+      at = end + 1;
     } else if (char === '[') depth += 1;
     else if (char === ']') depth -= 1;
     else if (char === '>' && depth <= 0) return at + 1;
@@ -93,8 +97,16 @@ function rootName(text) {
   return /^<(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)/.exec(text.slice(at, at + 256))?.[1] ?? null;
 }
 
+// The first 16 KB as text. A UTF-16 file says so with a byte order mark, and is read as the text it holds. Everything else is read as UTF-8.
+function svgText(bytes) {
+  const head = bytes.subarray(0, SNIFF_BYTES);
+  if (head[0] === 0xff && head[1] === 0xfe) return head.toString('utf16le', 2);
+  if (head[0] === 0xfe && head[1] === 0xff) return Buffer.from(head.subarray(2, head.length - (head.length % 2))).swap16().toString('utf16le');
+  return head.toString('utf8');
+}
+
 const OPENS = {
-  '.svg': (bytes) => rootName(bytes.toString('utf8', 0, SNIFF_BYTES)) === 'svg',
+  '.svg': (bytes) => rootName(svgText(bytes)) === 'svg',
   '.glb': (bytes) => bytes.toString('latin1', 0, 4) === 'glTF',
   '.wav': (bytes) => bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WAVE',
   '.mp3': (bytes) => bytes.toString('latin1', 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0),
