@@ -106,3 +106,11 @@ ts	id	event	commit	hash	note	result
 2026-11-27T00:33:30Z	msg-picture	run	0ff97a3	0bafb199dd18bbc3	exit 0, 2.6 s	holds
 2026-11-27T09:53:50Z	msg-locale	run	030b781	14799ea051e43703	exit 0, 3 s	holds
 2026-11-27T09:54:10Z	msg-locale	sync	99ae69b	14799ea051e43703	The test now imports its modules by file URL, so it runs on Windows. Same checks, and the seeded locale defect still fails it.	holds
+2026-11-29T16:02:08Z	recipe-no-typed-values	add	d05ff73	f6d2d2d0f661d4e6	No value that a shots step typed (a fill or a type step) is in the steps saved in matrix.json, for any run of up to three steps, whatever else the step holds	unchecked
+2026-11-29T16:02:12Z	recipe-replays	add	d05ff73	f6d2d2d0f661d4e6	The steps saved with a shots run are the steps that ran, in order, with the same selectors and values, and only the typed values replaced. The steps it was given are left as they were, and saving twice gives the same result	unchecked
+2026-11-29T16:02:16Z	finding-detail-own	add	d05ff73	80adb6a56435343e	The Where and Evidence lines the next judge is shown for a finding are the ones under that finding, and a line under another heading, in the Verdict section or under a repeated finding is never given to one, while every finding keeps its id, severity and title	unchecked
+2026-11-29T16:02:20Z	waived-lib-matrix-mjs	waive	d05ff73		Screen driving and command glue that needs a real browser. The recipe it saves is built by lib/recipe.mjs, which has rows, and test/matrix.test.mjs runs the real flow	waived
+2026-11-29T16:02:20Z	waived-lib-commands-shots-mjs	waive	d05ff73		Screen driving and command glue that needs a real browser. The recipe it saves is built by lib/recipe.mjs, which has rows, and test/matrix.test.mjs runs the real flow	waived
+2026-11-29T16:02:25Z	recipe-no-typed-values	run	d05ff73	f6d2d2d0f661d4e6	exit 0, 3.5 s	holds
+2026-11-29T16:02:34Z	recipe-replays	run	d05ff73	f6d2d2d0f661d4e6	exit 0, 3.9 s	holds
+2026-11-29T16:02:42Z	finding-detail-own	run	d05ff73	80adb6a56435343e	exit 0, 12 s	holds
