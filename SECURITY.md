@@ -53,7 +53,12 @@ If you act in good faith we will treat your research as authorized. That means y
 
 This is written from the code. Where a test pins a sentence to the code, the test is named.
 
-In short. It reads and writes in your project, in `~/.100x`, in `~/.local/bin` and in `~/.agents/skills`. It downloads Playwright with Chromium and the Cursor SDK, each pinned by hash, only when you run `100x browsers` or `100x helper setup`. It runs `git`, `npm`, `gh`, Chromium and your project's own commands, and one command that you set yourself, `review.command`. It has no analytics. Four things can keep running after a command returns, and they are listed under Persistence.
+In short:
+
+- Reads and writes: your project, `~/.100x`, `~/.local/bin` and `~/.agents/skills`.
+- Downloads: Playwright with Chromium and the Cursor SDK, each pinned by hash, only when you run `100x browsers` or `100x helper setup`.
+- Runs: `git`, `npm`, `gh`, Chromium, your project's own commands, the `review.command` you set, and the commands in `verify/ledger.tsv` when you run `100x verify run`. Read that file before you run it in a project someone sent you.
+- No analytics. Four things can keep running after a command returns (see Persistence).
 
 **Reads.** The project folder it runs in, the settings and profile in `~/.100x`, and the list of finished runs in `~/.100x/runs.jsonl` that the report page shows. `100x install` and `100x doctor` check whether the skill folders of other agent apps exist. The tool does not read those apps' own settings.
 

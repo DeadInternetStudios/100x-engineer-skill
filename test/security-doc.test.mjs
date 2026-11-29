@@ -110,3 +110,10 @@ test('the persistence section names every place the code starts a process that o
   const registers = sources(['bin', 'lib', 'scripts'], ['.mjs', '.sh']).filter((file) => /launchctl|crontab|schtasks|systemctl|LaunchAgents|\.zshrc|\.bashrc|\.bash_profile|\.zprofile/.test(read(file)));
   assert.deepEqual(registers, [], 'no code registers a service or writes a shell profile, as the section says');
 });
+
+test('the short lead of the machine section names both ways a configured or received command runs, and each place it downloads from', () => {
+  const lead = doc.slice(doc.indexOf('In short:'), doc.indexOf('**Reads.**'));
+  assert.ok(lead.length > 0, 'the lead exists');
+  for (const name of ['review.command', '100x verify run', 'verify/ledger.tsv', '100x browsers', '100x helper setup', 'No analytics', 'Persistence']) assert.ok(lead.includes(name), `the lead names ${name}`);
+  assert.ok(lead.split('\n').filter((line) => line.startsWith('- ')).length <= 4, 'four lines, so it reads on one screen');
+});
