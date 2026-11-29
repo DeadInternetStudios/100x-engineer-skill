@@ -95,3 +95,18 @@ test('the file links are in the places a reader starts from', () => {
   assert.match(read('plugins', '100x', 'README.md'), /blob\/main\/SECURITY\.md/, 'the plugin README');
   assert.match(read('docs', 'install.md'), /\]\(\.\.\/SECURITY\.md\)/, 'the install page');
 });
+
+const sources = (folders, extensions) => folders.flatMap((folder) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
+  .map((file) => path.join(folder, file))
+  .filter((file) => extensions.some((extension) => file.endsWith(extension)) && fs.statSync(path.join(ROOT, file)).isFile()));
+
+test('the persistence section names every place the code starts a process that outlives its command, and no service is registered', () => {
+  const section = doc.slice(doc.indexOf('**Persistence.**'), doc.indexOf('**Sensitive operations.**'));
+  const detached = sources(['bin', 'lib', 'scripts'], ['.mjs', '.sh']).filter((file) => /\bdetached: true\b/.test(read(file))).sort();
+  // proc.mjs hands a file or an address to the system's opener and does not keep anything running.
+  assert.deepEqual(detached, ['lib/commands/morning.mjs', 'lib/morning-server.mjs', 'lib/proc.mjs', 'lib/review-run.mjs'], 'a new detached process needs a line in the Persistence section of SECURITY.md, and then here');
+  for (const phrase of ['100x morning --serve --detach', 'Run button', '100x review-run', 'A watchdog']) assert.ok(section.includes(phrase), `the section names ${phrase}`);
+  assert.match(section, /Four things/);
+  const registers = sources(['bin', 'lib', 'scripts'], ['.mjs', '.sh']).filter((file) => /launchctl|crontab|schtasks|systemctl|LaunchAgents|\.zshrc|\.bashrc|\.bash_profile|\.zprofile/.test(read(file)));
+  assert.deepEqual(registers, [], 'no code registers a service or writes a shell profile, as the section says');
+});

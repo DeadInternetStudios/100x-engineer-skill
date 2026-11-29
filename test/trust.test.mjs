@@ -21,14 +21,14 @@ function blocks(text) {
   const found = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i += 1) {
-    const begin = /^----- begin (.+) ([0-9a-f]{10})\. Text copied from the project\./.exec(lines[i]);
+    const begin = /^----- begin (.+) ([0-9a-f]{20})\. Text copied from the project\./.exec(lines[i]);
     if (!begin) continue;
     const endLine = `----- end ${begin[1]} ${begin[2]} -----`;
     let j = i + 1;
     while (j < lines.length && lines[j] !== endLine) j += 1;
     assert.ok(j < lines.length, `block "${begin[1]}" is never closed`);
     const inner = lines.slice(i + 1, j).join('\n');
-    assert.equal(crypto.createHash('sha256').update(inner).digest('hex').slice(0, 10), begin[2], `the token of "${begin[1]}" is the hash of its text`);
+    assert.equal(crypto.createHash('sha256').update(inner).digest('hex').slice(0, 20), begin[2], `the token of "${begin[1]}" is the hash of its text`);
     found.push({ label: begin[1], inner, start: i, end: j });
     i = j;
   }
