@@ -29,9 +29,9 @@ The picture of the report page at the top of this file is stamped with the page 
 
 A release is one file, `100x-engineer-skill-<version>.tgz`, built by `.github/workflows/release.yml` when a tag `v<version>` is pushed.
 
-1. Change `version` in `package.json`, then run `npm run stamp` and `npm run plugin`.
+1. Change `version` in `package.json` and in the README badge, then run `npm run stamp` and `npm run plugin`. The root README is inside the release file, so it has to be final before step 2.
 2. Take the checksum of the file the workflow will build. `npm pack --ignore-scripts` and `shasum -a 256 100x-engineer-skill-<version>.tgz` give it, or run the workflow by hand from the Actions tab: a run started by hand builds the file, prints the checksum and publishes nothing. For 0.1.3, `npm pack` on a clean export of the tag gave the same SHA-256 as the published file.
-3. Name the version and the checksum on `docs/install.md`, in the plugin README and in the README badge. `test/install-pin.test.mjs` lists every place.
+3. Name the version and the checksum on `docs/install.md` and in the plugin README. Neither is inside the release file. `test/install-pin.test.mjs` lists every place.
 4. Merge to `main`, then push the tag. The workflow builds the file, compares its SHA-256 with the one on the install page and stops when they differ, attests the file and `SHA256SUMS`, and publishes both on the release.
 5. Check the result with `gh attestation verify`, as [docs/install.md](install.md#check-where-a-release-was-built) says.
 

@@ -18,10 +18,10 @@ The tick names the end, in UTC and in local time. After it, the only thing a tic
 ## Arm it (stage 0, unattended runs and fill clocks)
 
 1. `100x config get watchdog.mode`. `off` means log that and stop here.
-2. Is a clock running or a night open? `100x clock status`. No: log "no watchdog, the owner gave no end time", say so in the pre-flight, and carry on. `100x watchdog prompt` would refuse anyway. Skip the rest of this section.
+2. Is there an end? Run `100x watchdog prompt`. It prints the task text when a clock is running or a night is open, and refuses with the reason when neither is. A refusal: log "no watchdog" with the reason it gave (for the usual one, "the owner gave no end time"), say so in the pre-flight, and carry on. Skip the rest of this section.
 3. Does your app have a way to repeat a prompt into this thread, such as a loop, a cron or a scheduled task?
    - No. Log "no watchdog, this app has no scheduler", say so in the pre-flight, and carry on. `.100x/STATE.md` is always true, so a dead thread continues with the `100x-continue` skill. Skip the rest of this section.
-   - Yes. Make a task in this session every `watchdog.intervalMinutes` minutes with the text that `100x watchdog prompt` prints, so it posts into this thread and not a new one. Run `100x watchdog record <task id>`.
+   - Yes. Make a task in this session every `watchdog.intervalMinutes` minutes with the text that `100x watchdog prompt` prints, so it posts into this thread and not a new one. Run `100x watchdog record <task id>`. If it refuses (another watchdog is recorded, or the end passed while you made the task), delete the task you just made with your app's own tool, by the id your app gave it, log why, and carry on without a watchdog. The tick's cleanup reads the recorded id, so it would never reach a task that was not recorded.
 4. Log it. `100x log ops "armed the watchdog" "an unattended run needs a revive path" "<task id>, ends <time>"`.
 5. Tell the pre-flight message that the watchdog is armed, the interval and when it ends.
 

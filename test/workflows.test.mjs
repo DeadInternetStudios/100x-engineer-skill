@@ -88,7 +88,9 @@ test('the release workflow builds in one job with read access, and publishes and
   assert.deepEqual(jobs.build, { contents: 'read' });
   assert.deepEqual(jobs.publish, { contents: 'write', 'id-token': 'write', attestations: 'write' });
   assert.match(text, /publish:\n(?: {4}.*\n)*? {4}needs: build/, 'publish waits for the build');
-  assert.match(text, /publish:\n(?: {4}.*\n)*? {4}if: github\.ref_type == 'tag'/, 'a run started by hand publishes nothing');
+  assert.match(text, /publish:\n(?: {4}.*\n)*? {4}if: github\.event_name == 'push' && github\.ref_type == 'tag'/, 'a run started by hand publishes nothing, on a tag as well');
+  assert.match(text, /IS_TAG: \$\{\{ github\.event_name == 'push' && github\.ref_type == 'tag' \}\}/, 'a run started by hand only reports the checksum, on a tag as well');
+  assert.match(text, /The tag and package\.json name the same version\n {8}if: github\.event_name == 'push' && github\.ref_type == 'tag'/, 'the tag check runs for a pushed tag');
   assert.match(text, /persist-credentials: false/, 'the checkout keeps no token in the clone');
   assert.doesNotMatch(text, /\bgh release upload [^\n]*--clobber/, 'a file already on the release is never overwritten');
 });

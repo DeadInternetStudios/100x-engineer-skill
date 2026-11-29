@@ -216,20 +216,23 @@ test('the asset check says when it did not judge a long file, instead of saying 
   box.cleanup();
 });
 
-test('the asset check reads the window to its last byte: a root name inside it opens, one that starts at the edge is not judged', () => {
+test('the asset check reads the window to its last byte: a root name that ends inside it opens, one the window cuts through or that starts at the edge is not judged', () => {
   const box = sandbox();
   const art = path.join(box.dir, 'edge');
   fs.mkdirSync(art);
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"></svg>';
   // A comment that fills the file up to the byte where the root starts. The window is 16384 bytes.
-  const at = (offset) => `<!--${' '.repeat(offset - 7)}-->${svg}`;
-  fs.writeFileSync(path.join(art, 'name-fits.svg'), at(16380));
+  const at = (offset, root = svg) => `<!--${' '.repeat(offset - 7)}-->${root}`;
+  fs.writeFileSync(path.join(art, 'name-fits.svg'), at(16379));
   fs.writeFileSync(path.join(art, 'well-inside.svg'), at(16300));
   fs.writeFileSync(path.join(art, 'exact-size.svg'), at(16200).padEnd(16384, ' '));
+  fs.writeFileSync(path.join(art, 'name-cut.svg'), at(16380));
+  fs.writeFileSync(path.join(art, 'other-root-cut.svg'), at(16380, '<svgx xmlns="http://www.w3.org/2000/svg"></svgx>'));
   fs.writeFileSync(path.join(art, 'starts-at-edge.svg'), at(16383));
   const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
-  assert.equal(run.status, 1, 'the one file it could not judge is not a pass');
-  assert.match(run.stdout, /opens\. 1 of 4\. starts-at-edge\.svg shows no element in its first 16 KB/, run.stdout);
+  assert.equal(run.status, 1, 'the files it could not judge are not a pass');
+  assert.match(run.stdout, /opens\. 3 of 6\./, run.stdout);
+  for (const name of ['name-cut.svg', 'other-root-cut.svg', 'starts-at-edge.svg']) assert.match(run.stdout, new RegExp(`${name} shows no element in its first 16 KB`), `${name} is not judged`);
   for (const name of ['name-fits.svg', 'well-inside.svg', 'exact-size.svg']) assert.doesNotMatch(run.stdout, new RegExp(`${name} (is not an SVG|shows no element)`), `${name} opens`);
   box.cleanup();
 });

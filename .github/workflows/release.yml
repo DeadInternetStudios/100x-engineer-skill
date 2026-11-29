@@ -4,7 +4,7 @@ name: release
 # The attestation says which workflow built which file from which commit. It does not say the code is safe.
 # docs/install.md and SECURITY.md say how to check a download.
 #
-# A run started by hand (Actions, Run workflow) builds the file and prints the checksum to pin. It publishes nothing.
+# A run started by hand (Actions, Run workflow) builds the file and prints the checksum to pin. It publishes nothing, even when it is started on a tag.
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: 22
       - name: The tag and package.json name the same version
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |
           version=$(node -p "require('./package.json').version")
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
@@ -46,7 +46,7 @@ jobs:
           (cd dist && sha256sum -- *.tgz > SHA256SUMS && cat SHA256SUMS)
       - name: Compare with the checksum docs/install.md names
         env:
-          IS_TAG: ${{ github.ref_type == 'tag' }}
+          IS_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
         run: |
           if [ "$IS_TAG" = true ]; then
             node scripts/release-pin.mjs dist/*.tgz
@@ -61,7 +61,7 @@ jobs:
           retention-days: 7
 
   publish:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

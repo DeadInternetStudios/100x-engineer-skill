@@ -94,7 +94,12 @@ function rootName(text) {
       if (at < 0) return null;
     } else break;
   }
-  return /^<(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)/.exec(text.slice(at, at + 256))?.[1] ?? null;
+  const open = /^<(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)/.exec(text.slice(at, at + 256));
+  if (!open) return null;
+  // The name is whole only when the character after it ends a name. Where the text ends inside the name it is not known: `<svg` cut off here may be `<svgx`.
+  const after = text[at + open[0].length];
+  if (after === undefined) return null;
+  return /[\s/>]/.test(after) ? open[1] : '';
 }
 
 // The first 16 KB as text. A UTF-16 file says so with a byte order mark, and is read as the text it holds. Everything else is read as UTF-8.
@@ -131,7 +136,7 @@ const info = files.map((file) => {
   const opens = bytes.length > 0 && (size ? true : ext in OPENS ? OPENS[ext](bytes) : false);
   // A longer file that shows no element in the part this check reads was not judged: its root may come after.
   const unread = ext === '.svg' && !opens && bytes.length > SNIFF_BYTES && rootName(svgText(bytes)) === null;
-  return { file, name: rel(file), ext, bytes: bytes.length, size, opens, unread, hash: crypto.createHash('sha1').update(bytes).digest('hex') };
+  return { file, name: rel(file), ext, bytes: bytes.length, size, opens, unread, hash: crypto.createHash('sha256').update(bytes).digest('hex') };
 });
 
 checks.push({ name: 'found', ok: files.length > 0, detail: files.length ? `${files.length} asset files in ${folder}` : `no asset files in ${folder}` });

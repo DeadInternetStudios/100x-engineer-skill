@@ -63,7 +63,7 @@ gh attestation verify 100x-engineer-skill-<version>.tgz \
   --signer-workflow DeadInternetStudios/100x-engineer-skill/.github/workflows/release.yml
 ```
 
-It prints the repository, workflow and commit the file came from, and exits with an error when no attestation matches. A file you changed, or one that another repository or workflow built, does not match.
+It reports where the file came from, and exits with an error when no attestation matches. A file you changed, or one that another repository or workflow built, does not match. The commit is in the attestation: add `--format json` to read the whole verified result.
 
 What it proves: this file was built by that workflow from that commit. What it does not prove: that the code at that commit is safe or reviewed. It is the same provenance claim any other release makes, and the code is public so you can read it. Releases built by hand have none. That is every release up to and including 0.1.3, and for those the command fails, usually with an HTTP 404 error. Use the checksum above.
 

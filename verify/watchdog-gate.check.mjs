@@ -150,7 +150,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
 });
 const fingerprint = (...dirs) => {
   const hash = crypto.createHash('sha256');
-  for (const file of dirs.flatMap(walk).sort()) hash.update(file).update('\0').update(fs.readFileSync(file)).update('\0');
+  for (const file of dirs.flatMap(walk).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) hash.update(file).update('\0').update(fs.readFileSync(file)).update('\0');
   return hash.digest('hex');
 };
 

@@ -97,7 +97,7 @@ test('the file links are in the places a reader starts from', () => {
 });
 
 const sources = (folders, extensions) => folders.flatMap((folder) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
-  .map((file) => path.join(folder, file))
+  .map((file) => path.join(folder, file).split(path.sep).join('/'))
   .filter((file) => extensions.some((extension) => file.endsWith(extension)) && fs.statSync(path.join(ROOT, file)).isFile()));
 
 test('the persistence section names every place the code starts a process that outlives its command, and no service is registered', () => {
