@@ -22,8 +22,8 @@ The tick names the end, in UTC and in local time. After it, the only thing a tic
 3. Does your app have a way to repeat a prompt into this thread, such as a loop, a cron or a scheduled task?
    - No. Log "no watchdog, this app has no scheduler", say so in the pre-flight, and carry on. `.100x/STATE.md` is always true, so a dead thread continues with the `100x-continue` skill. Skip the rest of this section.
    - Yes. Make a task in this session every `watchdog.intervalMinutes` minutes with the text that `100x watchdog prompt` prints, so it posts into this thread and not a new one. Run `100x watchdog record <task id>`. If it refuses (another watchdog is recorded, or the end passed while you made the task), delete the task you just made with your app's own tool, by the id your app gave it, log why, and carry on without a watchdog. The tick's cleanup reads the recorded id, so it would never reach a task that was not recorded.
-4. Log it. `100x log ops "armed the watchdog" "an unattended run needs a revive path" "<task id>, ends <time>"`.
-5. Tell the pre-flight message that the watchdog is armed, the interval and when it ends.
+4. Only after `100x watchdog record` succeeded, log it. `100x log ops "armed the watchdog" "an unattended run needs a revive path" "<task id>, ends <time>"`.
+5. Tell the pre-flight message that the watchdog is armed, the interval and when it ends. If `record` refused, say that instead, with the reason.
 
 A fill clock needs the watchdog even when the owner is awake, because a thread that ends its turn early is the usual way a long run stops. The tick makes it carry on. `100x finish` refuses until the work time is over, so a tick never ends in a finish by accident.
 
