@@ -106,3 +106,128 @@ ts	id	event	commit	hash	note	result
 2026-11-27T00:33:30Z	msg-picture	run	0ff97a3	0bafb199dd18bbc3	exit 0, 2.6 s	holds
 2026-11-27T09:53:50Z	msg-locale	run	030b781	14799ea051e43703	exit 0, 3 s	holds
 2026-11-27T09:54:10Z	msg-locale	sync	99ae69b	14799ea051e43703	The test now imports its modules by file URL, so it runs on Windows. Same checks, and the seeded locale defect still fails it.	holds
+2026-11-29T15:51:54Z	msg-precondition	run	d469086	f1f6cd9f31944945	exit 0, 154 s	holds
+2026-11-29T15:54:28Z	msg-state	run	d469086	7bb55654c84535e4	exit 0, 166.8 s	holds
+2026-11-29T15:57:15Z	msg-transition	run	d469086	7bb55654c84535e4	exit 0, 126.4 s	holds
+2026-11-29T15:59:21Z	msg-postcondition	run	d469086	7bb55654c84535e4	exit 0, 90.5 s	holds
+2026-11-29T16:00:52Z	msg-invariants	run	d469086	7bb55654c84535e4	exit 0, 139.5 s	holds
+2026-11-29T16:01:06Z	msg-precondition	run	d469086	f1f6cd9f31944945	exit 0, 133.9 s	holds
+2026-11-29T16:03:11Z	msg-liveness	run	d469086	7bb55654c84535e4	exit 0, 179.6 s	holds
+2026-11-29T16:03:20Z	msg-state	run	d469086	7bb55654c84535e4	exit 0, 181.7 s	holds
+2026-11-29T16:06:11Z	msg-whitespace	run	d469086	7bb55654c84535e4	exit 0, 166.7 s	holds
+2026-11-29T16:06:22Z	msg-transition	run	d469086	7bb55654c84535e4	exit 0, 166.2 s	holds
+2026-11-29T16:08:58Z	msg-no-mutation	run	d469086	7bb55654c84535e4	exit 0, 142.7 s	holds
+2026-11-29T16:09:08Z	msg-postcondition	run	d469086	7bb55654c84535e4	exit 0, 140.2 s	holds
+2026-11-29T16:11:20Z	msg-key-order	run	d469086	7bb55654c84535e4	exit 0, 141.8 s	holds
+2026-11-29T16:11:28Z	msg-invariants	run	d469086	7bb55654c84535e4	exit 0, 149.6 s	holds
+2026-11-29T16:13:42Z	msg-no-memory	run	d469086	7bb55654c84535e4	exit 0, 161.6 s	holds
+2026-11-29T16:13:58Z	msg-liveness	run	d469086	7bb55654c84535e4	exit 0, 161.3 s	holds
+2026-11-29T16:16:00Z	msg-precondition	run	d469086	f1f6cd9f31944945	exit 0, 136.5 s	holds
+2026-11-29T16:16:24Z	msg-bounds	run	d469086	7bb55654c84535e4	exit 0, 150.3 s	holds
+2026-11-29T16:16:39Z	msg-whitespace	run	d469086	7bb55654c84535e4	exit 0, 152.5 s	holds
+2026-11-29T16:18:17Z	msg-state	run	d469086	7bb55654c84535e4	exit 0, 150.8 s	holds
+2026-11-29T16:18:54Z	msg-control-chars	run	d469086	7bb55654c84535e4	exit 0, 166.7 s	holds
+2026-11-29T16:19:11Z	msg-no-mutation	run	d469086	7bb55654c84535e4	exit 0, 169.5 s	holds
+2026-11-29T16:20:47Z	msg-transition	run	d469086	7bb55654c84535e4	exit 0, 174.9 s	holds
+2026-11-29T16:21:08Z	msg-precondition	run	d469086	f1f6cd9f31944945	exit 0, 158.7 s	holds
+2026-11-29T16:21:41Z	msg-numbered-steps	run	d469086	7bb55654c84535e4	exit 0, 170.8 s	holds
+2026-11-29T16:22:01Z	msg-key-order	run	d469086	7bb55654c84535e4	exit 0, 161.6 s	holds
+2026-11-29T16:24:32Z	msg-locale	run	d469086	8f77822118b9d0a6	exit 0, 18.8 s	holds
+2026-11-29T16:23:42Z	msg-postcondition	run	d469086	7bb55654c84535e4	exit 0, 184.2 s	holds
+2026-11-29T16:23:47Z	msg-state	run	d469086	7bb55654c84535e4	exit 0, 180.2 s	holds
+2026-11-29T16:24:43Z	msg-no-memory	run	d469086	7bb55654c84535e4	exit 0, 180.6 s	holds
+2026-11-29T16:24:51Z	msg-size	run	d469086	7bb55654c84535e4	exit 0, 186.3 s	holds
+2026-11-29T16:27:57Z	msg-step-cap	run	d469086	dcad1d8b14814145	exit 0, 29.9 s	holds
+2026-11-29T16:28:27Z	msg-copies	run	d469086	de5ee5ec9258b939	exit 0, 2.6 s	holds
+2026-11-29T16:28:29Z	msg-picture	run	d469086	0bafb199dd18bbc3	exit 0, 9.2 s	holds
+2026-11-29T16:26:47Z	msg-transition	run	d469086	7bb55654c84535e4	exit 0, 138.4 s	holds
+2026-11-29T16:26:47Z	msg-invariants	run	d469086	7bb55654c84535e4	exit 0, 143.5 s	holds
+2026-11-29T16:27:43Z	msg-bounds	run	d469086	7bb55654c84535e4	exit 0, 114.5 s	holds
+2026-11-29T16:29:06Z	msg-postcondition	run	d469086	7bb55654c84535e4	exit 0, 111.2 s	holds
+2026-11-29T16:29:10Z	msg-liveness	run	d469086	7bb55654c84535e4	exit 0, 107.3 s	holds
+2026-11-29T16:29:38Z	msg-control-chars	run	d469086	7bb55654c84535e4	exit 0, 118.9 s	holds
+2026-11-29T16:30:57Z	msg-invariants	run	d469086	7bb55654c84535e4	exit 0, 121.9 s	holds
+2026-11-29T16:30:57Z	msg-whitespace	run	d469086	7bb55654c84535e4	exit 0, 123.4 s	holds
+2026-11-29T16:31:37Z	msg-numbered-steps	run	d469086	7bb55654c84535e4	exit 0, 114.5 s	holds
+2026-11-29T16:33:31Z	msg-locale	run	d469086	8f77822118b9d0a6	exit 0, 14.6 s	holds
+2026-11-29T16:32:59Z	msg-liveness	run	d469086	7bb55654c84535e4	exit 0, 107.1 s	holds
+2026-11-29T16:33:01Z	msg-no-mutation	run	d469086	7bb55654c84535e4	exit 0, 109.6 s	holds
+2026-11-29T16:33:46Z	msg-size	run	d469086	7bb55654c84535e4	exit 0, 101.4 s	holds
+2026-11-29T16:35:27Z	msg-step-cap	run	d469086	dcad1d8b14814145	exit 0, 28.8 s	holds
+2026-11-29T16:35:56Z	msg-copies	run	d469086	de5ee5ec9258b939	exit 0, 1.9 s	holds
+2026-11-29T16:35:58Z	msg-picture	run	d469086	0bafb199dd18bbc3	exit 0, 7.7 s	holds
+2026-11-29T16:34:46Z	msg-whitespace	run	d469086	7bb55654c84535e4	exit 0, 93.6 s	holds
+2026-11-29T16:34:50Z	msg-key-order	run	d469086	7bb55654c84535e4	exit 0, 91.4 s	holds
+2026-11-29T16:36:20Z	msg-no-mutation	run	d469086	7bb55654c84535e4	exit 0, 87.7 s	holds
+2026-11-29T16:36:22Z	msg-no-memory	run	d469086	7bb55654c84535e4	exit 0, 86.8 s	holds
+2026-11-29T16:36:34Z	msg-precondition	run	d469086	f1f6cd9f31944945	exit 0, 92.1 s	holds
+2026-11-29T16:37:47Z	msg-key-order	run	d469086	7bb55654c84535e4	exit 0, 77.8 s	holds
+2026-11-29T16:37:49Z	msg-bounds	run	d469086	7bb55654c84535e4	exit 0, 80 s	holds
+2026-11-29T16:38:06Z	msg-state	run	d469086	7bb55654c84535e4	exit 0, 76.7 s	holds
+2026-11-29T16:39:05Z	msg-no-memory	run	d469086	7bb55654c84535e4	exit 0, 94.2 s	holds
+2026-11-29T16:39:09Z	msg-control-chars	run	d469086	7bb55654c84535e4	exit 0, 93.8 s	holds
+2026-11-29T16:39:23Z	msg-transition	run	d469086	7bb55654c84535e4	exit 0, 102.6 s	holds
+2026-11-29T16:40:39Z	msg-bounds	run	d469086	7bb55654c84535e4	exit 0, 123.1 s	holds
+2026-11-29T16:40:42Z	msg-numbered-steps	run	d469086	7bb55654c84535e4	exit 0, 126.4 s	holds
+2026-11-29T16:42:49Z	msg-locale	run	d469086	8f77822118b9d0a6	exit 0, 25.5 s	holds
+2026-11-29T16:41:05Z	msg-postcondition	run	d469086	7bb55654c84535e4	exit 0, 135.9 s	holds
+2026-11-29T16:42:42Z	msg-control-chars	run	d469086	7bb55654c84535e4	exit 0, 111.7 s	holds
+2026-11-29T16:43:14Z	msg-size	run	d469086	7bb55654c84535e4	exit 0, 95.1 s	holds
+2026-11-29T16:43:21Z	msg-invariants	run	d469086	7bb55654c84535e4	exit 0, 92.9 s	holds
+2026-11-29T16:44:49Z	msg-step-cap	run	d469086	dcad1d8b14814145	exit 0, 24 s	holds
+2026-11-29T16:45:13Z	msg-copies	run	d469086	de5ee5ec9258b939	exit 0, 1.1 s	holds
+2026-11-29T16:45:15Z	msg-picture	run	d469086	0bafb199dd18bbc3	exit 0, 5.5 s	holds
+2026-11-29T16:44:34Z	msg-numbered-steps	run	d469086	7bb55654c84535e4	exit 0, 85 s	holds
+2026-11-29T16:45:59Z	msg-locale	run	d469086	8f77822118b9d0a6	exit 0, 13.1 s	holds
+2026-11-29T16:44:54Z	msg-liveness	run	d469086	7bb55654c84535e4	exit 0, 89.1 s	holds
+2026-11-29T16:46:12Z	msg-size	run	d469086	7bb55654c84535e4	exit 0, 62 s	holds
+2026-11-29T16:46:23Z	msg-whitespace	run	d469086	7bb55654c84535e4	exit 0, 63.5 s	holds
+2026-11-29T16:47:14Z	msg-step-cap	run	d469086	dcad1d8b14814145	exit 0, 27 s	holds
+2026-11-29T16:47:41Z	msg-copies	run	d469086	de5ee5ec9258b939	exit 0, 3.7 s	holds
+2026-11-29T16:47:45Z	msg-picture	run	d469086	0bafb199dd18bbc3	exit 0, 6.3 s	holds
+2026-11-29T16:47:27Z	msg-no-mutation	run	d469086	7bb55654c84535e4	exit 0, 86.8 s	holds
+2026-11-29T16:48:54Z	msg-key-order	run	d469086	7bb55654c84535e4	exit 0, 68.7 s	holds
+2026-11-29T16:50:02Z	msg-no-memory	run	d469086	7bb55654c84535e4	exit 0, 67.3 s	holds
+2026-11-29T16:51:10Z	msg-bounds	run	d469086	7bb55654c84535e4	exit 0, 70.3 s	holds
+2026-11-29T16:52:20Z	msg-control-chars	run	d469086	7bb55654c84535e4	exit 0, 65 s	holds
+2026-11-29T16:53:25Z	msg-numbered-steps	run	d469086	7bb55654c84535e4	exit 0, 75 s	holds
+2026-11-29T16:54:40Z	msg-locale	run	d469086	8f77822118b9d0a6	exit 0, 13.9 s	holds
+2026-11-29T16:54:54Z	msg-size	run	d469086	7bb55654c84535e4	exit 0, 83.4 s	holds
+2026-11-29T16:56:17Z	msg-step-cap	run	d469086	dcad1d8b14814145	exit 0, 28.2 s	holds
+2026-11-29T16:56:45Z	msg-copies	run	d469086	de5ee5ec9258b939	exit 0, 2.4 s	holds
+2026-11-29T16:56:48Z	msg-picture	run	d469086	0bafb199dd18bbc3	exit 0, 7.6 s	holds
+2026-11-29T16:57:50Z	msg-state	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:57:53Z	msg-transition	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:57:56Z	msg-postcondition	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:57:59Z	msg-invariants	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:02Z	msg-liveness	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:05Z	msg-whitespace	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:08Z	msg-no-mutation	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:10Z	msg-key-order	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:13Z	msg-no-memory	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:14Z	msg-bounds	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:16Z	msg-control-chars	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:19Z	msg-numbered-steps	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:21Z	msg-size	sync	d469086	7bb55654c84535e4	Read 7ca758b (git diff 2a32a84..HEAD on the covered files). In lib/report.mjs it changes only reportModel: the cd in the report page's command now quotes the folder with shellWord. chatSummary, which the model builds, prints run.runCmd as given (line 126) and never reads that command, so no state, step, invariant or locale line moved. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:23Z	msg-locale	sync	d469086	8f77822118b9d0a6	Read the diff of test/voice.test.mjs since 99ae69b and 7ca758b on lib/report.mjs. The test file changed since the last sync only by importing the two modules through pathToFileURL so it runs on Windows; the locale and time zone assertions are untouched. lib/report.mjs changed only in reportModel's report page command, which chatSummary does not read. Ran the check on this code: exit 0.	holds
+2026-11-29T16:58:52Z	svg-opens	add	d469086	6eef7efdab4d398a	Whatever the prolog holds (a byte-order mark, white space, an XML declaration, comments, a doctype with an entity subset), a .svg file whose first element is named svg, with or without a prefix, opens in the asset check	unchecked
+2026-11-29T16:58:55Z	svg-refuses	add	d469086	6eef7efdab4d398a	A .svg file whose first element is not named svg does not open, even when the tag is named inside it, around it, in a comment, in prose or as the start of a longer name	unchecked
+2026-11-29T16:58:57Z	svg-hostile	add	d469086	6eef7efdab4d398a	The SVG check answers a 200 KB unterminated doctype, comment, bracket, quote or processing instruction in 10 seconds with a verdict and never crashes	unchecked
+2026-11-29T16:59:00Z	watchdog-gate	add	d469086	bd470afaa84a146d	A watchdog may be made only while watchdog.mode is schedule and a clock is running, or no clock is damaged and a night is open. It is refused with the way out for none, a passed clock, a damaged one, an ended night and mode off	unchecked
+2026-11-29T16:59:02Z	watchdog-record	add	d469086	bd470afaa84a146d	After the watchdog command's requireEnd and record, an allowed state holds watchdog.json with the task id, the interval, the end and who set it, and a refused state holds no file	unchecked
+2026-11-29T16:59:05Z	watchdog-tick	add	d469086	bd470afaa84a146d	In every state the tick names the end and who set it, tells the thread to delete the task after the end, and says it gives no new permission. A tick with no end says so and asks only for a delete	unchecked
+2026-11-29T16:59:09Z	svg-opens	run	d469086	6eef7efdab4d398a	exit 0, 10.9 s	holds
+2026-11-29T16:59:22Z	svg-refuses	run	d469086	6eef7efdab4d398a	exit 0, 18.2 s	holds
+2026-11-29T16:59:41Z	svg-hostile	run	d469086	6eef7efdab4d398a	exit 0, 5.9 s	holds
+2026-11-29T16:59:48Z	watchdog-gate	run	d469086	bd470afaa84a146d	exit 0, 1.4 s	holds
+2026-11-29T16:59:50Z	watchdog-record	run	d469086	bd470afaa84a146d	exit 0, 1.2 s	holds
+2026-11-29T16:59:53Z	watchdog-tick	run	d469086	bd470afaa84a146d	exit 0, 1.1 s	holds
+2026-11-29T17:03:36Z	trust-fence	add	d469086	7115723b9e2f75e2	Text inside a quoted block of a brief cannot close the block it sits in: the end line carries a token that is a hash of the text inside, so the token of one block is not the token of another	unchecked
+2026-11-29T17:03:36Z	brief-boundary	add	d469086	f2983876dbf121d1	Every brief and task 100x writes for a judge or a night child says who gives orders before it points at any project text, and each piece of project text sits inside a quoted block	unchecked
+2026-11-29T17:03:37Z	watchdog-refusal	add	d469086	c0956c48134ad059	100x watchdog prompt and record exit 1, say why and leave no record when no clock is running and no night is open, when the clock passed or cannot be read, when the night ended, and when watchdog.mode is off	unchecked
+2026-11-29T17:03:38Z	release-pin	add	d469086	d4ef10489edd7d59	scripts/release-pin.mjs exits 1 unless the built release file is named for a version, the install page names that version, and the page holds the SHA-256 of the built file	unchecked
+2026-11-29T17:03:39Z	waived-lib-status-mjs	waive	d469086		Prints the run's existing state as lines of text. The line this branch changed, the watchdog line, is pinned by 'record and clear round trip' in test/watchdog.test.mjs, and there is no rule beyond what that test reads	waived
+2026-11-29T17:03:40Z	trust-fence	run	d469086	7115723b9e2f75e2	exit 0, 7.6 s	holds
+2026-11-29T17:03:48Z	brief-boundary	run	d469086	f2983876dbf121d1	exit 0, 15.9 s	holds
+2026-11-29T17:04:05Z	watchdog-refusal	run	d469086	c0956c48134ad059	exit 0, 23.8 s	holds
+2026-11-29T17:04:30Z	release-pin	run	d469086	d4ef10489edd7d59	exit 0, 3 s	holds

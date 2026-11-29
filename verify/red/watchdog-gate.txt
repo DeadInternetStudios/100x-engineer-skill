@@ -1,0 +1,11 @@
+Seeded defect in a throwaway copy of HEAD: the damaged-clock refusal is removed from watchdogEnd, so a clock file that cannot be read stops mattering when a night is open.
+FAIL gate. mode schedule, clock damaged, night none: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock damaged, night open: watchdogEnd said yes, the rule says no
+FAIL gate. mode schedule, clock damaged, night ended: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock damaged, night past: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock damaged, night unreadable: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock no-deadline, night none: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock no-deadline, night open: watchdogEnd said yes, the rule says no
+FAIL gate. mode schedule, clock no-deadline, night ended: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock no-deadline, night past: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en
+FAIL gate. mode schedule, clock no-deadline, night unreadable: the refusal does not name the way out: No clock is set and no night is running, so the owner has given no end time for a scheduled task. A watchdog needs an en

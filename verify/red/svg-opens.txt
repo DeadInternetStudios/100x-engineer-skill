@@ -1,0 +1,2 @@
+Seeded defect in a throwaway copy of HEAD: the prolog scan no longer skips a comment, so a file that opens with a comment has no root.
+FAIL opens. a file whose first element is named svg was refused: 3600 of 4000. f100.svg is not an SVG: its root element is not named svg; f1005.svg is not an SVG: its root element is not named svg; f1006.svg is not an SVG: its root element is not named svg; f1007.svg is not an SVG: it
