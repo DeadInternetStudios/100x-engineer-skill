@@ -45,7 +45,7 @@ test('record and clear round trip, and status shows the recorded task until it i
   assert.match(cli(['watchdog', 'record', 'task-abc'], { cwd: r.box.project, env: r.env }).out, /recorded task-abc/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(r.box.project, '.100x', 'watchdog.json'), 'utf8')).intervalMinutes, 20, 'the interval is the configured one');
   assert.equal(JSON.parse(fs.readFileSync(path.join(r.box.project, '.100x', 'watchdog.json'), 'utf8')).scheduledTaskId, 'task-abc');
-  assert.match(cli(['status'], { cwd: r.box.project, env: r.env }).out, /Watchdog\s+task-abc\. Delete it at finish\./);
+  assert.match(cli(['status'], { cwd: r.box.project, env: r.env }).out, /Watchdog\s+task-abc, ends \d\d:\d\d \(the clock\)\. Delete it at finish, or at its end\./);
   assert.match(cli(['watchdog', 'clear'], { cwd: r.box.project, env: r.env }).out, /watchdog record removed/);
   assert.match(cli(['watchdog', 'clear'], { cwd: r.box.project, env: r.env }).out, /no watchdog was recorded/);
   assert.match(cli(['watchdog', 'record', 'x', '--minutes', '0'], { cwd: r.box.project, env: r.env }).err, /--minutes needs a positive number/);
