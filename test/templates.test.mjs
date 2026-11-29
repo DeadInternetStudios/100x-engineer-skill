@@ -202,6 +202,20 @@ test('the asset check opens an SVG whose doctype subset holds a processing instr
   box.cleanup();
 });
 
+test('the asset check says when it did not judge a long file, instead of saying its root is not svg', () => {
+  const box = sandbox();
+  const art = path.join(box.dir, 'long');
+  fs.mkdirSync(art);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"></svg>';
+  fs.writeFileSync(path.join(art, 'long-prolog.svg'), `<!-- ${'x'.repeat(20000)} -->\n${svg}`);
+  fs.writeFileSync(path.join(art, 'page.svg'), `<!DOCTYPE html><html>${svg}</html>${' '.repeat(20000)}`);
+  const run = node([path.join(TEMPLATES, 'asset-check.mjs'), art]);
+  assert.equal(run.status, 1, 'a file it could not judge is not a pass');
+  assert.match(run.stdout, /long-prolog\.svg shows no element in its first 16 KB, which is as far as this check reads, so it was not judged/, run.stdout);
+  assert.match(run.stdout, /page\.svg is not an SVG: its root element is not named svg/, 'a long file whose first element is html is judged and refused for what it is');
+  box.cleanup();
+});
+
 test('the asset check refuses what only holds the SVG tag: a page with an inline SVG, prose, a comment, another root, an empty file, a cut off prolog', () => {
   const box = sandbox();
   const inline = '<svg width="20" height="20"></svg>';

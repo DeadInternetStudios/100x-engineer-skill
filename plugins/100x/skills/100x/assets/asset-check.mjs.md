@@ -129,11 +129,13 @@ const info = files.map((file) => {
   const ext = path.extname(file).toLowerCase();
   const size = imageSize(bytes, ext);
   const opens = bytes.length > 0 && (size ? true : ext in OPENS ? OPENS[ext](bytes) : false);
-  return { file, name: rel(file), ext, bytes: bytes.length, size, opens, hash: crypto.createHash('sha1').update(bytes).digest('hex') };
+  // A longer file that shows no element in the part this check reads was not judged: its root may come after.
+  const unread = ext === '.svg' && !opens && bytes.length > SNIFF_BYTES && rootName(svgText(bytes)) === null;
+  return { file, name: rel(file), ext, bytes: bytes.length, size, opens, unread, hash: crypto.createHash('sha1').update(bytes).digest('hex') };
 });
 
 checks.push({ name: 'found', ok: files.length > 0, detail: files.length ? `${files.length} asset files in ${folder}` : `no asset files in ${folder}` });
-record('opens', info.filter((i) => !i.opens).map((i) => `${i.name} ${i.bytes === 0 ? 'is empty' : i.ext === '.svg' ? 'is not an SVG: its root element is not named svg' : 'has no valid header'}`), `all ${files.length} files open`);
+record('opens', info.filter((i) => !i.opens).map((i) => `${i.name} ${i.bytes === 0 ? 'is empty' : i.unread ? `shows no element in its first ${SNIFF_BYTES / 1024} KB, which is as far as this check reads, so it was not judged` : i.ext === '.svg' ? 'is not an SVG: its root element is not named svg' : 'has no valid header'}`), `all ${files.length} files open`);
 record('too-small', info.filter((i) => i.size && Math.min(...i.size) < minPx).map((i) => `${i.name} is ${i.size.join('x')}`), `every image is at least ${minPx} px on its short side`);
 record('file-budget', info.filter((i) => i.bytes > maxKb * 1024).map((i) => `${i.name} is ${(i.bytes / 1024).toFixed(0)} KB`), `every file is under ${maxKb} KB`);
 const total = info.reduce((sum, i) => sum + i.bytes, 0);

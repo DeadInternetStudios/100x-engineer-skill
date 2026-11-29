@@ -177,6 +177,51 @@ test('a night that has not ended is an end too, and one that has ended is not', 
   r.cleanup();
 });
 
+test('a clock or a night more than 7 days away gives no end, because a file in a project can say anything', () => {
+  const r = rig();
+  const clock = (days) => fs.writeFileSync(path.join(r.box.project, '.100x', 'clock.json'), JSON.stringify({ setAt: new Date().toISOString(), deadline: new Date(Date.now() + days * 86400_000).toISOString() }));
+  clock(8);
+  for (const sub of [['prompt'], ['record', 'task-far']]) {
+    const refused = run(r, ...sub);
+    assert.equal(refused.code, 1, sub.join(' '));
+    assert.match(refused.err, /The clock ends on \d{4}-\d\d-\d\d, more than 7 days from now/);
+    assert.match(refused.err, /100x clock set/);
+  }
+  assert.equal(fs.existsSync(recordPath(r)), false, 'a refusal leaves no record');
+  clock(6.5);
+  assert.equal(run(r, 'record', 'task-near').code, 0, 'six and a half days is still an end');
+  assert.equal(run(r, 'clear').code, 0);
+  clock(8);
+  const started = cli(['night', 'start', '--until', '+3h', '--brief', 'a tip splitter', '--base', path.join(r.box.project, 'night-folders')], { cwd: r.box.project, env: r.env });
+  assert.equal(started.code, 0, started.err);
+  const night = run(r, 'record', 'task-night');
+  assert.equal(night.code, 0, 'a near night is an end even when the clock is too far');
+  assert.match(night.out, /set by the night/);
+  r.cleanup();
+});
+
+test('a second task is refused while one is recorded, the same task renews it, and a damaged record is not written over', () => {
+  const r = rig();
+  withClock(r);
+  assert.equal(run(r, 'record', 'task-one').code, 0);
+  const before = fs.readFileSync(recordPath(r), 'utf8');
+  const second = run(r, 'record', 'task-two');
+  assert.equal(second.code, 1);
+  assert.match(second.err, /A watchdog is already recorded, task task-one\. Delete that scheduled task .* `100x watchdog clear`/);
+  assert.equal(fs.readFileSync(recordPath(r), 'utf8'), before, 'the first record is as it was');
+  assert.equal(run(r, 'record', 'task-one').code, 0, 'the same id again is the same task');
+  fs.writeFileSync(recordPath(r), '{"scheduledTaskId":"task-one","intervalMi');
+  const damaged = run(r, 'record', 'task-three');
+  assert.equal(damaged.code, 1);
+  assert.match(damaged.err, /exists and cannot be read/);
+  assert.equal(fs.readFileSync(recordPath(r), 'utf8'), '{"scheduledTaskId":"task-one","intervalMi', 'a damaged file is left for the owner');
+  const status = cli(['status'], { cwd: r.box.project, env: r.env }).out;
+  assert.match(status, /Watchdog\s+\.100x\/watchdog\.json cannot be read\. .*delete it by hand/);
+  assert.equal(run(r, 'clear').code, 0);
+  assert.equal(run(r, 'record', 'task-three').code, 0, 'after a clear the next task is recorded');
+  r.cleanup();
+});
+
 test('watchdog.mode off is the owner saying no, and prompt and record both refuse even with a clock', () => {
   const r = rig();
   withClock(r);

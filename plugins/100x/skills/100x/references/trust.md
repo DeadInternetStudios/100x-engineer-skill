@@ -56,9 +56,9 @@ Each one changes something outside the run's own folder, or runs something the r
 | `100x verify run` | whoever opened the project has read `verify/ledger.tsv` | runs each command recorded in the ledger through a shell, in the project folder, with a time limit | text |
 | The recorded run command | the builder recorded it with `100x run set runCmd` | a dev server in the project folder, started once by a judge, who is told to read it first, and on request by the gallery's Run button | text, shown to a judge in a block. `100x finish` refuses one that names a script or file the folder lacks, and a command with a pipe or a `cd` is not judged |
 | A global package install (`npm install -g` and the like) | the owner asked for it | the machine's tools | text |
-| A preview deploy | the project already has a deploy setup, `deploy.preview` allows it and the platform is already signed in | a preview address on the owner's account. No account is made and no token is pasted | text, and `deploy.preview off` |
+| A preview deploy | the project already has a deploy setup, `deploy.preview` allows it and the platform is already signed in. A custom command (`deploy.previewCommand`) is read only from the global config | a preview address on the owner's account. No account is made and no token is pasted | text, and `deploy.preview off` |
 | A production deploy | the brief says "deploy to production" in words | the live site | text |
-| A watchdog, `100x watchdog record` | a clock or a night gives it an end, and `watchdog.mode` is not `off` | a scheduled task in the owner's app, deleted at its end | the command refuses without an end |
+| A watchdog, `100x watchdog record` | a clock or a night gives it an end within 7 days, and `watchdog.mode` is not `off` | a scheduled task in the owner's app, deleted at its end | the command refuses without an end |
 
 Secrets. No secret goes into the repo. A paid service is used only with keys the project already has. `100x` never reads, stores or prints `CURSOR_API_KEY`: the SDK reads it from the environment, and `100x helper login` lets the SDK keep a key of its own.
 
