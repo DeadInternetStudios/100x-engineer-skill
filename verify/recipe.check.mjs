@@ -3,13 +3,13 @@
 //
 //   node verify/recipe.check.mjs [redaction] [shape] [findings]
 //
-// redaction  A shots run saves its steps in matrix.json. No value that a step typed (fill, type) is in what is saved, in any run of up to three steps.
+// redaction  A shots run saves its steps in matrix.json, and names a failed step in a finding. No value that a step typed (fill, type) is in either, in any run of up to three steps.
 // shape      What is saved still replays: same steps in the same order, same selectors, nothing changed but the typed values. The input is left alone and saving twice gives the same result.
 // findings   The Where and Evidence lines that the next judge is shown belong to the finding they sit under. A line under another heading, in the Verdict section or under a repeated finding never moves to a finding, and the id, severity and title of every finding read as before.
 //
 // Each group runs the real code over every case below. It prints `pass` or `FAIL` for each group and exits 1 on a FAIL.
 // Level: sampled. The cases are every run of up to three of the 14 step kinds, and every mix of up to three findings with the Where and Evidence lines written 32 ways each. Nothing outside them is tried.
-import { redactSteps, NOT_SAVED } from '../lib/recipe.mjs';
+import { redactSteps, stepLabel, NOT_SAVED } from '../lib/recipe.mjs';
 import { parseFindings } from '../lib/review.mjs';
 
 const only = new Set(process.argv.slice(2));
@@ -78,6 +78,7 @@ if (wanted('redaction') || wanted('shape')) {
     const saved = redactSteps(steps);
     const text = JSON.stringify(saved);
     if (text.includes(SECRET)) redaction.push(`${label} kept a typed value: ${text}`);
+    for (const step of steps) if (stepLabel(step).includes(SECRET)) redaction.push(`${label} named a failed step with its typed value: ${stepLabel(step)}`);
     if (JSON.stringify(steps) !== before) shape.push(`${label} changed the steps it was given`);
     if (JSON.stringify(redactSteps(saved)) !== text) shape.push(`${label} saved twice is not the same as saved once`);
     if (saved.length !== steps.length) shape.push(`${label} saved ${saved.length} steps from ${steps.length}`);

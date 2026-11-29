@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
-import { NOT_SAVED, recipeLines, redactSteps, shotsRecipe } from '../lib/recipe.mjs';
+import { NOT_SAVED, recipeLines, redactSteps, shotsRecipe, stepLabel } from '../lib/recipe.mjs';
 import { parseFindings } from '../lib/review.mjs';
 import { ROOT } from './helpers.mjs';
 
@@ -20,6 +20,12 @@ test('a fill and a type step keep their selector and lose their value, and every
   const steps = [{ click: 'text=Sign in' }, { fill: ['#email', 'me@example.com'] }, { type: 'hunter2' }, { press: 'Enter' }, { eval: 'window.seed = 1' }, { shot: 'inbox' }];
   assert.deepEqual(redactSteps(steps), [{ click: 'text=Sign in' }, { fill: ['#email', NOT_SAVED] }, { type: NOT_SAVED }, { press: 'Enter' }, { eval: 'window.seed = 1' }, { shot: 'inbox' }]);
   assert.equal(steps[1].fill[1], 'me@example.com', 'the steps the run used are not touched');
+});
+
+test('a failed step is named without the value it typed', () => {
+  assert.equal(stepLabel({ fill: ['#password', 'hunter2'] }), '{"fill":["#password","<value not saved>"]}');
+  assert.equal(stepLabel({ type: 'hunter2' }), '{"type":"<value not saved>"}');
+  assert.equal(stepLabel({ click: 'text=Go' }), '{"click":"text=Go"}');
 });
 
 test('the init script is saved as a pointer and a hash, never as its text', () => {

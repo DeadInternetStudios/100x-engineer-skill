@@ -114,3 +114,11 @@ ts	id	event	commit	hash	note	result
 2026-11-29T16:02:25Z	recipe-no-typed-values	run	d05ff73	f6d2d2d0f661d4e6	exit 0, 3.5 s	holds
 2026-11-29T16:02:34Z	recipe-replays	run	d05ff73	f6d2d2d0f661d4e6	exit 0, 3.9 s	holds
 2026-11-29T16:02:42Z	finding-detail-own	run	d05ff73	80adb6a56435343e	exit 0, 12 s	holds
+2026-11-29T16:10:48Z	recipe-no-typed-values	run	606c92d	eae44f23aba99dca	exit 0, 5.3 s	holds
+2026-11-29T16:10:56Z	recipe-replays	run	606c92d	eae44f23aba99dca	exit 0, 2.2 s	holds
+2026-11-29T16:11:01Z	finding-detail-own	run	606c92d	19f73c945ea00173	exit 0, 10.7 s	holds
+2026-11-29T16:11:14Z	recipe-no-typed-values	sync	606c92d	eae44f23aba99dca	Read the change: stepLabel is new and names a failed step with its typed value left out, and the check now covers it. The property still describes the code.	holds
+2026-11-29T16:11:17Z	recipe-replays	sync	606c92d	eae44f23aba99dca	Read the change: only stepLabel was added to lib/recipe.mjs, and redactSteps is as it was. The property still describes the code.	holds
+2026-11-29T16:11:20Z	finding-detail-own	sync	606c92d	19f73c945ea00173	Read the change: the check script gained a stepLabel case in the redaction group only, and parseFindings is as it was. The property still describes the code.	holds
+2026-11-29T16:11:32Z	recipe-no-typed-values	amend	606c92d	eae44f23aba99dca	was {"property":"No value that a shots step typed (a fill or a type step) is in the steps saved in matrix.json, for any run of up to three steps, whatever else the step holds","covers":"lib/recipe.mjs,verify/recipe.check.mjs","command":"node verify/recipe.check.mjs redaction","level":"sampled"} evidence: test/matrix.test.mjs found the stepFailed finding printing the raw step, so a typed value reached matrix.json and matrix.md. lib/recipe.mjs now names a failed step through stepLabel, and the check covers it	unchecked
+2026-11-29T16:11:36Z	recipe-no-typed-values	run	606c92d	eae44f23aba99dca	exit 0, 2.5 s	holds
