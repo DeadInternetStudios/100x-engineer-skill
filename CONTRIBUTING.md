@@ -4,6 +4,8 @@ Thanks for helping. Bug reports, fixes, new checks, clearer docs and translation
 
 ## Report a bug
 
+A security problem is not a bug report. Do not open a public issue for it. [SECURITY.md](SECURITY.md) says how to report it privately.
+
 [Open an issue](https://github.com/DeadInternetStudios/100x-engineer-skill/issues/new) and include:
 
 - the line you typed, for example `/100x Let me compare any stock with the S&P 500`

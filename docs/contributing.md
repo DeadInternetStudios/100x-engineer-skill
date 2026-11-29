@@ -24,3 +24,15 @@ npm run validate:spec         # the same thirteen skills through `skills-ref`, t
 ```
 
 The picture of the report page at the top of this file is stamped with the page it was drawn from. `npm test` fails when the page changes and the picture does not. `node scripts/readme-picture.mjs <page.html>` redraws it from a page the command in the `morning` row above wrote, and stamps it.
+
+## Make a release
+
+A release is one file, `100x-engineer-skill-<version>.tgz`, built by `.github/workflows/release.yml` when a tag `v<version>` is pushed.
+
+1. Change `version` in `package.json`, then run `npm run stamp` and `npm run plugin`.
+2. Take the checksum of the file the workflow will build. `npm pack --ignore-scripts` and `shasum -a 256 100x-engineer-skill-<version>.tgz` give it, or run the workflow by hand from the Actions tab: a run started by hand builds the file, prints the checksum and publishes nothing. For 0.1.3, `npm pack` on a clean export of the tag gave the same SHA-256 as the published file.
+3. Name the version and the checksum on `docs/install.md`, in the plugin README and in the README badge. `test/install-pin.test.mjs` lists every place.
+4. Merge to `main`, then push the tag. The workflow builds the file, compares its SHA-256 with the one on the install page and stops when they differ, attests the file and `SHA256SUMS`, and publishes both on the release.
+5. Check the result with `gh attestation verify`, as [docs/install.md](install.md#check-where-a-release-was-built) says.
+
+The workflow asks for write access only in the job that publishes. Every action it uses is pinned to a commit, and Dependabot opens one pull request a week at most to move them.

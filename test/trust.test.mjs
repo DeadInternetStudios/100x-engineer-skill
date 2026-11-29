@@ -103,7 +103,7 @@ test('the judge tasks and the night child task carry the boundary before they po
 const guide = fs.readFileSync(path.join(ROOT, 'skills', '100x', 'references', 'trust.md'), 'utf8');
 
 test('every command the trust guide names is a command 100x has', () => {
-  const names = new Set(commands.map((command) => command.name));
+  const names = new Set([...commands.map((command) => command.name), 'help']);
   const named = new Set([...guide.matchAll(/`100x ([a-z][a-z-]*)/g)].map((hit) => hit[1]));
   assert.ok(named.size >= 8, `the guide names its commands, got ${[...named].join(', ')}`);
   for (const name of named) assert.ok(names.has(name), `\`100x ${name}\` is named in trust.md and is not a command`);

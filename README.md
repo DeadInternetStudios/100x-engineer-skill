@@ -439,6 +439,7 @@ Give it a clock and it keeps working in rounds until the time is up. Each round 
 | [CLI and file layout](docs/cli.md) | every `100x` command, and where files live |
 | [Inside the skills, verifying](docs/contributing.md) | how the repo is laid out, and how to test it |
 | [Design notes](docs/design.md) | why 100x works this way |
+| [Security](SECURITY.md) | how to report a problem, what the tool touches on your machine, how to check a release |
 
 ## Contributing
 

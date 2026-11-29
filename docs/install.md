@@ -53,6 +53,22 @@ The install line puts the tool on your PATH, with the skills inside the package.
 
 What 100x downloads later is pinned too. `100x browsers` installs Playwright 1.65.1 and `100x helper setup` installs `@cursor/sdk` 1.4.2. The tool holds an exact version and the npm integrity hash (SHA-512) for every package in both: Playwright and playwright-core, and the SDK with its dependencies, its zod peer and the platform package for your machine. It asks npm for each of them by exact name, so a range that the SDK publishes cannot pick a newer release. It installs with package scripts off (`--ignore-scripts`), so nothing from a package runs during the install, and checks every hash right after. Only then does it run a browser download or the helper. On a mismatch it deletes the package from `node_modules`, from the prefix's `package.json` and from both lockfiles, so a later install cannot bring it back, and stops. The browser build is the one that Playwright version names.
 
+### Check where a release was built
+
+The checksum says the file is the one this page names. It does not say who built it. A release built by the [release workflow](../.github/workflows/release.yml) also carries a signed build provenance attestation, made by GitHub's `actions/attest-build-provenance` for the file and for `SHA256SUMS`. It records which workflow, in which repository, built the file from which commit. With the GitHub CLI:
+
+```bash
+gh attestation verify 100x-engineer-skill-<version>.tgz \
+  --repo DeadInternetStudios/100x-engineer-skill \
+  --signer-workflow DeadInternetStudios/100x-engineer-skill/.github/workflows/release.yml
+```
+
+It prints the repository, workflow and commit the file came from, and exits with an error when no attestation matches. A file you changed, or one that another repository or workflow built, does not match.
+
+What it proves: this file was built by that workflow from that commit. What it does not prove: that the code at that commit is safe or reviewed. It is the same provenance claim any other release makes, and the code is public so you can read it. Releases built by hand have none. That is every release up to and including 0.1.3, and for those the command fails. Use the checksum above.
+
+The workflow builds with `npm pack` and refuses to publish a file whose SHA-256 differs from the one on this page. [SECURITY.md](../SECURITY.md) says what is checked and what is not.
+
 ### On Windows
 
 The same ways work in PowerShell, cmd and Git Bash. Three things differ.
