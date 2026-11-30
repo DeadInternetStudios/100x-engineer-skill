@@ -86,7 +86,7 @@ test('the headline says PASS only when every required audit passes, and NOT VERI
   const policy = { required: { a: ['ath', 'socket', 'snyk'] }, ceiling: {} };
   const good = { a: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }), snyk: entry('safe') } };
   assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy, now: NOW })), /^PASS: all 3 required audits pass/);
-  assert.match(headlineOf(evaluate({ audits: good, skills: [{ slug: 'a', changedAt: Date.parse(FRESH) + 1 }], policy, now: NOW })), /^NOT VERIFIED: 3 of 3 required audits wait for skills\.sh/);
+  assert.match(headlineOf(evaluate({ audits: good, skills: [{ slug: 'a', changedAt: Date.parse(FRESH) + 1 }], policy, now: NOW })), /^NOT VERIFIED: 3 of 3 required audits wait for skills\.sh.*skills\.sh scans again by itself and the audit-status workflow reads the result each day\. After the pending limit this turns into a failure\.$/);
   assert.match(headlineOf(evaluate({ audits: { a: { ...good.a, snyk: entry('critical') } }, skills: skills(['a']), policy, now: NOW })), /^FAIL: 1 problem\. First: a \/ Snyk/);
   assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy: { required: {}, ceiling: { a: { ath: 'pass', socket: 'pass', snyk: 'pass' } } }, now: NOW })), /^OK: the policy requires no audit/);
 });

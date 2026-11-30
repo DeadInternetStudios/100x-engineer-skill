@@ -81,9 +81,12 @@ test('the gate waits through "no check yet" and "running", and passes when CodeR
   assert.ok(r.urls.some((url) => url.endsWith('/repos/o/r/pulls/7/reviews?per_page=100')));
 });
 
-test('the gate fails on a timeout when CodeRabbit never shows up, and says what it was waiting for', async () => {
+test('the gate fails on a timeout when CodeRabbit never shows up, says what it was waiting for, and prints a line for every poll', async () => {
   const r = rig([{ runs: [] }]);
-  const verdict = await gate(r.options);
+  const lines = [];
+  const verdict = await gate({ ...r.options, log: (line) => lines.push(line) });
+  assert.equal(lines.length, 5, 'one line each time it waits');
+  assert.ok(lines.every((line) => line === 'waiting: no CodeRabbit check on this commit yet'));
   assert.equal(verdict.state, 'failed');
   assert.match(verdict.reason, /timed out waiting: no CodeRabbit check on this commit yet/);
   assert.ok(r.clock.at <= 5000, 'it stops before the deadline');

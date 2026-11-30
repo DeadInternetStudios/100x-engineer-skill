@@ -43,7 +43,7 @@ export function judge({ checkRuns = [], reviews = [] }) {
 }
 
 // Polls until the verdict is not "waiting" or the time is up. `fetchImpl`, `sleep` and `now` are injectable so that tests need no clock.
-export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.com', fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now = Date.now, timeoutMs = 900_000, intervalMs = 20_000 }) {
+export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.com', fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now = Date.now, timeoutMs = 900_000, intervalMs = 20_000, log = () => {} }) {
   const get = async (route) => {
     const response = await fetchImpl(`${apiUrl}${route}`, { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' }, signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`${route} answered ${response.status}`);
@@ -63,6 +63,7 @@ export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.
     }
     if (!unreadable && last.state !== 'waiting') return last;
     if (now() + intervalMs > deadline) break;
+    log(`waiting: ${unreadable ? `GitHub could not be read (${unreadable})` : last.reason}`);
     await sleep(intervalMs);
   }
   return { state: 'failed', reason: unreadable ? `GitHub could not be read: ${unreadable}` : `timed out waiting: ${last.reason}` };
@@ -113,7 +114,7 @@ async function main(args) {
     console.error('GITHUB_TOKEN is not set, so GitHub cannot be read.');
     return 3;
   }
-  const result = await gate({ repo: flags.repo, sha: flags.sha, pr: flags.pr, token, apiUrl: process.env.GITHUB_API_URL || undefined, timeoutMs: flags.timeoutMs, intervalMs: flags.intervalMs });
+  const result = await gate({ repo: flags.repo, sha: flags.sha, pr: flags.pr, token, apiUrl: process.env.GITHUB_API_URL || undefined, timeoutMs: flags.timeoutMs, intervalMs: flags.intervalMs, log: console.log });
   const line = `${result.state === 'passed' ? 'PASS' : 'FAIL'}: ${result.reason}.`;
   console.log(line);
   if (result.state !== 'passed' && process.env.GITHUB_ACTIONS === 'true') console.log(`::error title=CodeRabbit::${result.reason}`);

@@ -179,7 +179,7 @@ export function headlineOf(result) {
   const required = result.rows.filter((row) => row.required);
   if (!required.length) return 'OK: the policy requires no audit to pass, and no skill is worse than its ceiling.';
   const pending = required.filter((row) => row.status === 'pending').length;
-  if (pending) return `NOT VERIFIED: ${pending} of ${plural(required.length, 'required audit')} wait for skills.sh to scan the skill again, so nothing says it passes as it is today. This turns into a failure after the pending limit.`;
+  if (pending) return `NOT VERIFIED: ${pending} of ${plural(required.length, 'required audit')} wait for skills.sh to scan the skill again, so nothing says it passes as it is today. skills.sh scans again by itself and the audit-status workflow reads the result each day. After the pending limit this turns into a failure.`;
   return `PASS: all ${plural(required.length, 'required audit')} pass, and no skill is worse than its ceiling.`;
 }
 
