@@ -86,7 +86,7 @@ test('what the file says about downloads and defaults is what the code holds', (
 test('the audit table names every finding the owner listed, and the limits are written down', () => {
   for (const finding of ['Snyk E004', 'Snyk W011', 'Snyk W012', 'Snyk W013', 'Hub: persistence', 'Hub: dynamic execution', 'Hub: briefs', 'Hub: command execution']) assert.ok(doc.includes(finding), `${finding} has a row`);
   const limits = doc.slice(doc.indexOf('## What this file does not show'));
-  for (const limit of [/release workflow has not run/, /v0\.1\.3 and the releases before it were built by hand/, /no scanner was run again/, /keep flagging the skills/, /No person outside the project has reviewed/]) assert.match(limits, limit);
+  for (const limit of [/release workflow has built one release, v0\.1\.4/, /v0\.1\.3 and the releases before it were built by hand/, /no scanner was run again/, /keep flagging the skills/, /No person outside the project has reviewed/]) assert.match(limits, limit);
 });
 
 test('the file links are in the places a reader starts from', () => {
