@@ -107,6 +107,31 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
   return { cases, failures };
 };
 
+checks['audit-evaluate-covers-every-pair-and-changes-nothing'] = () => {
+  const failures = [];
+  let cases = 0;
+  const partners = ['ath', 'socket', 'snyk'];
+  const good = { risk: 'safe', alerts: 0, analyzedAt: AFTER };
+  const policy = { maxPendingDays: 7, required: { a: partners }, ceiling: { b: { ath: 'warn', socket: 'warn', snyk: 'warn' }, c: { ath: 'pass', socket: 'pass', snyk: 'pass' } } };
+  for (const skillCount of [0, 1, 2, 3]) {
+    for (const withAudits of [true, false]) {
+      cases += 1;
+      const names = ['a', 'b', 'c'].slice(0, skillCount);
+      const skills = names.map((slug) => ({ slug, changedAt: CHANGED }));
+      const audits = withAudits ? Object.fromEntries(names.map((slug) => [slug, { ath: good, socket: good, snyk: good }])) : {};
+      const before = JSON.stringify({ audits, skills, policy });
+      const first = audit.evaluate({ audits, skills, policy, now: CHANGED + DAY });
+      const second = audit.evaluate({ audits, skills, policy, now: CHANGED + DAY });
+      if (JSON.stringify({ audits, skills, policy }) !== before) failures.push(`${skillCount} skills, audits ${withAudits}: evaluate changed its input`);
+      if (JSON.stringify(first) !== JSON.stringify(second)) failures.push(`${skillCount} skills, audits ${withAudits}: two runs on the same input gave two results`);
+      if (first.rows.length !== skillCount * partners.length) failures.push(`${skillCount} skills: ${first.rows.length} rows, expected ${skillCount * partners.length}`);
+      const keys = new Set(first.rows.map((row) => `${row.skill}/${row.partner}`));
+      if (keys.size !== first.rows.length) failures.push(`${skillCount} skills: a skill and audit pair appears twice`);
+    }
+  }
+  return { cases, failures };
+};
+
 checks['scorecard-no-pass-below-a-floor'] = () => {
   const failures = [];
   let cases = 0;
