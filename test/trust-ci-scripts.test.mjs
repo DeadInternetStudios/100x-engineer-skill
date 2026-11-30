@@ -11,7 +11,7 @@ import { ROOT } from './helpers.mjs';
 const GREEN = path.join(ROOT, 'scripts', 'ci-green.mjs');
 const PUBLISH = path.join(ROOT, 'scripts', 'publish-badges.mjs');
 const need = (result) => ({ result, outputs: {} });
-const green = (needs, expect, extra = {}) => spawnSync(process.execPath, [GREEN, '--expect', expect], { encoding: 'utf8', env: { PATH: process.env.PATH, NEEDS: JSON.stringify(needs), ...extra } });
+const green = (needs, expect, extra = {}) => spawnSync(process.execPath, [GREEN, '--expect', expect], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '', NEEDS: JSON.stringify(needs), ...extra } });
 
 test('ci-green passes only when every expected job succeeded', () => {
   assert.equal(judge({ a: need('success'), b: need('success') }, ['a', 'b']).ok, true);
@@ -42,7 +42,7 @@ test('the ci-green command: 0 on a pass, 1 on a failed job or bad JSON, 3 on bad
   const bad = green({ a: need('success'), b: need('skipped') }, 'a,b', { GITHUB_ACTIONS: 'true' });
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /::error title=ci-green::b is skipped/);
-  assert.equal(spawnSync(process.execPath, [GREEN, '--expect', 'a'], { encoding: 'utf8', env: { PATH: process.env.PATH, NEEDS: 'nope' } }).status, 1);
+  assert.equal(spawnSync(process.execPath, [GREEN, '--expect', 'a'], { encoding: 'utf8', env: { ...process.env, NEEDS: 'nope' } }).status, 1);
   assert.equal(spawnSync(process.execPath, [GREEN], { encoding: 'utf8' }).status, 3);
   fs.rmSync(path.dirname(summary), { recursive: true, force: true });
 });

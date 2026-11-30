@@ -102,7 +102,7 @@ test('the gate fails at once on a failed review, and reports an unreadable GitHu
 });
 
 test('the command line: a push is skipped in words, a pull request needs a repo and a full sha, and flags are strict', () => {
-  const push = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'push', GITHUB_ACTIONS: '' } });
+  const push = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'push', GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' } });
   assert.equal(push.status, 0);
   assert.match(push.stdout, /^SKIPPED: CodeRabbit reviews pull requests, and this run is a "push", so there is nothing to wait for\. This is not a pass\./);
   assert.throws(() => parseArgs(['--sha', 'abc'], { GITHUB_REPOSITORY: 'o/r' }), /40-character/);
@@ -111,7 +111,7 @@ test('the command line: a push is skipped in words, a pull request needs a repo 
   assert.throws(() => parseArgs(['--sha'], { GITHUB_REPOSITORY: 'o/r' }), /needs a value/);
   assert.throws(() => parseArgs(['--sha', SHA, '--timeout', 'soon'], { GITHUB_REPOSITORY: 'o/r' }), /number of seconds/);
   assert.deepEqual(parseArgs(['--sha', SHA, '--pr', '7', '--timeout', '30', '--interval', '2'], { GITHUB_REPOSITORY: 'o/r' }), { repo: 'o/r', event: 'pull_request', sha: SHA, pr: '7', timeoutMs: 30000, intervalMs: 2000 });
-  const noToken = spawnSync(process.execPath, [SCRIPT, '--repo', 'o/r', '--sha', SHA], { encoding: 'utf8', env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: 'pull_request' } });
+  const noToken = spawnSync(process.execPath, [SCRIPT, '--repo', 'o/r', '--sha', SHA], { encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: '', GITHUB_EVENT_NAME: 'pull_request' } });
   assert.equal(noToken.status, 3);
   assert.match(noToken.stderr, /GITHUB_TOKEN is not set/);
 });

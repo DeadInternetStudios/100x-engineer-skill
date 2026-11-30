@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { badgeOf, badgeStatus, evaluate, fetchAudits, headlineOf, listSkills, parseArgs, statusOf, tableOf, verdictOf, verdictOfEntry } from '../scripts/audit-status.mjs';
@@ -160,7 +161,7 @@ test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and th
 });
 
 test('the command writes three badge files only when the audits could be read', () => {
-  const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'badges-'));
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'badges-'));
   try {
     const read = run('--fixture', fixture('audits-live.json'), '--badges', path.join(dir, 'ok'), '--now', '2026-12-01T00:00:00Z');
     assert.equal(read.status, 0);
