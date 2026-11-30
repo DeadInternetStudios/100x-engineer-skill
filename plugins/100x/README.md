@@ -9,16 +9,16 @@ This plugin is the skills. They call the `100x` command line tool, which keeps t
 You need Claude Code, Node.js 22 or newer, and git. The skills also load in Claude's other apps. A run needs a shell with the tool installed, so Claude Code is where it is used and tested.
 
 1. Add this plugin from the directory.
-2. Install the tool, once. It comes from release 0.1.3, one file with a fixed SHA-256, and npm runs nothing until the checksum matches:
+2. Install the tool, once. It comes from release 0.1.4, one file with a fixed SHA-256, and npm runs nothing until the checksum matches:
 
    ```bash
-   curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.3/100x-engineer-skill-0.1.3.tgz &&
-   echo "98b7b86d80bd96eaa485f86c4d817f947ed997a60092e1a1b1985aaeab3a8c52  100x-engineer-skill-0.1.3.tgz" | shasum -a 256 -c - &&
-   npm install -g ./100x-engineer-skill-0.1.3.tgz &&
+   curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.4/100x-engineer-skill-0.1.4.tgz &&
+   echo "26c704fab889cdc6ab79f4ded8a576bee560513ecd75229df1af07aa150a29df  100x-engineer-skill-0.1.4.tgz" | shasum -a 256 -c - &&
+   npm install -g ./100x-engineer-skill-0.1.4.tgz &&
    100x install
    ```
 
-   The check prints `100x-engineer-skill-0.1.3.tgz: OK`. If it prints anything else, the chain stops and nothing is installed. Windows commands are in [docs/install.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/install.md#install-a-pinned-release).
+   The check prints `100x-engineer-skill-0.1.4.tgz: OK`. If it prints anything else, the chain stops and nothing is installed. Windows commands are in [docs/install.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/install.md#install-a-pinned-release).
 
 3. In Claude Code, run `/100x-engineer:100x-setup`. It asks which plan you are on and picks which model builds and which one judges.
 4. Give it a job:
