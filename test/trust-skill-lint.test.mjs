@@ -99,3 +99,22 @@ test('the flagship does not tell the agent to install the tool itself, because t
   assert.match(trust, /`scripts\/install\.sh` \| the owner types it\. You tell them the command and wait/);
   assert.match(trust, /Never pipe a download into a shell/);
 });
+
+test('100x-setup does not keep settings from the owner, and 100x-report says what its token is good for', () => {
+  const setup = fs.readFileSync(path.join(ROOT, 'skills', '100x-setup', 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(setup, /Never show a config key/, 'Snyk E004 on 100x-setup quoted this rule as a way to hide settings from the owner');
+  assert.match(setup, /always say in plain words what you changed and in which file/);
+  assert.match(setup, /the owner can ask for them/);
+  const report = fs.readFileSync(path.join(ROOT, 'skills', '100x-report', 'SKILL.md'), 'utf8');
+  assert.match(report, /random token in the URL, which works only on this machine while the server runs/, 'Snyk W007 on 100x-report named the token in the address');
+});
+
+test('the compatibility text stamped into every skill names the pinned release and says the agent installs nothing, instead of pointing at a README', () => {
+  const stamped = fs.readdirSync(path.join(ROOT, 'skills')).filter((name) => fs.existsSync(path.join(ROOT, 'skills', name, 'SKILL.md')));
+  assert.ok(stamped.length >= 13);
+  for (const name of stamped) {
+    const head = fs.readFileSync(path.join(ROOT, 'skills', name, 'SKILL.md'), 'utf8').split('\n---\n')[0];
+    assert.match(head, /The owner installs the tool from the pinned release named in docs\/install\.md of the repository, whose commands check its SHA-256 first, and the agent installs nothing\./, name);
+    assert.doesNotMatch(head, /repository README says/, name);
+  }
+});

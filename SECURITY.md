@@ -161,6 +161,7 @@ We did not change the pipeline, and we did not try to make a scanner say pass. A
 
 - Snyk E004 again, for a different line. `skills/100x/references/apps.md` offered the owner `--setting-sources project` for the Claude judge, which drops their own hooks and deny rules. Changed: the advice is gone, and `scripts/skill-lint.mjs` fails CI if a switch like it comes back.
 - Snyk W012 and W013 pointed at the install step. `skills/100x/SKILL.md` let the agent run `scripts/install.sh` itself, though `trust.md` keeps installs for the owner. Changed: the agent now says what to run and waits. Not changed: the checksum is enforced by the command chain on the install page, not by the skill.
+- Snyk E004 on `100x-setup` quoted a rule that kept settings from the owner. Changed: the skill now says in plain words what it changed and in which file, and shows keys and values when asked. Snyk W007 on `100x-report` named the token in the gallery address. Changed: the skill says what the token is good for. Not changed: `100x-mockup` still skips the pre-flight by design and ends UNREVIEWED, and Snyk E004 on it names that, so its recorded ceiling stays at Fail.
 - What skills.sh says after it scans this text is not known until it does. `scripts/audit-status.mjs` reads it, `.github/skills-audit-policy.json` says that `100x` must reach Pass on all three and what the worst result of every other skill may be, and `skill-lint` and the policy are guards, not scanners.
 
 ## The history of the SVG check
