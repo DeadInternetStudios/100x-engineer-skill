@@ -148,7 +148,8 @@ export async function fetchAudits(source, slugs, { fetchImpl = fetch, timeoutMs 
       if (!response.ok) throw new Error(`${url} answered ${response.status}`);
       const text = await response.text();
       if (text.length > maxBytes) throw new Error(`${url} answered more than ${maxBytes} bytes`);
-      const parsed = JSON.parse(text);
+      let parsed;
+      try { parsed = JSON.parse(text); } catch { throw new Error(`${url} did not answer JSON`); }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`${url} did not answer a JSON object`);
       return parsed;
     } catch (error) {

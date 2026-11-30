@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ready_for_review is not in the default list. A draft is not reviewed by CodeRabbit, so its run skips that wait, and the run that
+    # counts has to start when the draft is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# A newer push to a pull request makes the run of the older commit pointless, and CodeRabbit cancels its review of it anyway. A push to main
+# has its own group, so no run of main is ever cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 # The tests read the repository and write nothing to it.
 permissions:
@@ -98,6 +107,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
 
   # The one check to require in branch protection. It fails when any job it waits for failed, was cancelled or was skipped.
   ci-green:

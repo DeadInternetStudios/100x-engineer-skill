@@ -113,7 +113,7 @@ test('the command line: a push is skipped in words, a pull request needs a repo 
   assert.throws(() => parseArgs(['--shaa', SHA], { GITHUB_REPOSITORY: 'o/r' }), /Unknown argument/);
   assert.throws(() => parseArgs(['--sha'], { GITHUB_REPOSITORY: 'o/r' }), /needs a value/);
   assert.throws(() => parseArgs(['--sha', SHA, '--timeout', 'soon'], { GITHUB_REPOSITORY: 'o/r' }), /number of seconds/);
-  assert.deepEqual(parseArgs(['--sha', SHA, '--pr', '7', '--timeout', '30', '--interval', '2'], { GITHUB_REPOSITORY: 'o/r' }), { repo: 'o/r', event: 'pull_request', sha: SHA, pr: '7', timeoutMs: 30000, intervalMs: 2000 });
+  assert.deepEqual(parseArgs(['--sha', SHA, '--pr', '7', '--timeout', '30', '--interval', '2'], { GITHUB_REPOSITORY: 'o/r' }), { repo: 'o/r', event: 'pull_request', draft: false, sha: SHA, pr: '7', timeoutMs: 30000, intervalMs: 2000 });
   const noToken = spawnSync(process.execPath, [SCRIPT, '--repo', 'o/r', '--sha', SHA], { encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: '', GITHUB_EVENT_NAME: 'pull_request' } });
   assert.equal(noToken.status, 3);
   assert.match(noToken.stderr, /GITHUB_TOKEN is not set/);
@@ -193,4 +193,16 @@ test('a list that never ends is unreadable, which fails the gate and never passe
   const verdict = await gate({ repo: 'o/r', sha: 'abc', pr: '', token: 't', fetchImpl, sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
   assert.equal(verdict.state, 'failed');
   assert.match(verdict.reason, /more than 2000 entries/);
+});
+
+test('a draft pull request is skipped with a notice that says it is not a pass, and the config agrees that drafts are not reviewed', () => {
+  const run = (env, extra = []) => spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'coderabbit-gate.mjs'), '--sha', 'a'.repeat(40), '--repo', 'o/r', '--pr', '5', ...extra], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: '', GITHUB_EVENT_NAME: 'pull_request', ...env } });
+  const draft = run({ PR_DRAFT: 'true' });
+  assert.equal(draft.status, 0);
+  assert.match(draft.stdout, /^SKIPPED: this pull request is a draft, and \.coderabbit\.yaml does not review drafts.*This is not a pass\./);
+  assert.equal(run({ PR_DRAFT: 'true' }, ['--draft', 'false']).status, 3, 'with no token a pull request that is not a draft goes on to read GitHub');
+  assert.equal(run({ PR_DRAFT: 'maybe' }).status, 3);
+  assert.match(fs.readFileSync(path.join(ROOT, '.coderabbit.yaml'), 'utf8'), /^\s+drafts: false$/m);
+  assert.equal(parseArgs(['--sha', 'b'.repeat(40), '--repo', 'o/r', '--draft', 'true'], {}).draft, true);
+  assert.equal(parseArgs(['--sha', 'b'.repeat(40), '--repo', 'o/r'], {}).draft, false);
 });

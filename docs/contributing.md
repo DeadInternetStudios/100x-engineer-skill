@@ -35,7 +35,11 @@ The picture of the report page at the top of this file is stamped with the page 
 | `scorecard` | OpenSSF Scorecard in local mode, on a clean export of the commit, meets the floors in `.github/scorecard-policy.json` | the checks that need GitHub's API (branch protection, code review, SAST). The published result is judged by `audit-status` |
 | `coderabbit` | the CodeRabbit app finished reviewing the head commit, and has no open "changes requested" review | that its comments were read or fixed. `.coderabbit.yaml` sets `fail_commit_status` so an error fails the check |
 
+A draft pull request is not reviewed (`drafts: false` in `.coderabbit.yaml`), so `coderabbit` prints SKIPPED for it, says that this is not a pass, and finishes green. A draft cannot be merged, and marking it ready for review starts `ci` again, which then waits for the review. A newer push to a pull request cancels the `ci` run of the older commit.
+
 On a push to `main` there is no pull request to read, so `coderabbit` prints SKIPPED, says that this is not a pass, and finishes green. The review of a change happened on its pull request.
+
+GitHub stops a scheduled workflow after 60 days without activity in the repository, and a push to `main` or a run by hand starts `audit-status` again.
 
 `.github/workflows/audit-status.yml` is separate and never runs on a pull request, so a scan that skills.sh owes does not fail a push. Each day and on every push to main it reads the audits skills.sh published for the three partners, judges them against `.github/skills-audit-policy.json` (`100x` must pass all three, every other skill must be no worse than its recorded ceiling), reads the Scorecard result published for main, and writes the badge files to the `badges` branch. An audit older than the last change to its skill is "pending", a warning for 7 days and a failure after. Socket is judged by its alert count, because its `risk` field does not match the page. A Socket Fail can only be seen on the page. The workflow `.github/workflows/scorecard.yml` publishes the Scorecard result, and follows the rules Scorecard sets for that.
 

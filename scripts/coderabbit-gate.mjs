@@ -82,7 +82,7 @@ export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.
   return { state: 'failed', reason: unreadable ? `GitHub could not be read: ${unreadable}` : `timed out waiting: ${last.reason}` };
 }
 
-const FLAGS = ['--sha', '--repo', '--pr', '--event', '--timeout', '--interval'];
+const FLAGS = ['--sha', '--repo', '--pr', '--event', '--draft', '--timeout', '--interval'];
 
 export function parseArgs(args, env = process.env) {
   const out = {};
@@ -103,7 +103,9 @@ export function parseArgs(args, env = process.env) {
     if (!Number.isFinite(value) || value < 0) throw new Error(`--${name} must be a number of seconds.`);
     return value;
   };
-  return { repo, event, sha: out.sha, pr: out.pr, timeoutMs: seconds('timeout', 900) * 1000, intervalMs: seconds('interval', 20) * 1000 };
+  const draftText = out.draft ?? env.PR_DRAFT ?? 'false';
+  if (!['true', 'false', ''].includes(draftText)) throw new Error('--draft must be true or false.');
+  return { repo, event, draft: draftText === 'true', sha: out.sha, pr: out.pr, timeoutMs: seconds('timeout', 900) * 1000, intervalMs: seconds('interval', 20) * 1000 };
 }
 
 async function main(args) {
@@ -117,6 +119,13 @@ async function main(args) {
   const summary = (text) => process.env.GITHUB_STEP_SUMMARY && fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### CodeRabbit\n\n${text}\n`);
   if (flags.event !== 'pull_request' && flags.event !== 'pull_request_target') {
     const line = `SKIPPED: CodeRabbit reviews pull requests, and this run is a "${flags.event}", so there is nothing to wait for. This is not a pass.`;
+    console.log(line);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=CodeRabbit::${plain(line)}`);
+    summary(`**${line}**`);
+    return 0;
+  }
+  if (flags.draft) {
+    const line = 'SKIPPED: this pull request is a draft, and .coderabbit.yaml does not review drafts, so there is nothing to wait for. Mark it ready for review and this check runs again. This is not a pass.';
     console.log(line);
     if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=CodeRabbit::${plain(line)}`);
     summary(`**${line}**`);

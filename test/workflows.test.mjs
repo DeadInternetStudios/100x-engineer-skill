@@ -65,6 +65,7 @@ const writes = (permissions) => (permissions && typeof permissions === 'object' 
 function problemsOf(name, text) {
   const out = [];
   for (const use of usesOf(text)) if (!PINNED.test(use)) out.push(`${name}: "${use}" is not pinned to a 40 character commit`);
+  for (const [, script] of text.replace(/^[ \t]*#.*\n/gm, '').matchAll(/\bnode\s+(?!-)(\S+\.(?:mjs|cjs|js))\b/g)) if (!fs.existsSync(path.join(ROOT, script))) out.push(`${name}: runs "node ${script}", which is not a file in the repository`);
   const { top, jobs } = permissionsOf(text);
   if (top === null) out.push(`${name}: no permissions at the top, so the token gets the repository's default`);
   if (writes(top).length) out.push(`${name}: the workflow level grants write (${writes(top).join(', ')})`);
@@ -85,6 +86,10 @@ function problemsOf(name, text) {
     }
     if (/audit-status/.test(text.replace(/^\s*#.*$/gm, ''))) out.push('ci.yml: refers to the audit-status workflow, which must not feed ci-green');
     if (names.includes('coderabbit') && jobs.coderabbit?.checks !== 'read') out.push('ci.yml: the coderabbit job does not hold checks: read');
+    const code = text.replace(/^[ \t]*#.*\n/gm, '');
+    if (!/^ {2}pull_request:\n {4}types: \[[^\]]*\bready_for_review\b[^\]]*\]/m.test(code)) out.push('ci.yml: pull_request does not list ready_for_review, so a draft that is marked ready would keep the run that skipped CodeRabbit');
+    if (!/^concurrency:\n {2}group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}\n {2}cancel-in-progress: true$/m.test(code)) out.push('ci.yml: no concurrency group that cancels an older pull request run and spares every run of main');
+    if (names.includes('coderabbit') && !/PR_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/.test(jobBlock(text, 'coderabbit'))) out.push('ci.yml: the coderabbit job does not pass whether the pull request is a draft');
     if (names.includes('scorecard') && !/sha256sum -c -/.test(jobBlock(text, 'scorecard'))) out.push('ci.yml: the scorecard job downloads the binary without checking its SHA-256');
   }
   if (name === 'scorecard.yml') {
@@ -260,4 +265,25 @@ test('the only workflow jobs with write access are the release publish job, the 
   const holders = [];
   for (const name of files()) for (const [job, own] of Object.entries(permissionsOf(read(name)).jobs)) if (writes(own).length) holders.push(`${name}:${job}:${writes(own).sort().join('+')}`);
   assert.deepEqual(holders.sort(), ['audit-status.yml:audit:contents', 'release.yml:publish:attestations+contents+id-token', 'scorecard.yml:analysis:id-token+security-events']);
+});
+
+test('the ci workflow starts again when a draft is marked ready, cancels an older pull request run, and tells the CodeRabbit gate about drafts', () => {
+  const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  assert.deepEqual(problemsOf('ci.yml', ci), []);
+  assert.match(problemsOf('ci.yml', ci.replace('types: [opened, synchronize, reopened, ready_for_review]', 'types: [opened, synchronize, reopened]')).join('\n'), /does not list ready_for_review/);
+  assert.match(problemsOf('ci.yml', ci.replace('cancel-in-progress: true', 'cancel-in-progress: false')).join('\n'), /no concurrency group/);
+  assert.match(problemsOf('ci.yml', ci.replace('group: ci-${{ github.event.pull_request.number || github.sha }}', 'group: ci-${{ github.ref }}')).join('\n'), /no concurrency group/);
+  assert.match(problemsOf('ci.yml', ci.replace('          PR_DRAFT: ${{ github.event.pull_request.draft }}\n', '')).join('\n'), /does not pass whether the pull request is a draft/);
+});
+
+test('a workflow that runs a script which does not exist is a problem, in any of the workflows', () => {
+  for (const name of files()) {
+    const text = read(name);
+    assert.deepEqual(problemsOf(name, text), [], name);
+    for (const script of [...text.matchAll(/\bnode\s+(?!-)(\S+\.mjs)\b/g)].map((hit) => hit[1])) {
+      const broken = text.split(script).join(script.replace(/\.mjs$/, '-gone.mjs'));
+      assert.match(problemsOf(name, broken).join('\n'), /which is not a file in the repository/, `${name}: ${script}`);
+    }
+  }
+  assert.deepEqual(problemsOf('ci.yml', read('ci.yml').replace('jobs:\n', 'jobs:\n  # node scripts/gone.mjs\n')).filter((line) => /not a file/.test(line)), [], 'a comment is not a command');
 });

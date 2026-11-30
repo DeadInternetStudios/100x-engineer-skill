@@ -215,3 +215,10 @@ test('a skill whose last commit is dated in the future is a problem, because its
   const skew = evaluate({ audits, skills: [{ slug: 'x', changedAt: NOW + 60 * 60 * 1000 }], policy, now: NOW });
   assert.equal(skew.ok, true, 'an hour of clock skew is allowed');
 });
+
+test('an answer that is not JSON says which request it came from', async () => {
+  const answer = (text) => async () => ({ ok: true, status: 200, text: async () => text });
+  await assert.rejects(fetchAudits('o/r', ['a'], { fetchImpl: answer('<html>'), retries: 0 }), /^Error: https:\/\/add-skill\.vercel\.sh\/audit\?source=o%2Fr&skills=a did not answer JSON$/);
+  await assert.rejects(fetchAudits('o/r', ['a'], { fetchImpl: answer('[]'), retries: 0 }), /did not answer a JSON object/);
+  assert.deepEqual(await fetchAudits('o/r', ['a'], { fetchImpl: answer('{"a":{}}'), retries: 0 }), { a: {} });
+});
