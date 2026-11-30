@@ -45,18 +45,73 @@ function permissionsOf(text) {
   return { top: top === -1 ? null : block(top, 0), jobs };
 }
 
+const jobNames = (text) => {
+  const lines = text.split('\n');
+  const at = lines.findIndex((line) => /^jobs:/.test(line));
+  return lines.slice(at + 1).flatMap((line) => { const hit = /^ {2}([\w-]+):\s*$/.exec(line); return hit ? [hit[1]] : []; });
+};
+const jobBlock = (text, job) => {
+  const lines = text.split('\n');
+  const at = lines.findIndex((line) => line === `  ${job}:`);
+  let end = at + 1;
+  while (end < lines.length && !/^ {2}[\w-]+:\s*$/.test(lines[end])) end += 1;
+  return lines.slice(at, end).join('\n');
+};
+const listOf = (text) => text.split(',').map((item) => item.trim()).filter(Boolean).sort();
+
 const writes = (permissions) => (permissions && typeof permissions === 'object' ? Object.entries(permissions).filter(([, level]) => level === 'write').map(([name]) => name) : permissions === 'write-all' ? ['all'] : []);
 
 // The rules, as code. A workflow that breaks one gets a line saying which.
 function problemsOf(name, text) {
   const out = [];
   for (const use of usesOf(text)) if (!PINNED.test(use)) out.push(`${name}: "${use}" is not pinned to a 40 character commit`);
+  for (const [, script] of text.replace(/^[ \t]*#.*\n/gm, '').matchAll(/\bnode\s+(?!-)(\S+\.(?:mjs|cjs|js))\b/g)) if (!fs.existsSync(path.join(ROOT, script))) out.push(`${name}: runs "node ${script}", which is not a file in the repository`);
   const { top, jobs } = permissionsOf(text);
   if (top === null) out.push(`${name}: no permissions at the top, so the token gets the repository's default`);
   if (writes(top).length) out.push(`${name}: the workflow level grants write (${writes(top).join(', ')})`);
   if (name === 'ci.yml') {
     for (const [job, own] of Object.entries(jobs)) if (writes(own).length) out.push(`${name}: job ${job} grants write`);
     if (!top || top.contents !== 'read') out.push('ci.yml: contents is not read at the top');
+    const names = jobNames(text);
+    const others = names.filter((job) => job !== 'ci-green').sort();
+    if (!names.includes('ci-green')) out.push('ci.yml: no ci-green job');
+    else {
+      const green = jobBlock(text, 'ci-green');
+      if (!/^ {4}if: always\(\)\s*$/m.test(green)) out.push('ci.yml: ci-green does not run with if: always(), so a failed job would skip it and GitHub would count it as passed');
+      const needs = /^ {4}needs: \[([^\]]*)\]/m.exec(green);
+      if (!needs || JSON.stringify(listOf(needs[1])) !== JSON.stringify(others)) out.push(`ci.yml: ci-green needs [${needs?.[1] ?? 'nothing'}] but the jobs are ${others.join(', ')}`);
+      const expect = /--expect (\S+)/.exec(green);
+      if (!expect || JSON.stringify(listOf(expect[1])) !== JSON.stringify(others)) out.push(`ci.yml: ci-green expects ${expect?.[1] ?? 'nothing'} but the jobs are ${others.join(', ')}`);
+      if (!/NEEDS: \$\{\{ toJSON\(needs\) \}\}/.test(green)) out.push('ci.yml: ci-green does not read the needs context');
+    }
+    if (/audit-status/.test(text.replace(/^\s*#.*$/gm, ''))) out.push('ci.yml: refers to the audit-status workflow, which must not feed ci-green');
+    if (names.includes('coderabbit') && jobs.coderabbit?.checks !== 'read') out.push('ci.yml: the coderabbit job does not hold checks: read');
+    const code = text.replace(/^[ \t]*#.*\n/gm, '');
+    if (!/^ {2}pull_request:\n {4}types: \[[^\]]*\bready_for_review\b[^\]]*\]/m.test(code)) out.push('ci.yml: pull_request does not list ready_for_review, so a draft that is marked ready would keep the run that skipped CodeRabbit');
+    if (!/^concurrency:\n {2}group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}\n {2}cancel-in-progress: true$/m.test(code)) out.push('ci.yml: no concurrency group that cancels an older pull request run and spares every run of main');
+    if (names.includes('coderabbit') && !/PR_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/.test(jobBlock(text, 'coderabbit'))) out.push('ci.yml: the coderabbit job does not pass whether the pull request is a draft');
+    if (names.includes('scorecard') && !/sha256sum -c -/.test(jobBlock(text, 'scorecard'))) out.push('ci.yml: the scorecard job downloads the binary without checking its SHA-256');
+  }
+  if (name === 'scorecard.yml') {
+    const names = jobNames(text);
+    const code = text.replace(/^\s*#.*$/gm, '');
+    if (JSON.stringify(top) !== '{}') out.push('scorecard.yml: the workflow level must be permissions: {}');
+    if (/^(?:env|defaults):/m.test(code)) out.push('scorecard.yml: top level env or defaults, which Scorecard refuses to publish');
+    if (names.join() !== 'analysis') out.push(`scorecard.yml: must hold exactly one job, analysis, and has ${names.join(', ')}`);
+    if (JSON.stringify(Object.entries(jobs.analysis ?? {}).sort()) !== JSON.stringify([['actions', 'read'], ['contents', 'read'], ['id-token', 'write'], ['security-events', 'write']])) out.push('scorecard.yml: analysis must hold actions read, contents read, id-token write and security-events write, and nothing else');
+    if (/^\s*(?:-\s+)?run:/m.test(code)) out.push('scorecard.yml: a run step in the Scorecard job, which Scorecard refuses to publish');
+    if (!/runs-on: ubuntu-/.test(code)) out.push('scorecard.yml: the job is not on an Ubuntu runner');
+    if (!/publish_results: true/.test(code)) out.push('scorecard.yml: does not publish the results');
+    if (!/^ {2}push:\n {4}branches: \[main\]/m.test(code)) out.push('scorecard.yml: does not run on a push to main');
+    for (const use of usesOf(code)) if (!/^(?:actions\/checkout|actions\/upload-artifact|github\/codeql-action\/upload-sarif|ossf\/scorecard-action)@/.test(use)) out.push(`scorecard.yml: "${use}" is not one of the actions Scorecard allows in this job`);
+  }
+  if (name === 'audit-status.yml') {
+    const code = text.replace(/^\s*#.*$/gm, '');
+    if (JSON.stringify(top) !== '{}') out.push('audit-status.yml: the workflow level must be permissions: {}');
+    if (/pull_request/.test(code)) out.push('audit-status.yml: runs on a pull request, where a job with write access must not run');
+    if (JSON.stringify(jobs.audit) !== JSON.stringify({ contents: 'write' })) out.push('audit-status.yml: the audit job must hold contents: write and nothing else');
+    if (jobNames(text).join() !== 'audit') out.push('audit-status.yml: must hold exactly one job, audit');
+    if (!/persist-credentials: false/.test(code)) out.push('audit-status.yml: the checkout keeps the token in the clone');
   }
   if (name === 'release.yml') {
     if (!/^on:\n {2}push:\n {4}tags: \['v\*'\]/m.test(text)) out.push('release.yml: does not run on a v* tag');
@@ -76,7 +131,7 @@ function problemsOf(name, text) {
 }
 
 test('every workflow pins every action to a commit, and holds only the permissions its steps need', () => {
-  assert.deepEqual(files(), ['ci.yml', 'release.yml']);
+  assert.deepEqual(files(), ['audit-status.yml', 'ci.yml', 'release.yml', 'scorecard.yml']);
   for (const name of files()) assert.deepEqual(problemsOf(name, read(name)), [], name);
   for (const name of files()) assert.ok(usesOf(read(name)).length > 0, `${name} uses at least one action, so the pin check has something to read`);
 });
@@ -179,4 +234,56 @@ test('the install page pins a version and a checksum that the check can read, an
   assert.equal(info.filename, `100x-engineer-skill-${version}.tgz`, 'the one file the release publishes');
   const holdsPin = info.files.filter((file) => fs.readFileSync(path.join(ROOT, file.path)).includes(page.sha256));
   assert.deepEqual(holdsPin.map((file) => file.path), [], 'no file inside the release file names the checksum of the release file, so the pin does not chase itself');
+});
+
+test('planted: ci-green that can be skipped, a job it does not wait for, and a workflow that feeds it each fail the check', () => {
+  const ci = read('ci.yml');
+  assert.match(problemsOf('ci.yml', ci.replace('    if: always()\n    needs: [test,', '    needs: [test,')).join('\n'), /ci-green does not run with if: always\(\)/);
+  assert.match(problemsOf('ci.yml', ci.replace('needs: [test, skill-lint, scorecard, coderabbit]', 'needs: [test, skill-lint, scorecard]')).join('\n'), /ci-green needs \[test, skill-lint, scorecard\]/);
+  assert.match(problemsOf('ci.yml', ci.replace('--expect test,skill-lint,scorecard,coderabbit', '--expect test,skill-lint')).join('\n'), /ci-green expects test,skill-lint/);
+  assert.match(problemsOf('ci.yml', `${ci}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: true\n`).join('\n'), /ci-green needs/);
+  assert.match(problemsOf('ci.yml', ci.replace('      checks: read\n', '')).join('\n'), /coderabbit job does not hold checks: read/);
+  assert.match(problemsOf('ci.yml', ci.replace('sha256sum -c -', 'cat')).join('\n'), /downloads the binary without checking its SHA-256/);
+  assert.match(problemsOf('ci.yml', `${ci}\n      - run: gh workflow run audit-status.yml\n`).join('\n'), /refers to the audit-status workflow/);
+});
+
+test('planted: a Scorecard workflow that breaks the publishing rules, and an audit workflow that writes from a pull request, fail the check', () => {
+  const score = read('scorecard.yml');
+  assert.match(problemsOf('scorecard.yml', score.replace('permissions: {}', 'permissions:\n  contents: write')).join('\n'), /workflow level must be permissions: \{\}|grants write/);
+  assert.match(problemsOf('scorecard.yml', score.replace('jobs:', 'env:\n  A: b\n\njobs:')).join('\n'), /top level env or defaults/);
+  assert.match(problemsOf('scorecard.yml', score.replace('    steps:\n', '    steps:\n      - run: echo hi\n')).join('\n'), /a run step in the Scorecard job/);
+  assert.match(problemsOf('scorecard.yml', score.replace('actions/upload-artifact@', 'actions/cache@')).join('\n'), /is not one of the actions Scorecard allows/);
+  assert.match(problemsOf('scorecard.yml', score.replace('      actions: read\n', '')).join('\n'), /analysis must hold actions read/);
+  assert.match(problemsOf('scorecard.yml', score.replace('publish_results: true', 'publish_results: false')).join('\n'), /does not publish/);
+  const audit = read('audit-status.yml');
+  assert.match(problemsOf('audit-status.yml', audit.replace('on:\n', 'on:\n  pull_request:\n')).join('\n'), /runs on a pull request/);
+  assert.match(problemsOf('audit-status.yml', audit.replace('    permissions:\n      contents: write\n', '    permissions:\n      contents: write\n      id-token: write\n')).join('\n'), /must hold contents: write and nothing else/);
+  assert.match(problemsOf('audit-status.yml', audit.replace('persist-credentials: false', 'persist-credentials: true')).join('\n'), /keeps the token/);
+});
+
+test('the only workflow jobs with write access are the release publish job, the audit-status job and the Scorecard job, each for what it must write', () => {
+  const holders = [];
+  for (const name of files()) for (const [job, own] of Object.entries(permissionsOf(read(name)).jobs)) if (writes(own).length) holders.push(`${name}:${job}:${writes(own).sort().join('+')}`);
+  assert.deepEqual(holders.sort(), ['audit-status.yml:audit:contents', 'release.yml:publish:attestations+contents+id-token', 'scorecard.yml:analysis:id-token+security-events']);
+});
+
+test('the ci workflow starts again when a draft is marked ready, cancels an older pull request run, and tells the CodeRabbit gate about drafts', () => {
+  const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  assert.deepEqual(problemsOf('ci.yml', ci), []);
+  assert.match(problemsOf('ci.yml', ci.replace('types: [opened, synchronize, reopened, ready_for_review]', 'types: [opened, synchronize, reopened]')).join('\n'), /does not list ready_for_review/);
+  assert.match(problemsOf('ci.yml', ci.replace('cancel-in-progress: true', 'cancel-in-progress: false')).join('\n'), /no concurrency group/);
+  assert.match(problemsOf('ci.yml', ci.replace('group: ci-${{ github.event.pull_request.number || github.sha }}', 'group: ci-${{ github.ref }}')).join('\n'), /no concurrency group/);
+  assert.match(problemsOf('ci.yml', ci.replace('          PR_DRAFT: ${{ github.event.pull_request.draft }}\n', '')).join('\n'), /does not pass whether the pull request is a draft/);
+});
+
+test('a workflow that runs a script which does not exist is a problem, in any of the workflows', () => {
+  for (const name of files()) {
+    const text = read(name);
+    assert.deepEqual(problemsOf(name, text), [], name);
+    for (const script of [...text.matchAll(/\bnode\s+(?!-)(\S+\.mjs)\b/g)].map((hit) => hit[1])) {
+      const broken = text.split(script).join(script.replace(/\.mjs$/, '-gone.mjs'));
+      assert.match(problemsOf(name, broken).join('\n'), /which is not a file in the repository/, `${name}: ${script}`);
+    }
+  }
+  assert.deepEqual(problemsOf('ci.yml', read('ci.yml').replace('jobs:\n', 'jobs:\n  # node scripts/gone.mjs\n')).filter((line) => /not a file/.test(line)), [], 'a comment is not a command');
 });
