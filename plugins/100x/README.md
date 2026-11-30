@@ -13,7 +13,7 @@ You need Claude Code, Node.js 22 or newer, and git. The skills also load in Clau
 
    ```bash
    curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.4/100x-engineer-skill-0.1.4.tgz &&
-   echo "26c704fab889cdc6ab79f4ded8a576bee560513ecd75229df1af07aa150a29df  100x-engineer-skill-0.1.4.tgz" | shasum -a 256 -c - &&
+   echo "0872d58759c8a35a2f662f22a5b429270147b00e92e0f84fbf7ac285fbb424ef  100x-engineer-skill-0.1.4.tgz" | shasum -a 256 -c - &&
    npm install -g ./100x-engineer-skill-0.1.4.tgz &&
    100x install
    ```
