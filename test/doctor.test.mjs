@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { helperCheck, judgeCheck, windowCheck, windowChecks } from '../lib/doctor.mjs';
 import { cli, ROOT, sandbox, symlink, write } from './helpers.mjs';
@@ -35,6 +36,26 @@ test('the version a bug report can name is the package number and the commit the
   const check = JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env }).out).find((c) => c.name === '100x');
   assert.equal(check.status, 'ok');
   assert.equal(check.detail, line, 'doctor says the same thing');
+  box.cleanup();
+});
+
+test('a copy of the package inside someone else\'s git repository does not name that repository\'s commit', () => {
+  const box = sandbox();
+  const outer = path.join(box.dir, 'dotfiles');
+  const git = (...args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: outer, encoding: 'utf8' });
+  fs.mkdirSync(outer);
+  git('init', '-q');
+  git('commit', '-q', '--allow-empty', '-m', 'my dotfiles');
+  const { version, files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const copy = path.join(outer, '.100x', 'pkg');
+  for (const entry of ['package.json', ...files]) {
+    if (!fs.existsSync(path.join(ROOT, entry))) continue;
+    fs.mkdirSync(path.dirname(path.join(copy, entry)), { recursive: true });
+    fs.cpSync(path.join(ROOT, entry), path.join(copy, entry), { recursive: true });
+  }
+  assert.match(git('rev-parse', '--short', 'HEAD').stdout.trim(), /^[0-9a-f]{7,}$/, 'the outer folder is a repository with a commit');
+  const line = cli(['version'], { cwd: outer, env: box.env, bin: path.join(copy, 'bin', '100x.mjs') }).out.trim();
+  assert.equal(line, version, 'the number stands alone, and not the commit or the edits of the dotfiles');
   box.cleanup();
 });
 

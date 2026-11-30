@@ -69,6 +69,22 @@ What it proves: this file was built by that workflow from that commit. What it d
 
 The workflow builds with `npm pack` and refuses to publish a file whose SHA-256 differs from the one on this page. [SECURITY.md](../SECURITY.md) says what is checked and what is not.
 
+### Link from a copy of the package
+
+The installer links the skills and the `100x` command to the folder it runs from. From a clone, or after `npm install -g`, that folder stays. A launcher's cache does not. `npx` unpacks a package into npm's cache (`<npm cache>/_npx/<hash>/node_modules/<package>`) for one run, and `rm -rf ~/.npm` or a cleaner app empties it, so links into it would point at nothing. When the installer sees that it runs from there, it copies the package to `~/.100x/pkg` (inside `X100_HOME` when you set one) and links from there. The skills, the `100x` command and `100x doctor` all read that copy, and they keep working after npm's cache is gone.
+
+The installer detects `npx` by itself. `pnpm dlx` runs the code from pnpm's own store, at a path that does not say it is a cache (measured), so it needs `--copy`, and so do `bunx` and `yarn dlx`. `--copy` does the same from a clone, which links the skills to a copy of the package and not to the clone. This page does not tell you to install through a launcher: the release above is the one that is checked against a checksum.
+
+The copy holds what npm publishes (`package.json`, the README, the LICENSE and the folders listed in `files`) and nothing else. It is swapped in as a whole, so `pkg` is the old package or the new one and never half of either. If the copy fails, the install that was there stays as it was, and the message says why. Two installs at once take turns.
+
+To update, run `100x install --copy` from the newer release. The copy is replaced in place and the links, which point at `~/.100x/pkg`, do not change. Run it again with the same package and everything reports `unchanged`. A file you edit inside `~/.100x/pkg` is gone after the next update. Keep your own changes in `~/.100x/config.json` and `~/.100x/profile.md`, which an update leaves alone, or install from a clone, which you can edit and `git pull`.
+
+To remove it, run `100x install --uninstall`. It removes the copy and, when the install made `~/.100x`, the folder too. A `pkg` the install did not make is left alone.
+
+An install that an older `npx` run made links into npm's cache itself. `100x doctor` says so (`npx cache`, a warning), and `100x install --copy --force` moves it to the copy. Without `--force` the installer leaves those links alone, as it does for any link that points somewhere else, and says `Not finished`. `100x install --uninstall` does not give a link into the cache back.
+
+What has not been measured: Windows, `bunx` and `yarn dlx` were not run, and `npx` was run against an offline tarball, not against the registry.
+
 ### On Windows
 
 The same ways work in PowerShell, cmd and Git Bash. Three things differ.
