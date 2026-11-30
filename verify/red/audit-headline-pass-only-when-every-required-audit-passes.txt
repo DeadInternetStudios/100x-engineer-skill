@@ -1,0 +1,9 @@
+Seeded defect in a throwaway copy of HEAD: headlineOf never says NOT VERIFIED, so a required audit that is pending reads as PASS.
+Changed: scripts/audit-status.mjs
+Command: node verify/gates.check.mjs --only audit-headline-pass-only-when-every-required-audit-passes
+Exit code: 1
+
+FAIL audit-headline-pass-only-when-every-required-audit-passes: 14 of 1000 cases broke the property.
+FAIL   required pass/pass/pending, another skill pass, early: ok true and headline "PASS", expected ok true and "NOT VERIFIED"
+FAIL   required pass/pass/pending, another skill warn, early: ok true and headline "PASS", expected ok true and "NOT VERIFIED"
+FAIL   required pass/pending/pass, another skill pass, early: ok true and headline "PASS", expected ok true and "NOT VERIFIED"
