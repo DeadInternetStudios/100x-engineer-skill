@@ -98,6 +98,7 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
     ['a required list that is empty', { ...base, required: { other: [] } }, skillsOther],
     ['a required audit that is misspelled', { ...base, required: { other: ['snik'] } }, skillsOther],
     ['a policy key that nothing reads', { ...base, requird: { other: ['ath'] } }, skillsOther],
+    ['a skill whose last commit is dated a month ahead', { ...base, required: { other: required } }, [{ slug: 'other', changedAt: CHANGED + 30 * DAY }]],
   ];
   for (const [label, policy, skills] of misnamed) {
     cases += 1;
@@ -361,7 +362,7 @@ for (const [id, check] of Object.entries(checks)) {
   const { cases, failures } = await check();
   if (failures.length) {
     failed += 1;
-    console.log(`FAIL ${id}: ${failures.length} of ${cases} cases broke the property.`);
+    console.log(`FAIL ${id}: ${failures.length} counterexample${failures.length === 1 ? '' : 's'} in ${cases} cases.`);
     for (const line of failures.slice(0, MAX_SHOWN)) console.log(`FAIL   ${line}`);
   } else {
     console.log(`holds ${id}: ${cases} cases, sampled`);

@@ -203,3 +203,15 @@ test('the committed policy still requires all three audits of the skill named 10
   assert.deepEqual(Object.keys(POLICY).sort(), ['ceiling', 'maxPendingDays', 'required', 'source']);
   assert.ok(fs.existsSync(path.join(ROOT, 'skills', '100x', 'SKILL.md')));
 });
+
+test('a skill whose last commit is dated in the future is a problem, because its audits would stay pending and never time out', () => {
+  const good = { risk: 'safe', alerts: 0, analyzedAt: FRESH };
+  const policy = { maxPendingDays: 7, required: { x: ['ath', 'socket', 'snyk'] }, ceiling: {} };
+  const audits = { x: { ath: good, socket: good, snyk: good } };
+  const future = NOW + 30 * 24 * 60 * 60 * 1000;
+  const result = evaluate({ audits, skills: [{ slug: 'x', changedAt: future }], policy, now: NOW });
+  assert.equal(result.ok, false);
+  assert.match(result.problems[0], /^x: its last commit is dated \d{4}-\d\d-\d\d, which is in the future/);
+  const skew = evaluate({ audits, skills: [{ slug: 'x', changedAt: NOW + 60 * 60 * 1000 }], policy, now: NOW });
+  assert.equal(skew.ok, true, 'an hour of clock skew is allowed');
+});

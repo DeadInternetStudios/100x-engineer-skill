@@ -89,6 +89,8 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
     else for (const partner of partners) if (!Object.hasOwn(PARTNERS, partner)) problems.push(`The policy requires "${partner}" for ${slug}, which is not one of ${Object.keys(PARTNERS).join(', ')}.`);
   }
   for (const { slug, changedAt } of skills) {
+    // A commit dated in the future would keep every audit "pending" without ever reaching the pending limit, so it is a problem of its own.
+    if (typeof changedAt === 'number' && changedAt > now + DAY) problems.push(`${slug}: its last commit is dated ${new Date(changedAt).toISOString().slice(0, 10)}, which is in the future, so no audit can be judged against it. Fix the date of the commit.`);
     for (const partner of Object.keys(PARTNERS)) {
       const entry = audits?.[slug]?.[partner];
       const seen = statusOf(entry, changedAt, partner);
