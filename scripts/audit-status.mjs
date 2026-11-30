@@ -6,6 +6,7 @@
 //
 // Exit 0: every required audit passes (or is pending, see below) and no skill is worse than its ceiling.
 // Exit 1: a problem, listed one per line. Exit 2: the audits could not be read, which is not a verdict, so nothing is written to --badges.
+// Exit 3: the command line was wrong. The first line printed is a headline (PASS, NOT VERIFIED, FAIL or OK) so that exit 0 is never read as "checked".
 //
 // Three rules keep the verdict honest.
 //   1. Unknown is never a pass. A risk this script does not know, an audit that is missing and an entry it cannot read are all "unknown".
@@ -43,9 +44,21 @@ export function verdictOf(risk) {
   }
 }
 
-// The status of one audit entry. `changedAt` is the time (ms) of the last commit that touched the skill, or null when that cannot be told.
-export function statusOf(entry, changedAt) {
+// Socket is judged by its alert count, not by `risk`. The page for a skill with one MEDIUM alert says Warn while the same entry carries
+// risk "critical" (checked against the live page of 100x-bakeoff). The API gives no severity per alert, so any alert is a Warn here, and a
+// Socket Fail can only be seen on the page itself. Alerts at 0 with a risk that is not safe or low contradict each other, so that is unknown.
+export function verdictOfEntry(partner, entry) {
   const verdict = verdictOf(entry?.risk);
+  if (partner !== 'socket' || verdict === 'unknown') return verdict;
+  const alerts = entry.alerts;
+  if (typeof alerts !== 'number' || !Number.isInteger(alerts) || alerts < 0) return 'unknown';
+  if (alerts > 0) return 'warn';
+  return verdict === 'pass' ? 'pass' : 'unknown';
+}
+
+// The status of one audit entry. `changedAt` is the time (ms) of the last commit that touched the skill, or null when that cannot be told.
+export function statusOf(entry, changedAt, partner = 'ath') {
+  const verdict = verdictOfEntry(partner, entry);
   if (verdict === 'unknown') return { status: 'unknown', verdict, analyzedAt: null };
   const analyzed = typeof entry.analyzedAt === 'string' ? Date.parse(entry.analyzedAt) : Number.NaN;
   if (Number.isNaN(analyzed)) return { status: 'unknown', verdict: 'unknown', analyzedAt: null };
@@ -68,11 +81,13 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
   for (const { slug, changedAt } of skills) {
     for (const partner of Object.keys(PARTNERS)) {
       const entry = audits?.[slug]?.[partner];
-      const seen = statusOf(entry, changedAt);
+      const seen = statusOf(entry, changedAt, partner);
       const must = (required[slug] ?? []).includes(partner);
       const allowed = ceiling[slug]?.[partner] ?? null;
       const name = `${slug} / ${PARTNERS[partner]}`;
-      const row = { skill: slug, partner, risk: typeof entry?.risk === 'string' ? entry.risk : null, status: seen.status, analyzedAt: entry?.analyzedAt ?? null, required: must, ceiling: allowed };
+      const risk = typeof entry?.risk === 'string' ? entry.risk : null;
+      const detail = partner === 'socket' && Number.isInteger(entry?.alerts) ? `${entry.alerts} alert${entry.alerts === 1 ? '' : 's'}` : risk ? `risk ${risk}` : null;
+      const row = { skill: slug, partner, risk, detail, status: seen.status, analyzedAt: entry?.analyzedAt ?? null, required: must, ceiling: allowed };
       rows.push(row);
       if (seen.status === 'pending') {
         const key = `${slug}: ${seen.why}`;
@@ -80,7 +95,7 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
         if (typeof changedAt === 'number' && now - changedAt > maxPending) problems.push(`${name} has been pending for ${Math.floor((now - changedAt) / DAY)} days. skills.sh has not scanned this skill since it changed.`);
       }
       if (must) {
-        if (seen.status === 'warn' || seen.status === 'fail' || seen.status === 'unknown') problems.push(`${name} is required to pass and is ${seen.status}${row.risk ? ` (risk ${row.risk})` : ' (no usable audit)'}.`);
+        if (seen.status === 'warn' || seen.status === 'fail' || seen.status === 'unknown') problems.push(`${name} is required to pass and is ${seen.status}${row.detail ? ` (${row.detail})` : ' (no usable audit)'}.`);
         continue;
       }
       if (allowed === null) {
@@ -157,6 +172,17 @@ export function tableOf(rows) {
   return [head, ...body, '', '* required to pass'].join('\n');
 }
 
+// The one sentence the owner reads first. "Exit 0" alone cannot tell "passes" from "nothing has been checked yet", this can.
+export function headlineOf(result) {
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  if (!result.ok) return `FAIL: ${plural(result.problems.length, 'problem')}. First: ${result.problems[0]}`;
+  const required = result.rows.filter((row) => row.required);
+  if (!required.length) return 'OK: the policy requires no audit to pass, and no skill is worse than its ceiling.';
+  const pending = required.filter((row) => row.status === 'pending').length;
+  if (pending) return `NOT VERIFIED: ${pending} of ${plural(required.length, 'required audit')} wait for skills.sh to scan the skill again, so nothing says it passes as it is today. This turns into a failure after the pending limit.`;
+  return `PASS: all ${plural(required.length, 'required audit')} pass, and no skill is worse than its ceiling.`;
+}
+
 function markdownOf(result, source) {
   const slugs = [...new Set(result.rows.map((row) => row.skill))];
   const line = (cells) => `| ${cells.join(' | ')} |`;
@@ -166,41 +192,61 @@ function markdownOf(result, source) {
     return `${WORDS[row.status]}${row.required ? ' (required)' : ''}`;
   })]));
   const list = (title, items) => (items.length ? [`**${title}**`, '', ...items.map((item) => `- ${item}`), ''] : []);
-  return [`### skills.sh audits of ${source}`, '', ...table, '', ...list('Problems', result.problems), ...list('Notices', result.notices)].join('\n');
+  return [`### skills.sh audits of ${source}`, '', `**${headlineOf(result)}**`, '', ...table, '', ...list('Problems', result.problems), ...list('Notices', result.notices)].join('\n');
 }
 
-function argOf(args, name) {
-  const at = args.indexOf(name);
-  return at > -1 ? args[at + 1] : undefined;
+const FLAGS = ['--policy', '--fixture', '--badges', '--now'];
+
+// Every flag takes a value, and a flag this script does not know is an error: a mistyped `--polcy` must not quietly run on the defaults.
+export function parseArgs(args) {
+  const out = {};
+  for (let at = 0; at < args.length; at += 2) {
+    if (!FLAGS.includes(args[at])) throw new Error(`Unknown argument "${args[at]}". Flags: ${FLAGS.join(' ')}, each followed by a value.`);
+    if (args[at + 1] === undefined || args[at + 1].startsWith('--')) throw new Error(`${args[at]} needs a value.`);
+    out[args[at].slice(2)] = args[at + 1];
+  }
+  if (out.now !== undefined && Number.isNaN(Date.parse(out.now))) throw new Error(`--now "${out.now}" is not a time.`);
+  return out;
 }
 
 async function main(args) {
-  const policyFile = argOf(args, '--policy') ?? path.join(ROOT, '.github', 'skills-audit-policy.json');
+  let flags;
+  try {
+    flags = parseArgs(args);
+  } catch (error) {
+    console.error(error.message);
+    return 3;
+  }
+  const policyFile = flags.policy ?? path.join(ROOT, '.github', 'skills-audit-policy.json');
   const policy = JSON.parse(fs.readFileSync(policyFile, 'utf8'));
   const slugs = listSkills();
-  const fixture = argOf(args, '--fixture');
   let audits;
   try {
-    audits = fixture ? JSON.parse(fs.readFileSync(fixture, 'utf8')) : await fetchAudits(policy.source, slugs);
+    audits = flags.fixture ? JSON.parse(fs.readFileSync(flags.fixture, 'utf8')) : await fetchAudits(policy.source, slugs);
   } catch (error) {
     console.error(`The audits could not be read: ${error.message}`);
     return 2;
   }
-  const now = argOf(args, '--now') ? Date.parse(argOf(args, '--now')) : Date.now();
+  const now = flags.now ? Date.parse(flags.now) : Date.now();
   const result = evaluate({ audits, skills: slugs.map((slug) => ({ slug, changedAt: changedAtOf(slug) })), policy, now });
+  console.log(headlineOf(result));
+  console.log('');
   console.log(tableOf(result.rows));
   for (const item of result.notices) console.log(`notice: ${item}`);
   for (const item of result.problems) console.log(`problem: ${item}`);
   const onGitHub = process.env.GITHUB_ACTIONS === 'true';
   if (onGitHub) {
-    for (const item of result.notices) console.log(`::warning title=skills.sh audit::${item}`);
-    for (const item of result.problems) console.log(`::error title=skills.sh audit::${item}`);
+    // GitHub shows at most 10 annotations of each kind per step and drops the rest without saying so, so the notices stay in the log and
+    // the summary, the headline carries the warning, and problems beyond the ninth are folded into one line that points at the summary.
+    const shown = result.problems.slice(0, 9);
+    for (const item of shown) console.log(`::error title=skills.sh audit::${item}`);
+    if (result.problems.length > shown.length) console.log(`::error title=skills.sh audit::${result.problems.length - shown.length} more problems. They are listed in the job summary.`);
+    if (result.ok && headlineOf(result).startsWith('NOT VERIFIED')) console.log(`::warning title=skills.sh audit::${headlineOf(result)}`);
   }
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdownOf(result, policy.source)}\n`);
-  const badges = argOf(args, '--badges');
-  if (badges) {
-    fs.mkdirSync(badges, { recursive: true });
-    for (const partner of Object.keys(PARTNERS)) fs.writeFileSync(path.join(badges, `${partner}.json`), `${JSON.stringify(badgeOf(partner, badgeStatus(result.rows, partner, policy)), null, 2)}\n`);
+  if (flags.badges) {
+    fs.mkdirSync(flags.badges, { recursive: true });
+    for (const partner of Object.keys(PARTNERS)) fs.writeFileSync(path.join(flags.badges, `${partner}.json`), `${JSON.stringify(badgeOf(partner, badgeStatus(result.rows, partner, policy)), null, 2)}\n`);
   }
   return result.ok ? 0 : 1;
 }

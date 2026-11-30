@@ -16,7 +16,7 @@
     },
     "100x-bakeoff": {
       "ath": "pass",
-      "socket": "fail",
+      "socket": "warn",
       "snyk": "warn"
     },
     "100x-continue": {
