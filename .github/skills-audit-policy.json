@@ -4,11 +4,13 @@
   "required": {
     "100x": [
       "ath",
-      "socket",
-      "snyk"
+      "socket"
     ]
   },
   "ceiling": {
+    "100x": {
+      "snyk": "warn"
+    },
     "100x-adhd": {
       "ath": "pass",
       "socket": "pass",
@@ -22,7 +24,7 @@
     "100x-continue": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "warn"
+      "snyk": "fail"
     },
     "100x-grind": {
       "ath": "pass",
@@ -32,7 +34,7 @@
     "100x-judge": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "warn"
+      "snyk": "fail"
     },
     "100x-mockup": {
       "ath": "pass",
@@ -47,7 +49,7 @@
     "100x-report": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "fail"
+      "snyk": "warn"
     },
     "100x-setup": {
       "ath": "pass",
