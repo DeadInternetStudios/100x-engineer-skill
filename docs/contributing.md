@@ -39,7 +39,7 @@ When a check is red, open this first:
 
 - `skill-lint`: run `node scripts/skill-lint.mjs`. Each line is `file:line rule: message`, and `why` says which scanner finding the rule guards.
 - `scorecard`: run `node scripts/trust.mjs --only scorecard`. The first line says which floor was missed.
-- `coderabbit`: open the CodeRabbit review on the pull request. The check ends red for an open "changes requested" review, a review that errored, or no review within 25 minutes.
+- `coderabbit`: open the CodeRabbit review on the pull request. The check ends red for an open "changes requested" review, a review that errored, or no review within 25 minutes. When the app is down or rate limited, there is no finished review, and the gate says so and fails: that is not a pass. Comment `@coderabbitai review` on the pull request to ask again, and re-run the job when the review is done. Do not take the job out of `ci-green` to get past an outage.
 - `test`: open the failing leg of the matrix, and run `npm run test:fast` on your checkout.
 - `ci-green`: it is red because one of the four above is not green. Its first lines list each job and its result.
 - `audit-status` (a separate workflow): run `node scripts/audit-status.mjs`. The first line says PASS, NOT VERIFIED or FAIL, and the table shows each skill and partner.
