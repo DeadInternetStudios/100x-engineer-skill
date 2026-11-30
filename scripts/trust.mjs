@@ -43,8 +43,14 @@ export function classify(step, outcome) {
   return { state: 'fail', line: first || complaint || `exit ${outcome.status}` };
 }
 
-// Pure. A row's line, cut to one screen line. The whole text is one `--only <step>` away.
-export const shorten = (text, width = WIDTH) => (text.length <= width ? text : `${text.slice(0, width - 3).trimEnd()}...`);
+// Pure. A row's line, cut to one screen line at the last space that leaves most of the room used, so that no word is cut in half.
+// The whole text is one `--only <step>` away.
+export function shorten(text, width = WIDTH) {
+  if (text.length <= width) return text;
+  const room = width - 3;
+  const space = text.lastIndexOf(' ', room);
+  return `${text.slice(0, space > room * 0.6 ? space : room).trimEnd()}...`;
+}
 
 // Pure. One row of the list, cut so that it fits `columns` characters (the width of the terminal, 120 when it is not a terminal).
 export function rowOf(row, columns = 120) {

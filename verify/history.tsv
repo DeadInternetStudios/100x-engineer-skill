@@ -792,3 +792,5 @@ ts	id	event	commit	hash	note	result
 2026-11-30T16:37:34Z	badge-files-must-be-shields-endpoint-json	sync	210c4bf	1c3a03e8f73be6ee	Read the publish-badges diff: --help and the usage text only. The badge JSON is written by badgeOf, which is unchanged.	holds
 2026-11-30T16:37:34Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	sync	210c4bf	c494fd37a98058ce	Read the skill-lint diff: a failure now prints FAIL first and the reminder after the findings, plus --help. The rules and lintText are untouched.	holds
 2026-11-30T16:37:35Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	210c4bf	9a7f3e89a049c742	Read evaluate: it now also returns maxPendingDays from the policy. The input is still not changed, and every pair is still judged.	holds
+2026-11-30T16:42:00Z	trust-command-never-says-pass-with-an-open-check	run	f73ab38	e873b1e9e4e5b5ec	exit 0, 0.5 s	holds
+2026-11-30T16:42:01Z	trust-command-never-says-pass-with-an-open-check	sync	f73ab38	e873b1e9e4e5b5ec	Read the trust.mjs diff: shorten now cuts at the last space that leaves most of the row, so no word is cut in half. classify, the headline and the NOT COMPLETE rule are untouched.	holds

@@ -74,6 +74,10 @@ test('a row is one screen line, a check can be read in full with --only, and --h
   assert.equal(shorten('x'.repeat(300)).length, 110);
   assert.ok(shorten('x'.repeat(300)).endsWith('...'));
   assert.equal(shorten('short'), 'short');
+  const sentence = 'NOT VERIFIED: 3 of 3 required audits wait for skills.sh to scan the skill again, so nothing says it passes';
+  assert.match(shorten(sentence, 90), /so\.\.\.$/, 'a long sentence is cut at a space, not inside a word');
+  assert.ok(shorten(sentence, 90).length <= 90);
+  assert.equal(shorten('a'.repeat(20) + ' ' + 'b'.repeat(80), 60), `${'a'.repeat(20)} ${'b'.repeat(36)}...`, 'a space too early to be worth it does not shorten the row to a few words');
   const all = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--only', 'skill-lint'], { cwd: ROOT, encoding: 'utf8' });
   assert.match(all.stdout, /skill-lint is a guard for findings scanners reported before/, '--only prints everything the script printed, including its reminder');
   const help = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8' });
