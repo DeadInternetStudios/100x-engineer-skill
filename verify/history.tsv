@@ -767,3 +767,28 @@ ts	id	event	commit	hash	note	result
 2026-11-30T15:15:28Z	waived-lib-skill-meta-mjs	waive	b06dcfb		A text constant stamped into every skill. The change here is the wording of COMPATIBILITY. Its length (359, spec limit 500) is checked by validate for every skill, 'node scripts/stamp-skills.mjs --check' fails when a skill carries another text, and test/trust-skill-lint.test.mjs pins what it says about the installer. No logic to state.	waived
 2026-11-30T15:15:41Z	waived-lib-skill-meta-mjs	retire	b06dcfb		The first reason said only 'a text constant'; the file also holds readStamp, stampText and stampProblems, so the waiver is written again with all of it named.	retired
 2026-11-30T15:15:42Z	waived-lib-skill-meta-mjs	waive	b06dcfb		53 lines: the COMPATIBILITY text, and three small functions (readStamp, stampText, stampProblems) that read and write the stamp of each skill. The change on this branch is the wording of the text only. The functions are exercised by test/skill-spec.test.mjs, 'node scripts/stamp-skills.mjs --check' fails when a skill carries another stamp, and validate checks the length (359 of 500) for every skill. A property of its own would repeat those checks.	waived
+2026-11-30T16:36:40Z	audit-pass-needs-fresh-known-green	run	210c4bf	9a7f3e89a049c742	exit 0, 0.3 s	holds
+2026-11-30T16:36:53Z	audit-evaluate-covers-every-pair-and-changes-nothing	run	210c4bf	9a7f3e89a049c742	exit 0, 0.3 s	holds
+2026-11-30T16:36:54Z	printed-text-from-outside-has-no-line-break	run	210c4bf	25324cde8de2bc60	exit 0, 0.3 s	holds
+2026-11-30T16:36:54Z	ci-green-all-jobs-or-nothing	run	210c4bf	493b042bccb82c17	exit 0, 0.3 s	holds
+2026-11-30T16:36:55Z	coderabbit-pass-needs-a-finished-review-by-the-app	run	210c4bf	955f26c68defd706	exit 0, 0.2 s	holds
+2026-11-30T16:36:55Z	scorecard-no-pass-below-a-floor	run	210c4bf	e5a849ebc8e2c921	exit 0, 0.3 s	holds
+2026-11-30T16:36:56Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	run	210c4bf	c494fd37a98058ce	exit 0, 0.3 s	holds
+2026-11-30T16:36:57Z	audit-pass-needs-fresh-known-green	run	210c4bf	9a7f3e89a049c742	exit 0, 0.3 s	holds
+2026-11-30T16:36:57Z	trust-command-never-says-pass-with-an-open-check	run	210c4bf	c61fa15b9ff90a2f	exit 0, 0.3 s	holds
+2026-11-30T16:36:58Z	audit-headline-pass-only-when-every-required-audit-passes	run	210c4bf	9a7f3e89a049c742	exit 0, 0.4 s	holds
+2026-11-30T16:36:59Z	badge-files-must-be-shields-endpoint-json	run	210c4bf	1c3a03e8f73be6ee	exit 0, 0.5 s	holds
+2026-11-30T16:37:16Z	release-pin	run	210c4bf	f0af446590f78c27	exit 0, 2.1 s	holds
+2026-11-30T16:37:18Z	release-dispatch	run	210c4bf	865a197f41cf3b5e	exit 0, 1.4 s	holds
+2026-11-30T16:37:20Z	release-pin	sync	210c4bf	f0af446590f78c27	Read the workflows.test.mjs diff: problemsOf gained rules for ci.yml and one for every workflow (a node path must be a file), and two tests were added. The two tests that cover the pin check are untouched.	holds
+2026-11-30T16:37:21Z	release-dispatch	sync	210c4bf	865a197f41cf3b5e	Read the workflows.test.mjs diff: new rules in problemsOf (ci.yml triggers, concurrency, PR_DRAFT, every node path is a file). release.yml still passes them, and the test that pins one read-only build job is untouched.	holds
+2026-11-30T16:37:30Z	audit-pass-needs-fresh-known-green	sync	210c4bf	9a7f3e89a049c742	Read the audit-status diff since the last sync: --help, a not-JSON answer now names its URL, evaluate adds maxPendingDays, the headline names the days. None of it changes how a pass is decided.	holds
+2026-11-30T16:37:30Z	audit-headline-pass-only-when-every-required-audit-passes	sync	210c4bf	9a7f3e89a049c742	Read headlineOf: only the NOT VERIFIED sentence changed, from the pending limit to the number of days. The PASS, FAIL and OK branches are untouched.	holds
+2026-11-30T16:37:31Z	scorecard-no-pass-below-a-floor	sync	210c4bf	e5a849ebc8e2c921	Read the scorecard-gate diff: only --help and a usage text were added in main. judge is untouched.	holds
+2026-11-30T16:37:31Z	coderabbit-pass-needs-a-finished-review-by-the-app	sync	210c4bf	955f26c68defd706	Read the coderabbit-gate diff: a draft skip that prints SKIPPED and exits 0, a 422 on a commit that says it is unpushed, and --help. judge is untouched, and the draft skip says in its own text that it is not a pass.	holds
+2026-11-30T16:37:32Z	ci-green-all-jobs-or-nothing	sync	210c4bf	493b042bccb82c17	Read the ci-green diff: --help and the usage text only. judge is untouched.	holds
+2026-11-30T16:37:32Z	trust-command-never-says-pass-with-an-open-check	sync	210c4bf	c61fa15b9ff90a2f	Read the trust.mjs diff: rowOf cuts a row to the terminal width, WHY_OPEN is a second line under NOT COMPLETE, the headline is shorter. classify and the three headline branches are the same.	holds
+2026-11-30T16:37:33Z	printed-text-from-outside-has-no-line-break	sync	210c4bf	25324cde8de2bc60	Read plain.mjs: plain is unchanged, wantsHelp was added beside it. Every script still prints outside text through plain.	holds
+2026-11-30T16:37:34Z	badge-files-must-be-shields-endpoint-json	sync	210c4bf	1c3a03e8f73be6ee	Read the publish-badges diff: --help and the usage text only. The badge JSON is written by badgeOf, which is unchanged.	holds
+2026-11-30T16:37:34Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	sync	210c4bf	c494fd37a98058ce	Read the skill-lint diff: a failure now prints FAIL first and the reminder after the findings, plus --help. The rules and lintText are untouched.	holds
+2026-11-30T16:37:35Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	210c4bf	9a7f3e89a049c742	Read evaluate: it now also returns maxPendingDays from the policy. The input is still not changed, and every pair is still judged.	holds
