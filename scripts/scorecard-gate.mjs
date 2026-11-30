@@ -75,7 +75,8 @@ function runLocal(root = ROOT) {
     if (unpack.status !== 0) throw new Error(`tar failed: ${unpack.stderr?.toString().trim()}`);
     const bin = process.env.SCORECARD_BIN || 'scorecard';
     const run = runProgram(bin, ['--local', scratch, '--format', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (run.error) throw new Error(run.error.code === 'ENOENT' ? `${bin} is not installed here. Get it from https://github.com/ossf/scorecard/releases, or set SCORECARD_BIN to its path.` : `${bin} could not start: ${run.error.message}`);
+    if (run.error?.code === 'ENOENT') throw Object.assign(new Error(`${path.basename(bin)} is not installed. Get it from github.com/ossf/scorecard/releases, or set SCORECARD_BIN.`), { plain: true });
+    if (run.error) throw new Error(`${bin} could not start: ${run.error.message}`);
     if (run.status !== 0) throw new Error(`${bin} exited ${run.status}: ${run.stderr.trim().slice(-400)}`);
     return JSON.parse(run.stdout);
   } finally {
@@ -114,7 +115,7 @@ async function main(args) {
   try {
     result = flags.file ? JSON.parse(fs.readFileSync(flags.file, 'utf8')) : flags.mode === 'local' ? runLocal() : await fetchPublished(policy.repo);
   } catch (error) {
-    console.error(`No Scorecard result could be read: ${error.message}`);
+    console.error(error.plain ? error.message : `No Scorecard result could be read: ${error.message}`);
     return 2;
   }
   if (!result) {

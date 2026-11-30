@@ -109,5 +109,5 @@ test('a floored check listed twice is a problem, because a later passing entry m
 test('with no scorecard command the gate says what to install, and exits 2 so that npm run trust shows it as not confirmed', () => {
   const out = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'scorecard-gate.mjs'), '--mode', 'local'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SCORECARD_BIN: path.join(os.tmpdir(), 'no-such-scorecard') } });
   assert.equal(out.status, 2);
-  assert.match(out.stderr, /is not installed here\. Get it from https:\/\/github\.com\/ossf\/scorecard\/releases, or set SCORECARD_BIN to its path\./);
+  assert.match(out.stderr, /^no-such-scorecard is not installed\. Get it from github\.com\/ossf\/scorecard\/releases, or set SCORECARD_BIN\.\n$/);
 });
