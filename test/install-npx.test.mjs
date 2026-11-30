@@ -27,7 +27,7 @@ const where = (box) => ({ home: path.join(box.home, '.100x'), copy: path.join(bo
 const run = (box, npx, ...args) => cli(['install', ...args], { env: box.env, bin: npx.bin });
 const events = (result) => JSON.parse(result.out).events;
 const list = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []);
-const inside = (child, parent) => !path.relative(fs.realpathSync(parent), fs.realpathSync(child)).startsWith('..');
+const inside = (child, parent) => !path.relative(fs.realpathSync.native(parent), fs.realpathSync.native(child)).startsWith('..');
 
 test('out of the npx folder, install copies the package into the home folder and links from the copy, and the install outlives that folder', () => {
   const box = sandbox();

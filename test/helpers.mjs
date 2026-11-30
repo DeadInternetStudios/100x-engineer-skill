@@ -21,7 +21,8 @@ export const BIN = path.join(ROOT, 'bin', '100x.mjs');
 export const browserSkip = process.env.X100_FAST ? 'the fast lane leaves out tests that drive a browser' : resolvePlaywright() ? false : 'Playwright is not resolvable here. Run `100x browsers`.';
 
 export function sandbox() {
-  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), '100x-test-'));
+  // The native real path, so that a temp folder is named the long way on Windows (runneradmin, not RUNNER~1) and every path the code prints agrees with the ones the test builds.
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), '100x-test-'));
   const home = path.join(dir, 'home');
   const project = path.join(dir, 'project');
   fs.mkdirSync(home, { recursive: true });

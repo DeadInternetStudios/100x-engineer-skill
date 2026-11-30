@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { launcherState, writeLauncher } from '../lib/links.mjs';
 import { runProgram } from '../lib/proc.mjs';
 import { BASH, cli, noFileLinks, ROOT, sandbox, symlink, write } from './helpers.mjs';
 
@@ -484,5 +485,27 @@ test('skill folders that npx skills add copied count as installed: the installer
   const gone = install(box, '--uninstall');
   assert.equal(gone.code, 0);
   for (const name of SKILLS) assert.ok(fs.existsSync(path.join(where.skills, name, 'SKILL.md')), `uninstall leaves ${name}, which it did not make`);
+  box.cleanup();
+});
+
+test('a launcher that names the program through another spelling of its folder is the launcher the install made, and one that names another program is not', () => {
+  const box = sandbox();
+  const program = (folder) => {
+    fs.mkdirSync(path.join(box.dir, folder, 'bin'), { recursive: true });
+    fs.writeFileSync(path.join(box.dir, folder, 'bin', '100x.mjs'), '');
+    return path.join(box.dir, folder, 'bin', '100x.mjs');
+  };
+  const real = program('real');
+  const other = program('other');
+  // On Windows the same folder is RUNNER~1 and runneradmin. A junction or a link is the spelling that any system can make.
+  fs.symlinkSync(path.join(box.dir, 'real'), path.join(box.dir, 'alias'), process.platform === 'win32' ? 'junction' : 'dir');
+  for (const name of ['100x.cmd', '100x']) {
+    const launcher = path.join(box.dir, name);
+    writeLauncher(launcher, path.join(box.dir, 'alias', 'bin', '100x.mjs'));
+    assert.deepEqual(launcherState(launcher, real), { state: 'ok' }, `${name} runs the same file`);
+    assert.equal(launcherState(launcher, other).state, 'elsewhere', `${name} does not run the other program`);
+    fs.appendFileSync(launcher, '\r\necho changed\r\n');
+    assert.notEqual(launcherState(launcher, real).state, 'ok', `${name} with a line added is not the one the install made`);
+  }
   box.cleanup();
 });

@@ -42,6 +42,8 @@ const arg = (name, fallback) => { const at = process.argv.indexOf('--' + name); 
 const flag = (name) => process.argv.includes('--' + name);
 const DEPTH = Number(arg('depth', 3));
 const LIMIT_MS = 60_000;
+// What a runtime says about its own failure. A message made for the person installing has none of these.
+const MAKERS_MESSAGE = /Cannot read propert|is not a function|is not defined|is not iterable|Cannot find module|\bundefined\b|\[object Object\]|\b(TypeError|ReferenceError|RangeError|SyntaxError)\b|\bE[A-Z]{3,}\b/;
 const NPM_CACHE = /[\\/]_npx[\\/]/;
 const PKG = '.100x/pkg';
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -59,10 +61,10 @@ const ASSUMES = [
   'the owner changes nothing in the home folder while a step runs, and the folder run from stays empty',
 ];
 
-const sha = (bytes) => crypto.createHash('sha1').update(bytes).digest('hex');
+const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const copy = (from, to) => fs.cpSync(from, to, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
 
-// Every entry under root as relative path -> 'd', 'l:<target>' or 'f:<sha1>'. Links are read, never followed.
+// Every entry under root as relative path -> 'd', 'l:<target>' or 'f:<sha256>'. Links are read, never followed.
 // The record's own timestamp is not a change a person would call one, so it is left out of that file's bytes.
 function walkTree(root, base = root, map = new Map()) {
   if (!fs.existsSync(root)) return map;
@@ -83,7 +85,8 @@ function walkTree(root, base = root, map = new Map()) {
   return map;
 }
 const key = (map) => JSON.stringify([...map]);
-const differences = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((name) => a.get(name) !== b.get(name)).sort();
+const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const differences = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((name) => a.get(name) !== b.get(name)).sort(byCode);
 const some = (names) => names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
 const under = (map, prefix) => new Map([...map].filter(([name]) => name.startsWith(prefix + '/')).map(([name, value]) => [name.slice(prefix.length + 1), value]));
 
@@ -127,7 +130,7 @@ const STEPS = {
     const bin = stage(c, 'v2');
     const file = path.join(path.dirname(path.dirname(bin)), 'lib', 'zz-v2-only.txt');
     fs.chmodSync(file, 0o000);
-    try { return run(c, bin, ['install']); } finally { fs.chmodSync(file, 0o644); }
+    try { return run(c, bin, ['install']); } finally { fs.chmodSync(file, 0o600); }
   },
   use: (c) => {
     fs.mkdirSync(path.join(c.home, '.100x', 'runs', 'r1'), { recursive: true });
@@ -192,8 +195,9 @@ function judge(c, tally, at, prev, now, step, result, before) {
   if (result.signal || result.code === null) fail('ends-honestly', `${step} did not end within ${LIMIT_MS / 1000} s`);
   else if (result.code !== 0 && result.code !== 1) fail('ends-honestly', `${step} exited ${result.code}`);
   // The command prints `100x: <message>` for any error, so a message the runtime wrote for the program's maker is told by its shape.
-  const trace = said.match(/^\s+at .*(file:\/\/|node:internal).*$/m) ?? said.match(/[^\n]*(Cannot read propert|is not a function|is not defined|is not iterable|Cannot find module|\bundefined\b|\[object Object\]|\b(TypeError|ReferenceError|RangeError|SyntaxError)\b|\bE[A-Z]{3,}\b)[^\n]*/);
-  if (trace) fail('ends-honestly', `${step} printed what is meant for the program's maker: ${trace[0].trim().slice(0, 140)}`);
+  const lines = said.split('\n');
+  const trace = lines.find((line) => /^\s+at /.test(line) && /file:\/\/|node:internal/.test(line)) ?? lines.find((line) => MAKERS_MESSAGE.test(line));
+  if (trace) fail('ends-honestly', `${step} printed what is meant for the program's maker: ${trace.trim().slice(0, 140)}`);
   if (result.code === 1 && !said.trim()) fail('ends-honestly', `${step} exited 1 and said nothing`);
 
   count('no-cache-links');
