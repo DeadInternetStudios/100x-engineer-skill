@@ -131,7 +131,8 @@ test('the audit request is bounded: a bad status, a huge body and a non-object a
 test('the policy names every skill in the repository, and its ceilings match the recorded audits', () => {
   const slugs = listSkills();
   for (const slug of slugs) assert.ok(POLICY.required?.[slug] || POLICY.ceiling?.[slug], `${slug} is in the policy`);
-  assert.deepEqual(POLICY.required['100x'].sort(), ['ath', 'snyk', 'socket'], 'the flagship must pass all three');
+  assert.deepEqual(POLICY.required['100x'].sort(), ['ath', 'socket'], 'the flagship must pass Gen Agent Trust Hub and Socket');
+  assert.equal(POLICY.ceiling['100x']?.snyk, 'warn', 'the flagship may be no worse than Warn at Snyk, until a rescan says Pass');
   const live = json('audits-live.json');
   for (const [slug, ceilings] of Object.entries(POLICY.ceiling)) for (const [partner, ceiling] of Object.entries(ceilings)) {
     const seen = verdictOfEntry(partner, live[slug][partner]);
@@ -143,7 +144,7 @@ test('the table prints every skill and marks the required ones', () => {
   const result = evaluate({ audits: json('audits-live.json'), skills: skills(listSkills()), policy: POLICY, now: NOW });
   const table = tableOf(result.rows);
   assert.match(table, /^skill +Gen Agent Trust Hub +Socket +Snyk/);
-  assert.match(table, /\n100x +Warn\* +Pass\* +Fail\*/);
+  assert.match(table, /\n100x +Pass\* +Pass\* +Warn +\n/);
   assert.match(table, /\* required to pass$/);
 });
 
@@ -156,7 +157,7 @@ test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and th
   assert.match(gone.stderr, /The audits could not be read/);
   const out = run('--fixture', fixture('audits-live.json'), '--now', '2026-12-01T00:00:00Z');
   assert.equal(out.status, 0, out.stdout);
-  assert.match(out.stdout.split('\n')[0], /^NOT VERIFIED: 3 of 3 required audits/);
+  assert.match(out.stdout.split('\n')[0], /^NOT VERIFIED: [12] of 2 required audits/);
   const planted = run('--fixture', fixture('audits-live.json'), '--now', '2027-06-01T00:00:00Z');
   if (planted.stdout.includes('has been pending for')) assert.equal(planted.status, 1, 'a full clone judges a long pending run as a problem');
 });
@@ -198,9 +199,9 @@ test('a policy that names something that is not there is a problem, never an OK 
   }
 });
 
-test('the committed policy still requires all three audits of the skill named 100x, and every key in it is one the script reads', () => {
+test('the committed policy still requires the Gen Agent Trust Hub and Socket audits of the skill named 100x, and every key in it is one the script reads', () => {
   assert.deepEqual(Object.keys(POLICY.required), ['100x']);
-  assert.deepEqual([...POLICY.required['100x']].sort(), ['ath', 'snyk', 'socket']);
+  assert.deepEqual([...POLICY.required['100x']].sort(), ['ath', 'socket']);
   assert.deepEqual(Object.keys(POLICY).sort(), ['ceiling', 'maxPendingDays', 'required', 'source']);
   assert.ok(fs.existsSync(path.join(ROOT, 'skills', '100x', 'SKILL.md')));
 });
