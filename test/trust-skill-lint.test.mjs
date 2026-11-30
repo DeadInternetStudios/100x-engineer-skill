@@ -69,7 +69,9 @@ test('the command prints that it is a guard and not a scanner, lists findings as
     fs.writeFileSync(path.join(dir, 'sk', 'logo.png'), Buffer.from([0x89, 0x50, 0xe2, 0x80, 0x8b]));
     const bad = spawnSync(process.execPath, [SCRIPT, path.join(dir, 'sk')], { encoding: 'utf8', cwd: ROOT });
     assert.equal(bad.status, 1);
-    assert.match(bad.stdout, /^skill-lint is a guard for findings scanners reported before\. It is not a scanner/);
+    assert.match(bad.stdout, /^FAIL: 1 finding, each one as file:line rule: message\.\n/, 'a failure starts with its verdict, as the other gates do');
+    assert.match(bad.stdout, /skill-lint is a guard for findings scanners reported before\. It is not a scanner/);
+    assert.match(bad.stdout, /\n1 finding\.\n$/, 'the last line sums it up, which is the line npm run trust shows');
     assert.match(bad.stdout, /references\/a\.md:2 permission-bypass: names a switch that turns an app's approvals off/);
     assert.match(bad.stdout, /why permission-bypass: /);
     assert.doesNotMatch(bad.stdout, /logo\.png/, 'a binary file is not read as text');

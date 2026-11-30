@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProgram } from '../lib/proc.mjs';
-import { plain } from './plain.mjs';
+import { plain, wantsHelp } from './plain.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -97,7 +97,19 @@ export function parseArgs(args) {
   return out;
 }
 
+export const USAGE = [
+  'Usage: node scripts/scorecard-gate.mjs --mode local|remote [--file <result.json>] [--policy <file>]',
+  '  local   run Scorecard on a clean export of this checkout and judge it against the local floors',
+  '  remote  read the result Scorecard published for this repository and judge it against the remote floors',
+  '  --file    judge this result file instead of running or fetching one',
+  'Exit 0 every floor met, 1 a floor missed, 2 the result could not be read, 3 bad usage, 4 remote and nothing published yet.',
+].join('\n');
+
 async function main(args) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   let flags;
   try {
     flags = parseArgs(args);

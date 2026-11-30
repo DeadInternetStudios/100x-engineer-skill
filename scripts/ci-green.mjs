@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { wantsHelp } from './plain.mjs';
 
 // Pure. `needs` is the parsed `needs` context: { <job>: { result, outputs } }. `expected` is the list of job names the workflow waits for.
 export function judge(needs, expected) {
@@ -28,9 +29,21 @@ export function judge(needs, expected) {
   return { ok: problems.length === 0, problems, seen };
 }
 
+export const USAGE = [
+  'Usage: NEEDS=<json> node scripts/ci-green.mjs --expect <job>,<job>,...',
+  '  Passes only when every expected job in the needs context finished with success. Failed, cancelled, skipped and missing all fail.',
+  '  NEEDS   the needs context of the job, as JSON (${{ toJSON(needs) }} in a workflow)',
+  '  --expect  the jobs it waits for, separated by commas',
+  'Exit 0 every expected job succeeded, 1 one did not, 3 bad usage.',
+].join('\n');
+
 function main(args, env = process.env) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   if (args.length !== 2 || args[0] !== '--expect' || !args[1]) {
-    console.error('Usage: NEEDS=<json> node scripts/ci-green.mjs --expect <job>,<job>,...');
+    console.error(USAGE);
     return 3;
   }
   let needs;

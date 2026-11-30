@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProgram } from '../lib/proc.mjs';
+import { wantsHelp } from './plain.mjs';
 
 const NAME = /^[\w-]+\.json$/;
 
@@ -46,7 +47,18 @@ export function publish(dir, { cwd = process.cwd(), remote = 'origin', branch = 
   return { pushed: true, commit, reason: parent ? 'updated' : 'created' };
 }
 
+export const USAGE = [
+  'Usage: node scripts/publish-badges.mjs <dir> [--remote <url or name>] [--branch badges] [--dry-run]',
+  '  Puts the *.json badge files of <dir> on the badges branch, which has no history in common with main.',
+  '  --dry-run  say what would be pushed, push nothing',
+  'Exit 0 pushed, nothing changed or --dry-run, 1 git failed, 3 bad usage or a folder without badge files.',
+].join('\n');
+
 function main(args) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   const flags = { remote: 'origin', branch: 'badges', dryRun: false };
   let dir;
   for (let at = 0; at < args.length; at += 1) {
@@ -57,7 +69,7 @@ function main(args) {
       flags[arg.slice(2)] = args[(at += 1)];
     } else if (arg.startsWith('--') || dir) { console.error(`Unknown argument "${arg}".`); return 3; } else dir = arg;
   }
-  if (!dir) { console.error('Usage: node scripts/publish-badges.mjs <dir> [--remote r] [--branch b] [--dry-run]'); return 3; }
+  if (!dir) { console.error(USAGE); return 3; }
   try {
     const result = publish(dir, flags);
     console.log(`${result.pushed ? 'PUSHED' : 'NOT PUSHED'}: ${result.reason} (${result.commit.slice(0, 10)}) on ${flags.branch}.`);

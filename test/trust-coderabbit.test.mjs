@@ -206,3 +206,12 @@ test('a draft pull request is skipped with a notice that says it is not a pass, 
   assert.equal(parseArgs(['--sha', 'b'.repeat(40), '--repo', 'o/r', '--draft', 'true'], {}).draft, true);
   assert.equal(parseArgs(['--sha', 'b'.repeat(40), '--repo', 'o/r'], {}).draft, false);
 });
+
+test('a commit that GitHub does not know is said to be unpushed, not blamed on GitHub being unreadable', async () => {
+  const fetchImpl = async () => ({ ok: false, status: 422, json: async () => ({}) });
+  const verdict = await gate({ repo: 'o/r', sha: '604a22f775f6ef248d3af5a9f7d6b38dccfdd089', pr: '1', token: 't', fetchImpl, sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
+  assert.equal(verdict.state, 'failed');
+  assert.match(verdict.reason, /commit 604a22f is not on GitHub \(it answered 422\)\. Has it been pushed\?/);
+  const other = await gate({ repo: 'o/r', sha: 'abc', pr: '1', token: 't', fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({}) }), sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
+  assert.match(other.reason, /answered 503/);
+});

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { judge } from '../scripts/ci-green.mjs';
+import { wantsHelp } from '../scripts/plain.mjs';
 import { publish } from '../scripts/publish-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
@@ -116,7 +117,7 @@ test('text from outside cannot start a workflow command or fake a line: plain() 
   assert.equal(plain(42), '42');
   for (const file of ['scorecard-gate', 'audit-status', 'coderabbit-gate']) {
     const source = fs.readFileSync(path.join(ROOT, 'scripts', `${file}.mjs`), 'utf8');
-    assert.match(source, /import \{ plain \} from '\.\/plain\.mjs'/, `${file} prints text from outside and has to clean it`);
+    assert.match(source, /import \{ plain(?:, wantsHelp)? \} from '\.\/plain\.mjs'/, `${file} prints text from outside and has to clean it`);
     for (const [, value] of source.matchAll(/::(?:error|warning|notice)[^`]*::\$\{([^}]+)\}/g)) {
       assert.ok(value.startsWith('plain(') || value === 'result.problems.length - shown.length', `${file} prints a workflow command with ${value}, which was not cleaned`);
     }
@@ -147,4 +148,18 @@ test('the gate property checks in verify/gates.check.mjs hold, and a planted def
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
   }
+});
+
+test('every gate script answers --help and -h with its usage and exit 0, and writes nothing to stderr', () => {
+  for (const name of ['skill-lint', 'scorecard-gate', 'audit-status', 'coderabbit-gate', 'ci-green', 'publish-badges', 'trust']) {
+    for (const flag of ['--help', '-h']) {
+      const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts', `${name}.mjs`), flag], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: '', NEEDS: '' } });
+      assert.equal(run.status, 0, `${name} ${flag}`);
+      assert.match(run.stdout, /^Usage: /, `${name} ${flag} starts with Usage:`);
+      assert.match(run.stdout, /Exit 0|no flag/, `${name} says what its exit codes mean`);
+      assert.equal(run.stderr, '', `${name} ${flag}`);
+    }
+  }
+  assert.equal(wantsHelp(['--sha', 'abc', '--help']), true);
+  assert.equal(wantsHelp(['--sha', 'help']), false);
 });

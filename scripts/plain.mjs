@@ -4,3 +4,6 @@
 export function plain(value) {
   return String(value).replace(/[\r\n]+/g, ' ').replace(/\p{Cc}/gu, ' ');
 }
+
+// `--help` or `-h` anywhere on the command line of a script. Pure.
+export const wantsHelp = (args) => args.some((arg) => arg === '--help' || arg === '-h');

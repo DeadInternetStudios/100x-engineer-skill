@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plain } from './plain.mjs';
+import { plain, wantsHelp } from './plain.mjs';
 
 const APP = 'coderabbitai';
 const BOT = 'coderabbitai[bot]';
@@ -47,6 +47,7 @@ export function judge({ checkRuns = [], reviews = [] }) {
 export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.com', fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now = Date.now, timeoutMs = 900_000, intervalMs = 20_000, log = () => {} }) {
   const get = async (route) => {
     const response = await fetchImpl(`${apiUrl}${route}`, { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' }, signal: AbortSignal.timeout(20_000) });
+    if (response.status === 422 && route.includes('/commits/')) throw new Error(`commit ${sha.slice(0, 7)} is not on GitHub (it answered 422). Has it been pushed?`);
     if (!response.ok) throw new Error(`${route} answered ${response.status}`);
     return response.json();
   };
@@ -108,7 +109,18 @@ export function parseArgs(args, env = process.env) {
   return { repo, event, draft: draftText === 'true', sha: out.sha, pr: out.pr, timeoutMs: seconds('timeout', 900) * 1000, intervalMs: seconds('interval', 20) * 1000 };
 }
 
+export const USAGE = [
+  'Usage: node scripts/coderabbit-gate.mjs --sha <head sha> [--repo owner/name] [--pr <number>] [--event <name>] [--draft true|false] [--timeout <s>] [--interval <s>]',
+  '  Waits for the CodeRabbit app to finish reviewing the head commit of a pull request, and fails unless it did.',
+  '  Reads GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_NAME and PR_DRAFT. A push or a draft is skipped, and it says that this is not a pass.',
+  'Exit 0 passed or skipped, 1 failed or timed out, 3 bad usage.',
+].join('\n');
+
 async function main(args) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   let flags;
   try {
     flags = parseArgs(args);

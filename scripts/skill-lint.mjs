@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { wantsHelp } from './plain.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,7 +93,18 @@ export function lintFolders(folders, root = ROOT) {
   return findings;
 }
 
+export const USAGE = [
+  'Usage: node scripts/skill-lint.mjs [folder ...]',
+  '  Looks in the text of the skills for a short list of findings that scanners named before. It is a guard, not a scanner.',
+  '  folder  a folder to read; default: skills, and plugins/100x/skills when it exists',
+  'Exit 0 nothing found, 1 findings (one per line as file:line rule: message), 3 a folder that does not exist.',
+].join('\n');
+
 function main(args) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   const folders = args.length ? args : ['skills', ...(fs.existsSync(path.join(ROOT, 'plugins', '100x', 'skills')) ? [path.join('plugins', '100x', 'skills')] : [])];
   for (const folder of folders) {
     if (!fs.existsSync(path.resolve(ROOT, folder))) {
@@ -100,8 +112,11 @@ function main(args) {
       return 3;
     }
   }
-  console.log('skill-lint is a guard for findings scanners reported before. It is not a scanner, and passing it does not mean Snyk, Socket or Gen Agent Trust Hub pass.');
+  const reminder = 'skill-lint is a guard for findings scanners reported before. It is not a scanner, and passing it does not mean Snyk, Socket or Gen Agent Trust Hub pass.';
   const findings = lintFolders(folders);
+  // A failure starts with its verdict, as the other gates do. A pass starts with the reminder, and its last line is what `npm run trust` shows.
+  if (findings.length) console.log(`FAIL: ${findings.length} finding${findings.length === 1 ? '' : 's'}, each one as file:line rule: message.`);
+  else console.log(reminder);
   const onGitHub = process.env.GITHUB_ACTIONS === 'true';
   for (const item of findings) {
     console.log(`${item.file}:${item.line} ${item.rule}: ${item.message}`);
@@ -109,6 +124,7 @@ function main(args) {
   }
   const rules = new Map(RULES.map((rule) => [rule.id, rule.why]));
   for (const id of new Set(findings.map((item) => item.rule))) console.log(`why ${id}: ${rules.get(id)}`);
+  if (findings.length) console.log(reminder);
   console.log(findings.length ? `${findings.length} finding${findings.length === 1 ? '' : 's'}.` : `ok. ${RULES.length} rules, ${folders.join(' and ')}.`);
   return findings.length ? 1 : 0;
 }

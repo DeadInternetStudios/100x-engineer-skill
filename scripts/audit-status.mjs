@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProgram } from '../lib/proc.mjs';
-import { plain } from './plain.mjs';
+import { plain, wantsHelp } from './plain.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUDIT_URL = 'https://add-skill.vercel.sh/audit';
@@ -124,7 +124,7 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
     }
   }
   notices.unshift(...[...waiting].map(([key, partners]) => `${key.replace(': ', ' is pending: ')}. Audits: ${partners.join(', ')}.`));
-  return { ok: problems.length === 0, rows, problems, notices };
+  return { ok: problems.length === 0, rows, problems, notices, maxPendingDays: policy.maxPendingDays ?? 7 };
 }
 
 // The status a badge shows for one partner: the worst over the skills the policy requires, or over all skills when it requires none.
@@ -192,7 +192,7 @@ export function headlineOf(result) {
   const required = result.rows.filter((row) => row.required);
   if (!required.length) return 'OK: the policy requires no audit to pass, and no skill is worse than its ceiling.';
   const pending = required.filter((row) => row.status === 'pending').length;
-  if (pending) return `NOT VERIFIED: ${pending} of ${plural(required.length, 'required audit')} wait for skills.sh to scan the skill again, so nothing says it passes as it is today. skills.sh scans again by itself and the audit-status workflow reads the result each day. After the pending limit this turns into a failure.`;
+  if (pending) return `NOT VERIFIED: ${pending} of ${plural(required.length, 'required audit')} wait for skills.sh to scan the skill again, so nothing says it passes as it is today. skills.sh scans again by itself and the audit-status workflow reads the result each day. After ${plural(result.maxPendingDays ?? 7, 'day')} this turns into a failure.`;
   return `PASS: all ${plural(required.length, 'required audit')} pass, and no skill is worse than its ceiling.`;
 }
 
@@ -222,7 +222,19 @@ export function parseArgs(args) {
   return out;
 }
 
+export const USAGE = [
+  'Usage: node scripts/audit-status.mjs [--policy <file>] [--fixture <audits.json>] [--badges <dir>] [--now <iso time>]',
+  '  Reads the audits skills.sh published for Gen Agent Trust Hub, Socket and Snyk, and judges them against .github/skills-audit-policy.json.',
+  '  --fixture  judge this file instead of asking skills.sh',
+  '  --badges   write the three badge files to this folder',
+  'Exit 0 nothing is wrong (the first line says PASS, NOT VERIFIED or OK), 1 a problem, 2 the audits could not be read, 3 bad usage.',
+].join('\n');
+
 async function main(args) {
+  if (wantsHelp(args)) {
+    console.log(USAGE);
+    return 0;
+  }
   let flags;
   try {
     flags = parseArgs(args);
