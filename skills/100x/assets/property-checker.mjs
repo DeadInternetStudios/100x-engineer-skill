@@ -62,7 +62,7 @@ const model = {
   name: 'order workflow, total 3',
   // Say what the model leaves out. Each line is printed with the result.
   assumptions: [
-    'payments are whole units from 1 to 3 and the total is 3',
+    'payments are whole units from 1 to 3 and the total is 3; -1, 0.5, 1.5 and 4 are tried as amounts to refuse',
     'one order at a time, with no concurrent callers',
     'every step that stays possible is eventually taken (strong fairness)',
   ],
@@ -72,8 +72,8 @@ const model = {
   actions: [
     {
       name: 'pay',
-      params: () => [0, 1, 2, 3, 4], // include values that must be refused
-      pre: (s, amount) => s.status === 'open' && amount >= 1 && s.paid + amount <= s.total,
+      params: () => [-1, 0, 0.5, 1, 1.5, 2, 3, 4], // include values that must be refused
+      pre: (s, amount) => s.status === 'open' && Number.isInteger(amount) && amount >= 1 && s.paid + amount <= s.total,
       apply: pay,
       post: (before, after, amount) => after.paid === before.paid + amount || 'paid must grow by exactly the amount',
     },
