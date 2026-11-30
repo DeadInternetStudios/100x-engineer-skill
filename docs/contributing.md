@@ -25,6 +25,20 @@ npm run validate:spec         # the same thirteen skills through `skills-ref`, t
 
 The picture of the report page at the top of this file is stamped with the page it was drawn from. `npm test` fails when the page changes and the picture does not. `node scripts/readme-picture.mjs <page.html>` redraws it from a page the command in the `morning` row above wrote, and stamps it.
 
+## The trust checks
+
+`ci-green` in `.github/workflows/ci.yml` is the one check to require in branch protection. It waits for `test`, `skill-lint`, `scorecard` and `coderabbit`, and fails when one failed, was cancelled or was skipped (`scripts/ci-green.mjs`). What each one proves, and what it does not:
+
+| Check | Proves | Does not prove |
+|---|---|---|
+| `skill-lint` | the skills hold none of a short list of findings scanners named before: a switch that drops the owner's settings, a switch that turns approvals off, a download piped into a shell, hidden characters, injection phrases, credentials | that Snyk, Socket or Gen Agent Trust Hub pass. It is a guard, not a scanner |
+| `scorecard` | OpenSSF Scorecard in local mode, on a clean export of the commit, meets the floors in `.github/scorecard-policy.json` | the checks that need GitHub's API (branch protection, code review, SAST). The published result is judged by `audit-status` |
+| `coderabbit` | the CodeRabbit app finished reviewing the head commit, and has no open "changes requested" review | that its comments were read or fixed. `.coderabbit.yaml` sets `fail_commit_status` so an error fails the check |
+
+`.github/workflows/audit-status.yml` is separate and never runs on a pull request, so a scan that skills.sh owes does not fail a push. Each day and on every push to main it reads the audits skills.sh published for the three partners, judges them against `.github/skills-audit-policy.json` (`100x` must pass all three, every other skill must be no worse than its recorded ceiling), reads the Scorecard result published for main, and writes the badge files to the `badges` branch. An audit older than the last change to its skill is "pending", a warning for 7 days and a failure after. Socket is judged by its alert count, because its `risk` field does not match the page. A Socket Fail can only be seen on the page. The workflow `.github/workflows/scorecard.yml` publishes the Scorecard result, and follows the rules Scorecard sets for that.
+
+Not built: a scan of the skills with `snyk-agent-scan` in CI. It needs a `SNYK_TOKEN` of the owner's and its output could not be read here, so a job for it would be a guess. Run `uvx snyk-agent-scan` yourself before a release.
+
 ## Make a release
 
 A release is one file, `100x-engineer-skill-<version>.tgz`, built by `.github/workflows/release.yml` when a tag `v<version>` is pushed.

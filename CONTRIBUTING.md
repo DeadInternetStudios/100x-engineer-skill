@@ -65,6 +65,8 @@ More detail: [inside the skills, and verifying the repo](docs/contributing.md), 
 - `plugins/100x/` matches `skills/`, `package.json`, `LICENSE` and `NOTICE.md`, and keeps to the plugin directory's limits. After you change any of them, run `npm run plugin`.
 - The report picture in the README is drawn from the current report page. If you change the report, the test failure tells you how to redraw it.
 
+- `skill-lint`, the Scorecard floors, the CodeRabbit gate and the `ci-green` job each have tests with planted failures. What each check proves is in [Inside the skills, and verifying the repo](docs/contributing.md#the-trust-checks). Require `ci-green` in branch protection, and nothing else.
+
 Two rules no test checks:
 
 - **Square corners.** Nothing 100x draws has a border radius: reports, gallery, badges, diagrams.
