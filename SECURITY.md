@@ -128,7 +128,7 @@ On 2026-11-28 skills.sh published audits of the `100x` skill: Socket passed it, 
 **Snyk W012: the pinned release has no independent signature**
 
 - Changed: A release workflow that attests the file, pinned actions, read-only CI, a check against the install page.
-- Not changed: No release has been built by the workflow yet. Releases up to 0.1.3 have no attestation and cannot get one. The checksum on the install page comes from this repository, so it guards against a changed download, not against a changed repository.
+- Not changed: Release 0.1.4 is the first built by the workflow, and it has an attestation. Releases up to 0.1.3 have none and cannot get one. The checksum on the install page comes from this repository, so it guards against a changed download, not against a changed repository.
 
 **Snyk W013: system services (watchdog, config writes, installs, previews)**
 
@@ -170,7 +170,7 @@ Told in order, because the earlier text read as an attempt to get past a scan.
 
 ## What this file does not show
 
-- As of 2026-11-29 the release workflow has not run. It needs a `v*` tag, and none has been pushed since it was added. Treat it as untested until a release it built says otherwise.
+- As of 2026-11-30 the release workflow has built one release, v0.1.4, from commit `cb9bb32`. `gh attestation verify` accepted the file and `SHA256SUMS` and refused a copy of the file with one byte added. One run is all the evidence there is.
 - v0.1.3 and the releases before it were built by hand. They have no attestation, and one cannot be added later.
 - As of 2026-11-29 no scanner was run again after these changes. Whether the verdicts change is up to the scanners.
 - A scanner may keep flagging the skills, which are instructions to an agent by design.
