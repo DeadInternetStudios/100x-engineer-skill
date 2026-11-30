@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { NOT_HERE, STEPS, classify, headlineOf, parseArgs, runSteps } from '../scripts/trust.mjs';
+import { NOT_HERE, STEPS, classify, headlineOf, parseArgs, runSteps, shorten } from '../scripts/trust.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const step = (name) => STEPS.find((item) => item.name === name);
@@ -39,7 +39,7 @@ test('the headline says PASS only when every check ran and passed', () => {
   const row = (state) => ({ name: 'x', state, line: '' });
   assert.match(headlineOf([row('pass'), row('pass')]), /^PASS: 2 of 2/);
   assert.match(headlineOf([row('pass'), row('unverified')]), /^NOT COMPLETE: 1 of 2/);
-  assert.match(headlineOf([row('pass'), row('skipped')]), /^NOT COMPLETE: 1 of 2 checks passed and 1 could not be confirmed.*Not confirmed is not a pass\./);
+  assert.match(headlineOf([row('pass'), row('skipped')]), /^NOT COMPLETE: 1 of 2 passed, 1 not confirmed \(could not run here, or waiting for skills\.sh\)\. Not confirmed is not a pass\./);
   assert.match(headlineOf([row('skipped'), row('fail')]), /^FAIL: 1 of 2/);
 });
 
@@ -67,4 +67,19 @@ test('the real command, run on this checkout for skill-lint alone, exits 0 and p
   assert.equal(out.status, 0, out.stdout + out.stderr);
   assert.match(out.stdout.split('\n')[0], /^PASS: 1 of 1 checks passed\.$/);
   assert.equal(spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--only'], { cwd: ROOT, encoding: 'utf8' }).status, 3);
+});
+
+test('a row is one screen line, a check can be read in full with --only, and --help exits 0', () => {
+  assert.equal(shorten('x'.repeat(110)).length, 110);
+  assert.equal(shorten('x'.repeat(300)).length, 110);
+  assert.ok(shorten('x'.repeat(300)).endsWith('...'));
+  assert.equal(shorten('short'), 'short');
+  const all = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--only', 'skill-lint'], { cwd: ROOT, encoding: 'utf8' });
+  assert.match(all.stdout, /skill-lint is a guard for findings scanners reported before/, '--only prints everything the script printed, including its reminder');
+  const help = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /^Usage: node scripts\/trust\.mjs \[--only <step>\]\n[\s\S]*Example: node scripts\/trust\.mjs --only audit-status\n$/);
+  const classified = classify(step('skill-lint'), { status: 0, stdout: 'skill-lint is a guard.\nok. 6 rules.\n' });
+  assert.equal(classified.line, 'ok. 6 rules.', 'skill-lint sums itself up on its last line');
+  for (const name of ['audit-status', 'scorecard']) assert.equal(classify(step(name), { status: 0, stdout: 'PASS: a\nmore\n' }).line, 'PASS: a');
 });

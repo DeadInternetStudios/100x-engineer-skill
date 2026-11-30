@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // `npm run trust`: the trust checks that CI runs, on this checkout, in one command, so a contributor sees the result before pushing.
 //
-//   node scripts/trust.mjs [--only skill-lint|audit-status|scorecard]
+//   node scripts/trust.mjs                      all three checks, one short line each
+//   node scripts/trust.mjs --only <step>        one check, with everything its script printed
+//   node scripts/trust.mjs --help
 //
 // Each step is the same script CI runs, and this file judges nothing itself. A step that cannot run here (no network for the live audit
 // read, no `scorecard` command) is reported as SKIPPED. A skipped step, and an audit read that says NOT VERIFIED, are not a pass, and the headline says how many there were.
@@ -15,11 +17,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // `unreadable` is the exit code that script uses for "I could not get what I judge" (offline, command missing), as its header says.
+// `show` is the line of its output that sums it up: the first for the two gates (their headline), the last for skill-lint, whose first
+// line is the reminder that it is a guard and not a scanner.
 export const STEPS = [
-  { name: 'skill-lint', script: 'skill-lint.mjs', args: [], unreadable: null },
-  { name: 'audit-status', script: 'audit-status.mjs', args: [], unreadable: 2 },
-  { name: 'scorecard', script: 'scorecard-gate.mjs', args: ['--mode', 'local'], unreadable: 2 },
+  { name: 'skill-lint', script: 'skill-lint.mjs', args: [], unreadable: null, show: 'last' },
+  { name: 'audit-status', script: 'audit-status.mjs', args: [], unreadable: 2, show: 'first' },
+  { name: 'scorecard', script: 'scorecard-gate.mjs', args: ['--mode', 'local'], unreadable: 2, show: 'first' },
 ];
+const WIDTH = 110;
 
 export const NOT_HERE = 'CodeRabbit reviews pull requests, so it runs only there.';
 
@@ -31,30 +36,37 @@ export function classify(step, outcome) {
   const first = lines(outcome.stdout)[0] ?? '';
   const complaint = lines(outcome.stderr)[0] ?? '';
   if (outcome.error) return { state: 'fail', line: `could not start: ${outcome.error}` };
-  if (outcome.status === 0) return /^NOT VERIFIED\b/.test(first) ? { state: 'unverified', line: first } : { state: 'pass', line: first || 'exit 0' };
+  const summary = (step.show === 'last' ? lines(outcome.stdout).at(-1) : first) ?? '';
+  if (outcome.status === 0) return /^NOT VERIFIED\b/.test(first) ? { state: 'unverified', line: first } : { state: 'pass', line: summary || 'exit 0' };
   if (step.unreadable !== null && outcome.status === step.unreadable) return { state: 'skipped', line: complaint || 'could not be read here' };
   return { state: 'fail', line: first || complaint || `exit ${outcome.status}` };
 }
+
+// Pure. A row's line, cut to one screen line. The whole text is one `--only <step>` away.
+export const shorten = (text, width = WIDTH) => (text.length <= width ? text : `${text.slice(0, width - 3).trimEnd()}...`);
 
 // Pure. `rows` is [{ name, state, line }]. The headline says PASS only when every check ran and passed.
 export function headlineOf(rows) {
   const failed = rows.filter((row) => row.state === 'fail').length;
   const open = rows.filter((row) => row.state === 'skipped' || row.state === 'unverified').length;
   if (failed) return `FAIL: ${failed} of ${rows.length} checks failed.`;
-  if (open) return `NOT COMPLETE: ${rows.length - open} of ${rows.length} checks passed and ${open} could not be confirmed, because it could not run here or its audits are waiting for skills.sh. Not confirmed is not a pass.`;
+  if (open) return `NOT COMPLETE: ${rows.length - open} of ${rows.length} passed, ${open} not confirmed (could not run here, or waiting for skills.sh). Not confirmed is not a pass.`;
   return `PASS: ${rows.length} of ${rows.length} checks passed.`;
 }
 
 export function runSteps(steps, { spawn = spawnSync, node = process.execPath, cwd = ROOT, env = process.env } = {}) {
   return steps.map((step) => {
     const run = spawn(node, [path.join(cwd, 'scripts', step.script), ...step.args], { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    return { name: step.name, ...classify(step, { status: run.status, stdout: run.stdout, stderr: run.stderr, error: run.error?.message }) };
+    return { name: step.name, full: String(run.stdout ?? '').trimEnd(), ...classify(step, { status: run.status, stdout: run.stdout, stderr: run.stderr, error: run.error?.message }) };
   });
 }
 
+export const USAGE = 'Usage: node scripts/trust.mjs [--only <step>]\n  no flag      all checks, one short line each\n  --only <step>  one check, in full. Steps: skill-lint, audit-status, scorecard\n  --help       this text\nExample: node scripts/trust.mjs --only audit-status';
+
 export function parseArgs(args) {
   if (!args.length) return {};
-  if (args.length !== 2 || args[0] !== '--only') throw new Error('Usage: node scripts/trust.mjs [--only <step>]');
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) return { help: true };
+  if (args.length !== 2 || args[0] !== '--only') throw new Error(USAGE);
   if (!STEPS.some((step) => step.name === args[1])) throw new Error(`Unknown step "${args[1]}". Steps: ${STEPS.map((step) => step.name).join(', ')}.`);
   return { only: args[1] };
 }
@@ -67,10 +79,20 @@ function main(args) {
     console.error(error.message);
     return 3;
   }
+  if (flags.help) {
+    console.log(USAGE);
+    return 0;
+  }
   const rows = runSteps(flags.only ? STEPS.filter((step) => step.name === flags.only) : STEPS);
   console.log(headlineOf(rows));
-  for (const row of rows) console.log(`- ${row.name} [${row.state}] ${row.line}`);
-  if (!flags.only) console.log(`- coderabbit: ${NOT_HERE}`);
+  if (flags.only) {
+    const [row] = rows;
+    console.log(`\n${row.name} [${row.state}]\n${row.full || row.line}`);
+    return row.state === 'fail' ? 1 : 0;
+  }
+  for (const row of rows) console.log(`- ${row.name} [${row.state}] ${shorten(row.line)}`);
+  console.log(`- coderabbit: ${NOT_HERE}`);
+  console.log('A check in full: node scripts/trust.mjs --only <step>');
   return rows.some((row) => row.state === 'fail') ? 1 : 0;
 }
 
