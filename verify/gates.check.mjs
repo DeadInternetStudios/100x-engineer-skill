@@ -7,14 +7,14 @@
 //   node verify/gates.check.mjs [--only <id>]
 //
 // Exit 0: every check held. Exit 1: a counterexample, printed as a line that starts with FAIL. Exit 3: bad usage.
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runProgram } from '../lib/proc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const load = (name) => import(path.join(ROOT, 'scripts', `${name}.mjs`));
+const load = (name) => import(pathToFileURL(path.join(ROOT, 'scripts', `${name}.mjs`)).href);
 const audit = await load('audit-status');
 const scorecard = await load('scorecard-gate');
 const rabbit = await load('coderabbit-gate');
@@ -272,7 +272,7 @@ checks['badge-files-must-be-shields-endpoint-json'] = () => {
   let cases = 0;
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-check-'));
   try {
-    const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+    const git = (cwd, ...args) => runProgram('git', args, { cwd, encoding: 'utf8' });
     const remote = path.join(scratch, 'remote.git');
     git(scratch, 'init', '--bare', '-q', remote);
     const work = path.join(scratch, 'work');
