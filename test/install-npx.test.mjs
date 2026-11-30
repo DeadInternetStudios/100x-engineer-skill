@@ -374,6 +374,20 @@ test('the install lock waits for a run that is there, takes over one that is gon
     assert.equal(fs.readFileSync(path.join(home, 'install.lock', 'pid'), 'utf8'), String(process.pid));
     second.release();
     assert.deepEqual(list(home), [], 'the lock folder is gone');
+
+    // A lock whose number cannot be read is not known to be over, however old it is, so it is waited for and left where it is.
+    const old = new Date(Date.now() - 60_000);
+    fs.mkdirSync(path.join(home, 'install.lock', 'pid'), { recursive: true });
+    fs.utimesSync(path.join(home, 'install.lock'), old, old);
+    assert.throws(() => lockInstall(home, { waitMs: 600 }), /remove that folder and run again/);
+    assert.ok(fs.existsSync(path.join(home, 'install.lock', 'pid')), 'the lock was not taken over');
+    fs.rmSync(path.join(home, 'install.lock'), { recursive: true });
+
+    // A lock that has no number and is old is one a crash left, and is taken.
+    fs.mkdirSync(path.join(home, 'install.lock'), { recursive: true });
+    fs.utimesSync(path.join(home, 'install.lock'), old, old);
+    lockInstall(home, { waitMs: 600 }).release();
+    assert.deepEqual(list(home), [], 'the lock folder is gone');
   } finally {
     said.mock.restore();
   }

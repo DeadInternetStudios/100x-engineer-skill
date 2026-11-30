@@ -65,7 +65,7 @@ const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const copy = (from, to) => fs.cpSync(from, to, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
 
 // Every entry under root as relative path -> 'd', 'l:<target>' or 'f:<sha256>'. Links are read, never followed.
-// The record's own timestamp is not a change a person would call one, so it is left out of that file's bytes.
+// The record's own timestamp is not a change a person would call one, so it is left out of that file's hash here. A dry run is held to the record's raw bytes, which observe keeps.
 function walkTree(root, base = root, map = new Map()) {
   if (!fs.existsSync(root)) return map;
   for (const name of fs.readdirSync(root).sort()) {
@@ -153,7 +153,7 @@ function observe(c) {
   const tree = walkTree(c.home);
   const read = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
   const record = read(path.join(c.home, '.100x', 'install.json'));
-  return { tree, record: record === null ? null : JSON.parse(record), repo: read(path.join(c.home, '.100x', 'repo')) };
+  return { tree, record: record === null ? null : JSON.parse(record), recordText: record, repo: read(path.join(c.home, '.100x', 'repo')) };
 }
 
 // ---- The judging. ----
@@ -181,6 +181,7 @@ function judge(c, tally, at, prev, now, step, result, before) {
     count('failed-copy-leaves-old-install');
     const changed = differences(prev.tree, now.tree);
     if (result.code === 0) fail('failed-copy-leaves-old-install', 'the install said it finished and a file of the package could not be read');
+    else if (result.code !== 1) fail('failed-copy-leaves-old-install', `a copy that failed exited ${result.code}, not 1`);
     else if (changed.length) fail('failed-copy-leaves-old-install', `a copy that failed changed ${some(changed)}`);
   }
 
@@ -223,6 +224,7 @@ function judge(c, tally, at, prev, now, step, result, before) {
   if (step.startsWith('dry-')) {
     count('dry-run-writes-nothing');
     const changed = differences(prev.tree, now.tree);
+    if (prev.recordText !== now.recordText) changed.push('.100x/install.json (its bytes)');
     if (changed.length) fail('dry-run-writes-nothing', `a dry run changed ${some(changed)}`);
   }
 
