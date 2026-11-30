@@ -22,17 +22,20 @@ import { plain } from './plain.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Pure. `floors` is { minOverall, checks: { <name>: <lowest accepted score> } }. Unknown is never a pass: a floored check that is absent
-// from the result, or that Scorecard could not score (-1), is a problem.
+// from the result, listed twice, or that Scorecard could not score (-1), is a problem.
 export function judge(result, floors) {
   const problems = [];
   const notices = [];
-  const scores = new Map((Array.isArray(result?.checks) ? result.checks : []).map((check) => [check?.name, check?.score]));
+  const listed = Array.isArray(result?.checks) ? result.checks : [];
+  const scores = new Map(listed.map((check) => [check?.name, check?.score]));
+  const times = (name) => listed.filter((check) => check?.name === name).length;
   const overall = result?.score;
   if (typeof overall !== 'number' || Number.isNaN(overall)) problems.push('The result has no overall score.');
   else if (overall < floors.minOverall) problems.push(`The overall score is ${overall}, below the floor ${floors.minOverall}.`);
   for (const [name, floor] of Object.entries(floors.checks ?? {})) {
     const score = scores.get(name);
-    if (typeof score !== 'number' || Number.isNaN(score)) problems.push(`${name} is not in the result, and its floor is ${floor}.`);
+    if (times(name) > 1) problems.push(`${name} is in the result ${times(name)} times, so which score counts is unknown, and its floor is ${floor}.`);
+    else if (typeof score !== 'number' || Number.isNaN(score)) problems.push(`${name} is not in the result, and its floor is ${floor}.`);
     else if (score < 0) problems.push(`${name} could not be scored (${score}), and its floor is ${floor}.`);
     else if (score < floor) problems.push(`${name} scores ${score}, below the floor ${floor}.`);
     else if (score > floor) notices.push(`${name} scores ${score} and its floor is ${floor}. The floor can rise.`);

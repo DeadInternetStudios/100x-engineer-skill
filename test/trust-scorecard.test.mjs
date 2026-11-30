@@ -94,3 +94,13 @@ test('the command: exit 0 on a pass, 1 on a miss, 2 on an unreadable file, 3 on 
     fs.rmSync(bad, { force: true });
   }
 });
+
+test('a floored check listed twice is a problem, because a later passing entry must not hide an earlier failing one', () => {
+  const floors = { minOverall: 8, checks: { A: 10 } };
+  assert.equal(judge({ score: 9, checks: [{ name: 'A', score: 10 }] }, floors).ok, true);
+  for (const checks of [[{ name: 'A', score: 0 }, { name: 'A', score: 10 }], [{ name: 'A', score: 10 }, { name: 'A', score: 0 }], [{ name: 'A', score: 10 }, { name: 'A', score: 10 }]]) {
+    const verdict = judge({ score: 9, checks }, floors);
+    assert.equal(verdict.ok, false);
+    assert.match(verdict.problems[0], /A is in the result 2 times, so which score counts is unknown/);
+  }
+});

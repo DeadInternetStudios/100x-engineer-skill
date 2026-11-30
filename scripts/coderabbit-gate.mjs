@@ -50,14 +50,26 @@ export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.
     if (!response.ok) throw new Error(`${route} answered ${response.status}`);
     return response.json();
   };
+  // GitHub lists 100 to a page, oldest first. A "changes requested" review on a later page must not be missed, so every page is read, and
+  // a list that does not end within 20 pages is unreadable, which is a failure and never a pass.
+  const getAll = async (route, pick) => {
+    const items = [];
+    for (let page = 1; page <= 20; page += 1) {
+      const batch = pick(await get(`${route}${route.includes('?') ? '&' : '?'}per_page=100&page=${page}`));
+      if (!Array.isArray(batch)) throw new Error(`${route} did not answer a list`);
+      items.push(...batch);
+      if (batch.length < 100) return items;
+    }
+    throw new Error(`${route} has more than 2000 entries`);
+  };
   const deadline = now() + timeoutMs;
   let last = { state: 'waiting', reason: 'nothing was read yet' };
   let unreadable = null;
   for (;;) {
     try {
-      const runs = await get(`/repos/${repo}/commits/${sha}/check-runs?per_page=100`);
-      const reviews = pr ? await get(`/repos/${repo}/pulls/${pr}/reviews?per_page=100`) : [];
-      last = judge({ checkRuns: runs.check_runs, reviews });
+      const checkRuns = await getAll(`/repos/${repo}/commits/${sha}/check-runs`, (body) => body?.check_runs);
+      const reviews = pr ? await getAll(`/repos/${repo}/pulls/${pr}/reviews`, (body) => body) : [];
+      last = judge({ checkRuns, reviews });
       unreadable = null;
     } catch (error) {
       unreadable = error.message;

@@ -130,3 +130,21 @@ test('the scripts start git and tar through lib/proc.mjs, as the rest of the rep
     assert.doesNotMatch(source, /\bspawnSync\(/, `${file} starts a program by itself`);
   }
 });
+
+test('the gate property checks in verify/gates.check.mjs hold, and a planted defect makes one of them fail', () => {
+  const run = (cwd) => spawnSync(process.execPath, [path.join(cwd, 'verify', 'gates.check.mjs')], { cwd, encoding: 'utf8' });
+  const clean = run(ROOT);
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+  assert.match(clean.stdout, /holds ci-green-all-jobs-or-nothing: 256 cases/);
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-red-'));
+  try {
+    for (const dir of ['scripts', 'lib', 'verify']) fs.cpSync(path.join(ROOT, dir), path.join(copy, dir), { recursive: true });
+    const file = path.join(copy, 'scripts', 'ci-green.mjs');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace("if (result !== 'success')", "if (result !== 'success' && result !== 'skipped')"));
+    const red = run(copy);
+    assert.equal(red.status, 1, red.stdout);
+    assert.match(red.stdout, /^FAIL ci-green-all-jobs-or-nothing/m);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});

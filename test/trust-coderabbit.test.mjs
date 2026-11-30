@@ -77,8 +77,8 @@ test('the gate waits through "no check yet" and "running", and passes when CodeR
   const r = rig([{ runs: [] }, { runs: [finished({ status: 'in_progress', conclusion: null })] }, { runs: [finished()] }]);
   assert.equal((await gate(r.options)).state, 'passed');
   assert.equal(r.clock.slept, 2);
-  assert.ok(r.urls[0].endsWith(`/repos/o/r/commits/${SHA}/check-runs?per_page=100`));
-  assert.ok(r.urls.some((url) => url.endsWith('/repos/o/r/pulls/7/reviews?per_page=100')));
+  assert.ok(r.urls[0].endsWith(`/repos/o/r/commits/${SHA}/check-runs?per_page=100&page=1`));
+  assert.ok(r.urls.some((url) => url.endsWith('/repos/o/r/pulls/7/reviews?per_page=100&page=1')));
 });
 
 test('the gate fails on a timeout when CodeRabbit never shows up, says what it was waiting for, and prints a line for every poll', async () => {
@@ -165,4 +165,32 @@ test('a key CodeRabbit does not know, or a wrong type, would be caught by the sc
   const planted = readYaml('reviews:\n  fail_comit_status: true\n  poem: "yes"\n');
   const problems = flat(planted).filter(([keyPath, value]) => !schema[keyPath] || (schema[keyPath].type === 'boolean' && typeof value !== 'boolean'));
   assert.deepEqual(problems.map(([keyPath]) => keyPath), ['reviews.fail_comit_status', 'reviews.poem']);
+});
+
+test('the gate reads every page of reviews, so a changes-requested review after the first hundred still fails it', async () => {
+  const review = (state) => ({ user: { login: 'coderabbitai[bot]' }, state });
+  const reviews = Array.from({ length: 250 }, (_, at) => review(at === 249 ? 'CHANGES_REQUESTED' : 'COMMENTED'));
+  const run = { id: 1, name: 'CodeRabbit', app: { slug: 'coderabbitai' }, status: 'completed', conclusion: 'success', output: { title: 'Finished' } };
+  const pages = [];
+  const fetchImpl = async (url) => {
+    const parsed = new URL(url);
+    const page = Number(parsed.searchParams.get('page'));
+    pages.push(`${parsed.pathname.split('/').pop()}:${page}`);
+    const body = parsed.pathname.endsWith('/check-runs') ? { check_runs: page === 1 ? [run] : [] } : reviews.slice((page - 1) * 100, page * 100);
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const verdict = await gate({ repo: 'o/r', sha: 'abc', pr: '1', token: 't', fetchImpl, sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
+  assert.equal(verdict.state, 'failed');
+  assert.match(verdict.reason, /changes requested/);
+  assert.deepEqual(pages, ['check-runs:1', 'reviews:1', 'reviews:2', 'reviews:3']);
+});
+
+test('a list that never ends is unreadable, which fails the gate and never passes it', async () => {
+  const fetchImpl = async (url) => {
+    const body = new URL(url).pathname.endsWith('/check-runs') ? { check_runs: Array.from({ length: 100 }, (_, id) => ({ id, name: 'x' })) } : [];
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const verdict = await gate({ repo: 'o/r', sha: 'abc', pr: '', token: 't', fetchImpl, sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
+  assert.equal(verdict.state, 'failed');
+  assert.match(verdict.reason, /more than 2000 entries/);
 });
