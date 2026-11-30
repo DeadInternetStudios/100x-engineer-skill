@@ -108,3 +108,25 @@ test('publish-badges refuses a folder without badge files and a file that is not
     r.cleanup();
   }
 });
+
+test('text from outside cannot start a workflow command or fake a line: plain() removes line breaks and control characters', async () => {
+  const { plain } = await import('../scripts/plain.mjs');
+  assert.equal(plain('a\n::error::x\r\nb'), 'a ::error::x b');
+  assert.equal(plain('x\u0000y\u001b[31mz\ttab'), 'x y [31mz tab');
+  assert.equal(plain(42), '42');
+  for (const file of ['scorecard-gate', 'audit-status', 'coderabbit-gate']) {
+    const source = fs.readFileSync(path.join(ROOT, 'scripts', `${file}.mjs`), 'utf8');
+    assert.match(source, /import \{ plain \} from '\.\/plain\.mjs'/, `${file} prints text from outside and has to clean it`);
+    for (const [, value] of source.matchAll(/::(?:error|warning|notice)[^`]*::\$\{([^}]+)\}/g)) {
+      assert.ok(value.startsWith('plain(') || value === 'result.problems.length - shown.length', `${file} prints a workflow command with ${value}, which was not cleaned`);
+    }
+  }
+});
+
+test('the scripts start git and tar through lib/proc.mjs, as the rest of the repository does, and not by a bare spawnSync', () => {
+  for (const file of ['scorecard-gate', 'audit-status', 'publish-badges']) {
+    const source = fs.readFileSync(path.join(ROOT, 'scripts', `${file}.mjs`), 'utf8');
+    assert.match(source, /from '\.\.\/lib\/proc\.mjs'/, file);
+    assert.doesNotMatch(source, /\bspawnSync\(/, `${file} starts a program by itself`);
+  }
+});

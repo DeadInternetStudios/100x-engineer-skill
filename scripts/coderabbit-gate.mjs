@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { plain } from './plain.mjs';
 
 const APP = 'coderabbitai';
 const BOT = 'coderabbitai[bot]';
@@ -105,7 +106,7 @@ async function main(args) {
   if (flags.event !== 'pull_request' && flags.event !== 'pull_request_target') {
     const line = `SKIPPED: CodeRabbit reviews pull requests, and this run is a "${flags.event}", so there is nothing to wait for. This is not a pass.`;
     console.log(line);
-    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=CodeRabbit::${line}`);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=CodeRabbit::${plain(line)}`);
     summary(`**${line}**`);
     return 0;
   }
@@ -114,10 +115,10 @@ async function main(args) {
     console.error('GITHUB_TOKEN is not set, so GitHub cannot be read.');
     return 3;
   }
-  const result = await gate({ repo: flags.repo, sha: flags.sha, pr: flags.pr, token, apiUrl: process.env.GITHUB_API_URL || undefined, timeoutMs: flags.timeoutMs, intervalMs: flags.intervalMs, log: console.log });
-  const line = `${result.state === 'passed' ? 'PASS' : 'FAIL'}: ${result.reason}.`;
+  const result = await gate({ repo: flags.repo, sha: flags.sha, pr: flags.pr, token, apiUrl: process.env.GITHUB_API_URL || undefined, timeoutMs: flags.timeoutMs, intervalMs: flags.intervalMs, log: (text) => console.log(plain(text)) });
+  const line = plain(`${result.state === 'passed' ? 'PASS' : 'FAIL'}: ${result.reason}.`);
   console.log(line);
-  if (result.state !== 'passed' && process.env.GITHUB_ACTIONS === 'true') console.log(`::error title=CodeRabbit::${result.reason}`);
+  if (result.state !== 'passed' && process.env.GITHUB_ACTIONS === 'true') console.log(`::error title=CodeRabbit::${plain(result.reason)}`);
   summary(`**${line}**`);
   return result.state === 'passed' ? 0 : 1;
 }

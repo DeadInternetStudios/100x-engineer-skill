@@ -15,8 +15,9 @@
 //   3. A skill is only held to what the policy says: `required` pairs must pass, every other pair must be no worse than its recorded ceiling.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runProgram } from '../lib/proc.mjs';
+import { plain } from './plain.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUDIT_URL = 'https://add-skill.vercel.sh/audit';
@@ -149,7 +150,7 @@ export async function fetchAudits(source, slugs, { fetchImpl = fetch, timeoutMs 
 
 // The time (ms) of the last commit that touched skills/<slug>, or null when git cannot say (no history, or a shallow clone that would lie).
 export function changedAtOf(slug, cwd = ROOT) {
-  const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+  const git = (...args) => runProgram('git', args, { cwd, encoding: 'utf8' });
   if (git('rev-parse', '--is-shallow-repository').stdout.trim() !== 'false') return null;
   const out = git('log', '-1', '--format=%ct', '--', `skills/${slug}`).stdout.trim();
   return /^\d+$/.test(out) ? Number(out) * 1000 : null;
@@ -231,17 +232,17 @@ async function main(args) {
   const result = evaluate({ audits, skills: slugs.map((slug) => ({ slug, changedAt: changedAtOf(slug) })), policy, now });
   console.log(headlineOf(result));
   console.log('');
-  console.log(tableOf(result.rows));
-  for (const item of result.notices) console.log(`notice: ${item}`);
-  for (const item of result.problems) console.log(`problem: ${item}`);
+  console.log(tableOf(result.rows).split('\n').map(plain).join('\n'));
+  for (const item of result.notices) console.log(`notice: ${plain(item)}`);
+  for (const item of result.problems) console.log(`problem: ${plain(item)}`);
   const onGitHub = process.env.GITHUB_ACTIONS === 'true';
   if (onGitHub) {
     // GitHub shows at most 10 annotations of each kind per step and drops the rest without saying so, so the notices stay in the log and
     // the summary, the headline carries the warning, and problems beyond the ninth are folded into one line that points at the summary.
     const shown = result.problems.slice(0, 9);
-    for (const item of shown) console.log(`::error title=skills.sh audit::${item}`);
+    for (const item of shown) console.log(`::error title=skills.sh audit::${plain(item)}`);
     if (result.problems.length > shown.length) console.log(`::error title=skills.sh audit::${result.problems.length - shown.length} more problems. They are listed in the job summary.`);
-    if (result.ok && headlineOf(result).startsWith('NOT VERIFIED')) console.log(`::warning title=skills.sh audit::${headlineOf(result)}`);
+    if (result.ok && headlineOf(result).startsWith('NOT VERIFIED')) console.log(`::warning title=skills.sh audit::${plain(headlineOf(result))}`);
   }
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdownOf(result, policy.source)}\n`);
   if (flags.badges) {

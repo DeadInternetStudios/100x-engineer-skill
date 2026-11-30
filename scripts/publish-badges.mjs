@@ -10,13 +10,13 @@
 // Exit 0: pushed, or nothing changed, or --dry-run. Exit 1: git failed. Exit 3: bad usage or a folder without badge files.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runProgram } from '../lib/proc.mjs';
 
 const NAME = /^[\w-]+\.json$/;
 
 function git(args, { cwd, input } = {}) {
-  const run = spawnSync('git', args, { cwd, input, encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  const run = runProgram('git', args, { cwd, input, encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
   if (run.status !== 0) throw new Error(`git ${args[0]} failed: ${(run.stderr || run.stdout).trim().slice(-300)}`);
   return run.stdout.trim();
 }
@@ -38,7 +38,7 @@ export function publish(dir, { cwd = process.cwd(), remote = 'origin', branch = 
     if (git(['rev-parse', `${parent}^{tree}`], { cwd }) === tree) return { pushed: false, commit: parent, reason: 'the badge files did not change' };
   }
   const env = { GIT_AUTHOR_NAME: author.name, GIT_AUTHOR_EMAIL: author.email, GIT_COMMITTER_NAME: author.name, GIT_COMMITTER_EMAIL: author.email };
-  const run = spawnSync('git', ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', 'Badge status from the skills.sh audits'], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
+  const run = runProgram('git', ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', 'Badge status from the skills.sh audits'], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
   if (run.status !== 0) throw new Error(`git commit-tree failed: ${run.stderr.trim()}`);
   const commit = run.stdout.trim();
   if (dryRun) return { pushed: false, commit, reason: 'dry run' };

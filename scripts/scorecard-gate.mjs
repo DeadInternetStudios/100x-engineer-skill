@@ -15,8 +15,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runProgram } from '../lib/proc.mjs';
+import { plain } from './plain.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -65,12 +66,12 @@ export async function fetchPublished(repo, { fetchImpl = fetch, timeoutMs = 2000
 function runLocal(root = ROOT) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'scorecard-'));
   try {
-    const archive = spawnSync('git', ['archive', '--format=tar', 'HEAD'], { cwd: root, maxBuffer: 256 * 1024 * 1024 });
+    const archive = runProgram('git', ['archive', '--format=tar', 'HEAD'], { cwd: root, maxBuffer: 256 * 1024 * 1024 });
     if (archive.status !== 0) throw new Error(`git archive failed: ${archive.stderr?.toString().trim()}`);
-    const unpack = spawnSync('tar', ['-x', '-C', scratch], { input: archive.stdout });
+    const unpack = runProgram('tar', ['-x', '-C', scratch], { input: archive.stdout });
     if (unpack.status !== 0) throw new Error(`tar failed: ${unpack.stderr?.toString().trim()}`);
     const bin = process.env.SCORECARD_BIN || 'scorecard';
-    const run = spawnSync(bin, ['--local', scratch, '--format', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const run = runProgram(bin, ['--local', scratch, '--format', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (run.error) throw new Error(`${bin} could not start: ${run.error.message}`);
     if (run.status !== 0) throw new Error(`${bin} exited ${run.status}: ${run.stderr.trim().slice(-400)}`);
     return JSON.parse(run.stdout);
@@ -118,15 +119,15 @@ async function main(args) {
     return 4;
   }
   const verdict = judge(result, policy[flags.mode]);
-  console.log(verdict.ok
+  console.log(plain(verdict.ok
     ? `PASS: Scorecard ${flags.mode} result ${verdict.overall} meets ${Object.keys(policy[flags.mode].checks).length} floors and the overall floor ${policy[flags.mode].minOverall}.`
-    : `FAIL: ${verdict.problems.length} Scorecard floor${verdict.problems.length === 1 ? '' : 's'} missed in the ${flags.mode} result.`);
-  for (const item of verdict.notices) console.log(`notice: ${item}`);
-  for (const item of verdict.problems) console.log(`problem: ${item}`);
-  if (process.env.GITHUB_ACTIONS === 'true') for (const item of verdict.problems) console.log(`::error title=Scorecard ${flags.mode}::${item}`);
+    : `FAIL: ${verdict.problems.length} Scorecard floor${verdict.problems.length === 1 ? '' : 's'} missed in the ${flags.mode} result.`));
+  for (const item of verdict.notices) console.log(`notice: ${plain(item)}`);
+  for (const item of verdict.problems) console.log(`problem: ${plain(item)}`);
+  if (process.env.GITHUB_ACTIONS === 'true') for (const item of verdict.problems) console.log(`::error title=Scorecard ${flags.mode}::${plain(item)}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const lines = [`### OpenSSF Scorecard (${flags.mode})`, '', `**${verdict.ok ? 'PASS' : 'FAIL'}**, overall ${verdict.overall}, floor ${policy[flags.mode].minOverall}.`, ''];
-    for (const item of verdict.problems) lines.push(`- ${item}`);
+    for (const item of verdict.problems) lines.push(`- ${plain(item)}`);
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
   }
   return verdict.ok ? 0 : 1;

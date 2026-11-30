@@ -77,7 +77,7 @@ function walk(dir) {
     if (entry.isDirectory()) out.push(...walk(full));
     else if (entry.isFile() && !BINARY.test(entry.name)) out.push(full);
   }
-  return out.sort();
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 // Findings for every text file under `folders`. Reads files, writes nothing.

@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/scorecard"
           cd "$RUNNER_TEMP/scorecard"
-          curl -fsSLO https://github.com/ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz
+          curl --proto '=https' --tlsv1.2 -fsSLO https://github.com/ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz
           echo "3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3  scorecard_5.7.0_linux_amd64.tar.gz" | sha256sum -c -
           tar -xzf scorecard_5.7.0_linux_amd64.tar.gz scorecard
           echo "SCORECARD_BIN=$RUNNER_TEMP/scorecard/scorecard" >> "$GITHUB_ENV"
