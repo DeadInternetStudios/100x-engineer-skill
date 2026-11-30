@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fetchPublished, judge, parseArgs, policyProblems } from '../scripts/scorecard-gate.mjs';
@@ -103,4 +104,10 @@ test('a floored check listed twice is a problem, because a later passing entry m
     assert.equal(verdict.ok, false);
     assert.match(verdict.problems[0], /A is in the result 2 times, so which score counts is unknown/);
   }
+});
+
+test('with no scorecard command the gate says what to install, and exits 2 so that npm run trust shows it as not confirmed', () => {
+  const out = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'scorecard-gate.mjs'), '--mode', 'local'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SCORECARD_BIN: path.join(os.tmpdir(), 'no-such-scorecard') } });
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /is not installed here\. Get it from https:\/\/github\.com\/ossf\/scorecard\/releases, or set SCORECARD_BIN to its path\./);
 });

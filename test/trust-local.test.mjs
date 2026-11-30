@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { NOT_HERE, STEPS, classify, headlineOf, parseArgs, runSteps, shorten } from '../scripts/trust.mjs';
+import { NOT_HERE, STEPS, WHY_OPEN, classify, headlineOf, parseArgs, rowOf, runSteps, shorten } from '../scripts/trust.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const step = (name) => STEPS.find((item) => item.name === name);
@@ -39,7 +39,7 @@ test('the headline says PASS only when every check ran and passed', () => {
   const row = (state) => ({ name: 'x', state, line: '' });
   assert.match(headlineOf([row('pass'), row('pass')]), /^PASS: 2 of 2/);
   assert.match(headlineOf([row('pass'), row('unverified')]), /^NOT COMPLETE: 1 of 2/);
-  assert.match(headlineOf([row('pass'), row('skipped')]), /^NOT COMPLETE: 1 of 2 passed, 1 not confirmed \(could not run here, or waiting for skills\.sh\)\. Not confirmed is not a pass\./);
+  assert.match(headlineOf([row('pass'), row('skipped')]), /^NOT COMPLETE: 1 of 2 passed, 1 not confirmed\.$/);
   assert.match(headlineOf([row('skipped'), row('fail')]), /^FAIL: 1 of 2/);
 });
 
@@ -82,4 +82,20 @@ test('a row is one screen line, a check can be read in full with --only, and --h
   const classified = classify(step('skill-lint'), { status: 0, stdout: 'skill-lint is a guard.\nok. 6 rules.\n' });
   assert.equal(classified.line, 'ok. 6 rules.', 'skill-lint sums itself up on its last line');
   for (const name of ['audit-status', 'scorecard']) assert.equal(classify(step(name), { status: 0, stdout: 'PASS: a\nmore\n' }).line, 'PASS: a');
+});
+
+test('a row fits the width of the terminal, down to 80 columns, and says what it is', () => {
+  const row = { name: 'audit-status', state: 'unverified', line: 'NOT VERIFIED: '.padEnd(300, 'x') };
+  for (const columns of [60, 80, 100, 120, 200]) assert.ok(rowOf(row, columns).length <= Math.max(columns, 'audit-status'.length + 40), `${columns} columns`);
+  assert.equal(rowOf(row, 80).length, 80);
+  assert.ok(rowOf(row, 80).startsWith('- audit-status [unverified] NOT VERIFIED:'));
+  assert.equal(rowOf({ name: 'a', state: 'pass', line: 'ok' }, 80), '- a [pass] ok');
+});
+
+test('NOT COMPLETE is explained on its own line, so the headline stays short and the exit code is not the answer', () => {
+  const out = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'trust.mjs'), '--only', 'audit-status', '--only'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(out.status, 3);
+  const lines = headlineOf([{ state: 'pass' }, { state: 'unverified' }]);
+  assert.ok(lines.length < 60, lines);
+  assert.match(WHY_OPEN, /It is not a pass\.$/);
 });

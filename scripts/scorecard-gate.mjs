@@ -75,7 +75,7 @@ function runLocal(root = ROOT) {
     if (unpack.status !== 0) throw new Error(`tar failed: ${unpack.stderr?.toString().trim()}`);
     const bin = process.env.SCORECARD_BIN || 'scorecard';
     const run = runProgram(bin, ['--local', scratch, '--format', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (run.error) throw new Error(`${bin} could not start: ${run.error.message}`);
+    if (run.error) throw new Error(run.error.code === 'ENOENT' ? `${bin} is not installed here. Get it from https://github.com/ossf/scorecard/releases, or set SCORECARD_BIN to its path.` : `${bin} could not start: ${run.error.message}`);
     if (run.status !== 0) throw new Error(`${bin} exited ${run.status}: ${run.stderr.trim().slice(-400)}`);
     return JSON.parse(run.stdout);
   } finally {

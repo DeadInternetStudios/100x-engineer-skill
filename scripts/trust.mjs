@@ -26,6 +26,7 @@ export const STEPS = [
 ];
 const WIDTH = 110;
 
+export const WHY_OPEN = 'Not confirmed means it could not run here, or its audits wait for skills.sh. It is not a pass.';
 export const NOT_HERE = 'CodeRabbit reviews pull requests, so it runs only there.';
 
 // Pure. `outcome` is { status, stdout, stderr, error } of one run. Returns { state: 'pass' | 'fail' | 'skipped' | 'unverified', line }.
@@ -45,12 +46,18 @@ export function classify(step, outcome) {
 // Pure. A row's line, cut to one screen line. The whole text is one `--only <step>` away.
 export const shorten = (text, width = WIDTH) => (text.length <= width ? text : `${text.slice(0, width - 3).trimEnd()}...`);
 
+// Pure. One row of the list, cut so that it fits `columns` characters (the width of the terminal, 120 when it is not a terminal).
+export function rowOf(row, columns = 120) {
+  const prefix = `- ${row.name} [${row.state}] `;
+  return prefix + shorten(row.line, Math.max(24, columns - prefix.length));
+}
+
 // Pure. `rows` is [{ name, state, line }]. The headline says PASS only when every check ran and passed.
 export function headlineOf(rows) {
   const failed = rows.filter((row) => row.state === 'fail').length;
   const open = rows.filter((row) => row.state === 'skipped' || row.state === 'unverified').length;
   if (failed) return `FAIL: ${failed} of ${rows.length} checks failed.`;
-  if (open) return `NOT COMPLETE: ${rows.length - open} of ${rows.length} passed, ${open} not confirmed (could not run here, or waiting for skills.sh). Not confirmed is not a pass.`;
+  if (open) return `NOT COMPLETE: ${rows.length - open} of ${rows.length} passed, ${open} not confirmed.`;
   return `PASS: ${rows.length} of ${rows.length} checks passed.`;
 }
 
@@ -84,13 +91,15 @@ function main(args) {
     return 0;
   }
   const rows = runSteps(flags.only ? STEPS.filter((step) => step.name === flags.only) : STEPS);
-  console.log(headlineOf(rows));
+  const headline = headlineOf(rows);
+  console.log(headline);
+  if (headline.startsWith('NOT COMPLETE')) console.log(WHY_OPEN);
   if (flags.only) {
     const [row] = rows;
     console.log(`\n${row.name} [${row.state}]\n${row.full || row.line}`);
     return row.state === 'fail' ? 1 : 0;
   }
-  for (const row of rows) console.log(`- ${row.name} [${row.state}] ${shorten(row.line)}`);
+  for (const row of rows) console.log(rowOf(row, process.stdout.columns || 120));
   console.log(`- coderabbit: ${NOT_HERE}`);
   console.log('A check in full: node scripts/trust.mjs --only <step>');
   return rows.some((row) => row.state === 'fail') ? 1 : 0;
