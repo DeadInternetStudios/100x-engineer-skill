@@ -56,6 +56,8 @@ GitHub stops a scheduled workflow after 60 days without activity in the reposito
 
 `npm run trust` runs `skill-lint`, the live audit read and the Scorecard local check on your checkout, each with the script CI runs (`scripts/trust.mjs`). Scorecard needs its `scorecard` command on your PATH, or `SCORECARD_BIN`. A check that cannot run, or an audit read that says NOT VERIFIED, is reported as not confirmed, and the headline then says NOT COMPLETE, never PASS. `npm run trust -- --only audit-status` prints one check in full. CodeRabbit is not in it, because it reviews a pull request. The exit code is 1 only when a check failed, so read the first line: NOT COMPLETE exits 0 on purpose, since a skill you just changed shows NOT VERIFIED until skills.sh scans it again, and that is not your failure.
 
+The trust badges under the `ci` badge of the README and its 19 translations are written from one list in `scripts/trust-badges.mjs` (`node scripts/trust-badges.mjs`, or `--check`), and `test/trust-badges.test.mjs` fails when a copy differs. A badge goes in the change that shows its gate green on `main`, and not before: OpenSSF Scorecard reads the result `scorecard.yml` published, and the CodeRabbit badge counts the pull requests CodeRabbit reviewed. The skills.sh badges wait for the audits to pass.
+
 Not built: a scan of the skills with `snyk-agent-scan` in CI. It needs a `SNYK_TOKEN` of the owner's and its output could not be read here, so a job for it would be a guess. Run `uvx snyk-agent-scan` yourself before a release.
 
 ## Make a release

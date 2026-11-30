@@ -151,7 +151,7 @@ test('the gate property checks in verify/gates.check.mjs hold, and a planted def
 });
 
 test('every gate script answers --help and -h with its usage and exit 0, and writes nothing to stderr', () => {
-  for (const name of ['skill-lint', 'scorecard-gate', 'audit-status', 'coderabbit-gate', 'ci-green', 'publish-badges', 'trust']) {
+  for (const name of ['skill-lint', 'scorecard-gate', 'audit-status', 'coderabbit-gate', 'ci-green', 'publish-badges', 'trust', 'trust-badges']) {
     for (const flag of ['--help', '-h']) {
       const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts', `${name}.mjs`), flag], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GITHUB_TOKEN: '', NEEDS: '' } });
       assert.equal(run.status, 0, `${name} ${flag}`);
