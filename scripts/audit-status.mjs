@@ -24,6 +24,7 @@ const AUDIT_URL = 'https://add-skill.vercel.sh/audit';
 const DAY = 24 * 60 * 60 * 1000;
 
 export const PARTNERS = { ath: 'Gen Agent Trust Hub', socket: 'Socket', snyk: 'Snyk' };
+const POLICY_KEYS = ['source', 'maxPendingDays', 'required', 'ceiling'];
 const VERDICT_RANK = { pass: 0, warn: 1, fail: 2, unknown: 3 };
 const STATUS_RANK = { pass: 0, pending: 1, warn: 2, fail: 3, unknown: 4 };
 const COLORS = { pass: 'brightgreen', pending: 'blue', warn: 'yellow', fail: 'red', unknown: 'lightgrey' };
@@ -79,11 +80,19 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
   const problems = [];
   const notices = [];
   const waiting = new Map();
+  // A policy that names nothing real would judge nothing and still say OK, so what it names has to exist.
+  const present = new Set(skills.map((skill) => skill.slug));
+  for (const key of Object.keys(policy)) if (!POLICY_KEYS.includes(key)) problems.push(`The policy has a key "${key}" that nothing reads. Keys: ${POLICY_KEYS.join(', ')}.`);
+  for (const [slug, partners] of Object.entries(required)) {
+    if (!present.has(slug)) problems.push(`${slug} is required by the policy, but there is no skill of that name, so nothing about it was judged.`);
+    if (!Array.isArray(partners) || !partners.length) problems.push(`The policy requires nothing for ${slug}: its list of audits must hold at least one of ${Object.keys(PARTNERS).join(', ')}.`);
+    else for (const partner of partners) if (!Object.hasOwn(PARTNERS, partner)) problems.push(`The policy requires "${partner}" for ${slug}, which is not one of ${Object.keys(PARTNERS).join(', ')}.`);
+  }
   for (const { slug, changedAt } of skills) {
     for (const partner of Object.keys(PARTNERS)) {
       const entry = audits?.[slug]?.[partner];
       const seen = statusOf(entry, changedAt, partner);
-      const must = (required[slug] ?? []).includes(partner);
+      const must = Array.isArray(required[slug]) && required[slug].includes(partner);
       const allowed = ceiling[slug]?.[partner] ?? null;
       const name = `${slug} / ${PARTNERS[partner]}`;
       const risk = typeof entry?.risk === 'string' ? entry.risk : null;

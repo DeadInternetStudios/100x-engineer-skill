@@ -87,6 +87,23 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
     const word = headline.split(':')[0];
     if (result.ok !== expectedOk || word !== expectedWord) failures.push(`required ${states.join('/')}, another skill ${other}, ${late ? 'late' : 'early'}: ok ${result.ok} and headline "${word}", expected ok ${expectedOk} and "${expectedWord}"`);
   }
+  // A policy that names something that is not there must never read as OK.
+  const good = { risk: 'safe', alerts: 0, analyzedAt: AFTER };
+  const allGood = { other: { ath: good, socket: good, snyk: good } };
+  const base = { maxPendingDays: 7, required: { '100x': required }, ceiling: { other: { ath: 'warn', socket: 'warn', snyk: 'warn' } } };
+  const skillsOther = [{ slug: 'other', changedAt: CHANGED }];
+  const misnamed = [
+    ['a required skill that is not in skills/', base, skillsOther],
+    ['a required list that is a string', { ...base, required: { other: 'ath' } }, skillsOther],
+    ['a required list that is empty', { ...base, required: { other: [] } }, skillsOther],
+    ['a required audit that is misspelled', { ...base, required: { other: ['snik'] } }, skillsOther],
+    ['a policy key that nothing reads', { ...base, requird: { other: ['ath'] } }, skillsOther],
+  ];
+  for (const [label, policy, skills] of misnamed) {
+    cases += 1;
+    const result = audit.evaluate({ audits: allGood, skills, policy, now: CHANGED + DAY });
+    if (result.ok) failures.push(`${label}: evaluate said ok, and the headline was "${audit.headlineOf(result).split(':')[0]}"`);
+  }
   return { cases, failures };
 };
 

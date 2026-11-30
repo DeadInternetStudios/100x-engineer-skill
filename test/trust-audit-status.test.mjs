@@ -174,3 +174,32 @@ test('the command writes three badge files only when the audits could be read', 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a policy that names something that is not there is a problem, never an OK that judged nothing', () => {
+  const good = { risk: 'safe', alerts: 0, analyzedAt: FRESH };
+  const audits = { other: { ath: good, socket: good, snyk: good } };
+  const skills = [{ slug: 'other', changedAt: Date.parse(FRESH) - 1 }];
+  const ceiling = { other: { ath: 'warn', socket: 'warn', snyk: 'warn' } };
+  const run = (policy) => evaluate({ audits, skills, policy: { maxPendingDays: 7, ceiling, ...policy }, now: NOW });
+  assert.equal(run({ required: { other: ['ath', 'socket', 'snyk'] } }).ok, true);
+  const cases = [
+    [{ required: { '100x': ['ath'] } }, /100x is required by the policy, but there is no skill of that name/],
+    [{ required: { other: 'ath' } }, /requires nothing for other/],
+    [{ required: { other: [] } }, /requires nothing for other/],
+    [{ required: { other: ['snik'] } }, /requires "snik" for other, which is not one of ath, socket, snyk/],
+    [{ required: { other: ['ath'] }, requird: {} }, /key "requird" that nothing reads/],
+  ];
+  for (const [policy, message] of cases) {
+    const result = run(policy);
+    assert.equal(result.ok, false, JSON.stringify(policy));
+    assert.ok(result.problems.some((line) => message.test(line)), `${JSON.stringify(policy)} gave ${JSON.stringify(result.problems)}`);
+    assert.match(headlineOf(result), /^FAIL: /);
+  }
+});
+
+test('the committed policy still requires all three audits of the skill named 100x, and every key in it is one the script reads', () => {
+  assert.deepEqual(Object.keys(POLICY.required), ['100x']);
+  assert.deepEqual([...POLICY.required['100x']].sort(), ['ath', 'snyk', 'socket']);
+  assert.deepEqual(Object.keys(POLICY).sort(), ['ceiling', 'maxPendingDays', 'required', 'source']);
+  assert.ok(fs.existsSync(path.join(ROOT, 'skills', '100x', 'SKILL.md')));
+});
