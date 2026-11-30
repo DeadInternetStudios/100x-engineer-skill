@@ -93,7 +93,7 @@ test('the guard keeps the finding that Snyk reported on the flagship from coming
 test('the flagship does not tell the agent to install the tool itself, because trust.md keeps installs for the owner', () => {
   const skill = fs.readFileSync(path.join(ROOT, 'skills', '100x', 'SKILL.md'), 'utf8');
   const trust = fs.readFileSync(path.join(ROOT, 'skills', '100x', 'references', 'trust.md'), 'utf8');
-  assert.doesNotMatch(skill, /\brun `scripts\/install\.sh`/, 'it must not say that the agent runs the installer');
+  assert.doesNotMatch(skill, /(?<!to )\brun `scripts\/install\.sh`/, 'it must not say that the agent runs the installer');
   assert.match(skill, /install nothing yourself/);
   assert.match(skill, /Tell the owner to run `scripts\/install\.sh`/);
   assert.match(trust, /`scripts\/install\.sh` \| the owner types it\. You tell them the command and wait/);
