@@ -68,6 +68,13 @@ Some prose that mentions F9 but is not a decision
   assert.deepEqual(errors, []);
 });
 
+test('a triage line that names the finding in lowercase counts for that finding', () => {
+  const { entries, errors } = parseTriage('f2 rejected: the footer is the brand name, see README.md\n- F2 accept. fixed in abc1234\n');
+  assert.deepEqual([...entries.keys()], ['F2']);
+  assert.equal(entries.get('F2').decision, 'accept');
+  assert.deepEqual(errors, ['F2 is triaged twice in triage.md']);
+});
+
 test('triage passes when every finding has a decision and a reason', () => {
   const box = sandbox();
   makeProject(box);

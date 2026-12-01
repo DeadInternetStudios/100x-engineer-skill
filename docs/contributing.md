@@ -27,13 +27,15 @@ The picture of the report page at the top of this file is stamped with the page 
 
 ## The trust checks
 
-`ci-green` in `.github/workflows/ci.yml` is the one check to require in branch protection. It waits for `test`, `skill-lint`, `scorecard` and `coderabbit`, and fails when one failed, was cancelled or was skipped (`scripts/ci-green.mjs`). What each one proves, and what it does not:
+`ci-green` in `.github/workflows/ci.yml` is the one check to require in branch protection, and the `shield` ruleset on `main` requires it, together with one approving review. There is one maintainer, who can bypass the ruleset and does, so the approval rule is a record that a merge went around review, not a second pair of eyes. `ci-green` waits for `test`, `skill-lint`, `scorecard` and `coderabbit`, and fails when one failed, was cancelled or was skipped (`scripts/ci-green.mjs`). What each one proves, and what it does not:
 
 | Check | Proves | Does not prove |
 |---|---|---|
 | `skill-lint` | the skills hold none of a short list of findings scanners named before: a switch that drops the owner's settings, a switch that turns approvals off, a download piped into a shell, hidden characters, injection phrases, credentials | that Snyk, Socket or Gen Agent Trust Hub pass. It is a guard, not a scanner |
 | `scorecard` | OpenSSF Scorecard in local mode, on a clean export of the commit, meets the floors in `.github/scorecard-policy.json` | the checks that need GitHub's API (branch protection, code review, SAST). The published result is judged by `audit-status` |
 | `coderabbit` | the CodeRabbit app finished reviewing the head commit, and has no open "changes requested" review | that its comments were read or fixed. `.coderabbit.yaml` sets `fail_commit_status` so an error fails the check |
+
+The `fuzz` workflow (`.github/workflows/fuzz.yml`) is not one of those four, on purpose: its build image comes from `gcr.io` and moves, so a red run asks to be looked at and does not stop a merge. It runs the targets in `fuzz/` with [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/): each one feeds a parser that reads text this repository did not write (a `SKILL.md`, a reviewer's findings, a skills.sh answer, a deadline typed by the owner) with whatever bytes the fuzzer makes. A target fails on a throw or on an answer that breaks what the tool relies on. A pull request that touches `lib/`, `scripts/` or `fuzz/` gets two minutes, and every Monday gets ten. The build image gets only the files the targets load, named one by one in `.clusterfuzzlite/Dockerfile`, and `npm ci --ignore-scripts` installs Jazzer.js from its lock file; `test/fuzz-targets.test.mjs` runs every target from exactly those files, so a target that starts to read one more file fails in `npm test` first. Before the workflow was merged, a throwaway pull request put the front matter bug back, and the job went red on it, with the input, about 14 seconds into the run. It proves those parsers survive the inputs it tried. It does not prove they are correct for every input, and the targets run on the Node of the build image, not on the Node the tool asks for. Running the targets by hand before the workflow existed found three bugs, each now fixed and tested where the code lives: a front matter key named `constructor` was called a duplicate, a deadline of `99999999999999999999 days` came back as a date that is not a date, and a triage line that wrote `f2` in lowercase did not count for finding `F2`.
 
 When a check is red, open this first:
 
@@ -42,6 +44,16 @@ When a check is red, open this first:
 - `coderabbit`: open the CodeRabbit review on the pull request. The check ends red for an open "changes requested" review, a review that errored, or no review within 25 minutes. When the app is down or rate limited, there is no finished review, and the gate says so and fails: that is not a pass. Comment `@coderabbitai review` on the pull request to ask again, and re-run the job when the review is done. Do not take the job out of `ci-green` to get past an outage.
 - `test`: open the failing leg of the matrix, and run `npm run test:fast` on your checkout.
 - `ci-green`: it is red because one of the four above is not green. Its first lines list each job and its result.
+- `fuzz` (a separate workflow): a crash is reported with the input that caused it. To run a target by hand, work on a copy, because Jazzer.js cannot load a file that starts with `#!` and the build removes that line from `scripts/*.mjs` in its copy:
+
+  ```bash
+  copy="$(mktemp -d)" && cp -R . "$copy" && cd "$copy"
+  sed -i '1{/^#!/d;}' scripts/*.mjs   # on macOS: sed -i '' '1{/^#!/d;}' scripts/*.mjs
+  (cd .clusterfuzzlite && npm ci --ignore-scripts)
+  node .clusterfuzzlite/node_modules/@jazzer.js/core/dist/cli.js fuzz/fuzz_deadline.js --sync -- -max_total_time=30
+  ```
+
+  Add a file of the failing input as the last argument to run just that input. `npm test` also calls every target on its seeds and on the inputs that once broke one (`test/fuzz-targets.test.mjs`).
 - `audit-status` (a separate workflow): run `node scripts/audit-status.mjs`. The first line says PASS, NOT VERIFIED or FAIL, and the table shows each skill and partner.
 
 Every one of these scripts answers `--help`.

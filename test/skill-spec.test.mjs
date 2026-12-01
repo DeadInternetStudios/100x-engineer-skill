@@ -20,6 +20,20 @@ const rulesOf = (text, extra = {}) => {
   return found;
 };
 
+test('a front matter key named like something on Object.prototype is its own key, not a duplicate', () => {
+  for (const key of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+    const parsed = parseSkillFrontmatter(skill(`${key}: x\n`));
+    assert.ok(!parsed.problems.some((problem) => /given twice/.test(problem)), `${key} is not given twice`);
+    assert.equal(parsed.fields[key], 'x');
+    assert.ok(Object.keys(parsed.fields).includes(key), `${key} is listed among the fields`);
+  }
+  const nested = parseSkillFrontmatter(skill('metadata:\n  constructor: "a"\n  __proto__: "b"\n'));
+  assert.deepEqual(nested.problems, []);
+  assert.deepEqual(Object.keys(nested.metadata), ['constructor', '__proto__']);
+  assert.match(parseSkillFrontmatter(skill('constructor: a\nconstructor: b\n')).problems[0], /the key constructor is given twice/);
+  assert.match(parseSkillFrontmatter(skill('metadata:\n  __proto__: "a"\n  __proto__: "b"\n')).problems[0], /metadata __proto__ is given twice/);
+});
+
 test('the front matter parser reads a metadata block and says what a YAML loader or the spec would reject', () => {
   const good = parseSkillFrontmatter(skill('license: MIT\nmetadata:\n  author: "me"\n  version: "0.1.0"\n'));
   assert.deepEqual(good.metadata, { author: 'me', version: '0.1.0' });
