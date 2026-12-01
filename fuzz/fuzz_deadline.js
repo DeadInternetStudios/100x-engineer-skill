@@ -15,5 +15,4 @@ export function fuzz(data) {
     throw error;
   }
   if (!(deadline instanceof Date) || Number.isNaN(deadline.getTime())) throw new Error(`"${text}" gave a deadline that is not a time`);
-  deadline.toISOString();
 }

@@ -7,16 +7,14 @@ cd "$SRC/100x-engineer-skill"
 # scripts/*.mjs start with one. This copy loses that line and nothing else.
 sed -i '1{/^#!/d;}' scripts/*.mjs
 
-# The only dependency of the fuzz build is Jazzer.js, installed from the lock file, which pins every package by hash.
-(cd .clusterfuzzlite && npm ci)
+# The only dependency of the fuzz build is Jazzer.js, installed from the lock file, which pins every package by hash. None of the locked packages has an
+# install script (Jazzer.js ships its native part prebuilt), so none is run.
+(cd .clusterfuzzlite && npm ci --ignore-scripts)
 
-# What a fuzzer runs from: the files the targets load, and Jazzer.js next to them.
+# What a fuzzer runs from: the files the Dockerfile copied in, and Jazzer.js next to them.
 program="$OUT/100x-engineer-skill"
 mkdir -p "$program"
-for entry in .[!.]* *; do
-  case "$entry" in .git | i18n | plugins) continue ;; esac
-  cp -R "$entry" "$program/"
-done
+cp -R . "$program"
 
 # Seed inputs. The targets that read a SKILL.md start from the real ones. The others start from the small files in fuzz/seeds/<target>/.
 skills="$(mktemp -d)"
@@ -34,6 +32,6 @@ WRAPPER
   chmod +x "$OUT/$name"
   case "$name" in
     fuzz_skill_frontmatter | fuzz_skill_lint) (cd "$skills" && zip -q "$OUT/${name}_seed_corpus.zip" ./*) ;;
-    *) if [ -d "fuzz/seeds/$name" ]; then (cd "fuzz/seeds/$name" && zip -q "$OUT/${name}_seed_corpus.zip" ./*); fi ;;
+    *) if [[ -d "fuzz/seeds/$name" ]]; then (cd "fuzz/seeds/$name" && zip -q "$OUT/${name}_seed_corpus.zip" ./*); fi ;;
   esac
 done

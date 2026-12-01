@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -33,9 +35,13 @@ test('the fuzz targets are the ones the build script and the seeds expect', () =
   for (const name of targets) assert.ok(READS_SKILLS.includes(name) || seedFolders.includes(name), `${name} has no seed folder, and a target that starts from nothing finds little`);
   const build = fs.readFileSync(path.join(ROOT, '.clusterfuzzlite', 'build.sh'), 'utf8');
   assert.match(build, /for target in fuzz\/fuzz_\*\.js/);
-  assert.match(build, /npm ci\)/, 'Jazzer.js is installed from the lock file, so every package is pinned by hash');
-  assert.doesNotMatch(build, /npm install/);
-  assert.equal(fs.statSync(path.join(ROOT, '.clusterfuzzlite', 'build.sh')).mode & 0o111, 0o111, 'build.sh is executable');
+  assert.match(build, /npm ci --ignore-scripts\)/, 'Jazzer.js is installed from the lock file, so every package is pinned by hash, and no install script runs');
+  assert.doesNotMatch(build, /npm install|npm ci\)/);
+  // Windows has no execute bit on a file, so what counts is the mode git records, which is what a Linux checkout gets.
+  const staged = spawnSync('git', ['ls-files', '--stage', '.clusterfuzzlite/build.sh'], { cwd: ROOT, encoding: 'utf8' });
+  const recorded = /^(\d{6}) /.exec(staged.stdout ?? '')?.[1];
+  if (recorded) assert.equal(recorded, '100755', 'build.sh is executable in git');
+  else if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(ROOT, '.clusterfuzzlite', 'build.sh')).mode & 0o111, 0o111, 'build.sh is executable');
   for (const name of READS_SKILLS) assert.ok(build.includes(name), `build.sh seeds ${name} from the skills`);
 });
 
@@ -52,6 +58,55 @@ test('the base image of the fuzz build is pinned by digest, and Jazzer.js by ver
   const shipped = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).files;
   assert.ok(!shipped.some((entry) => /clusterfuzzlite|fuzz/.test(entry)), 'the fuzz build is not part of the release file');
   assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).dependencies, undefined, 'the tool itself still has no dependencies');
+});
+
+// The Dockerfile copies named files into the image, not the whole repository. This runs every target from a folder that holds only those files,
+// which is what the fuzzer sees, so a target that starts to read one more file fails here and not in the weekly run.
+const copiedByDockerfile = () => {
+  const dockerfile = fs.readFileSync(path.join(ROOT, '.clusterfuzzlite', 'Dockerfile'), 'utf8');
+  const copies = [];
+  for (const line of dockerfile.split('\n')) {
+    const hit = /^COPY (.+) \$SRC\/100x-engineer-skill(?:\/(\S*))?$/.exec(line);
+    if (hit) copies.push({ sources: hit[1].split(' '), into: hit[2] ?? '' });
+  }
+  return copies;
+};
+
+const RUN_FROM_COPY = `
+const fs = await import('node:fs');
+const path = await import('node:path');
+const [name, ...extra] = process.argv.slice(1);
+const { fuzz } = await import('./fuzz/' + name + '.js');
+const inputs = [];
+for (const dir of ['fuzz/seeds/' + name, ...extra]) {
+  if (fs.existsSync(dir)) for (const file of fs.readdirSync(dir)) inputs.push(path.join(dir, file));
+}
+for (const skill of extra.includes('skills') ? fs.readdirSync('skills') : []) inputs.push(path.join('skills', skill, 'SKILL.md'));
+for (const input of inputs.filter((file) => fs.statSync(file).isFile())) fuzz(fs.readFileSync(input));
+process.stdout.write(String(inputs.length));
+`;
+
+test('every fuzz target runs from only the files the Dockerfile copies into the image', () => {
+  const copies = copiedByDockerfile();
+  assert.ok(copies.length >= 5, 'the Dockerfile names the files it copies');
+  assert.ok(!copies.some(({ sources }) => sources.some((source) => ['.', './', '*'].includes(source))), 'the Dockerfile does not copy the whole repository');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fuzz-image-'));
+  try {
+    for (const { sources, into } of copies) {
+      for (const source of sources) {
+        const target = into === '' || into.endsWith('/') ? path.join(folder, into, path.basename(source)) : path.join(folder, into);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.cpSync(path.join(ROOT, source), target, { recursive: true, filter: (file) => path.basename(file) !== 'node_modules' });
+      }
+    }
+    for (const name of targets) {
+      const run = spawnSync(process.execPath, ['--input-type=module', '-e', RUN_FROM_COPY, name, ...(READS_SKILLS.includes(name) ? ['skills'] : [])], { cwd: folder, encoding: 'utf8' });
+      assert.equal(run.status, 0, `${name} fails when it has only the files the Dockerfile copies:\n${run.stderr}`);
+      assert.ok(Number(run.stdout) > 0, `${name} ran on at least one input`);
+    }
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 for (const name of targets) {

@@ -825,3 +825,11 @@ ts	id	event	commit	hash	note	result
 2026-12-01T11:16:35Z	deadline-is-a-time	run	c1ffc6d	d4b29793f8ce003a	exit 0, 0.7 s	holds
 2026-12-01T11:16:36Z	triage-id-case	run	c1ffc6d	018ab6396906cd83	exit 0, 0.7 s	holds
 2026-12-01T11:16:37Z	fuzz-targets-hold	run	c1ffc6d	28b28d45721a0eb3	exit 0, 0.7 s	holds
+2026-12-01T11:37:55Z	fuzz-image-copies-named-files	add	ae5c721	6cf5f44093c55616	The fuzz image gets only the files the Dockerfile names, never the whole repository, and every fuzz target runs and takes its seeds from a folder that holds exactly those files	unchecked
+2026-12-01T11:37:56Z	fuzz-targets-hold	run	ae5c721	fbf60c050fccc102	exit 0, 3.9 s	holds
+2026-12-01T11:38:00Z	fuzz-image-copies-named-files	run	ae5c721	6cf5f44093c55616	exit 0, 3.5 s	holds
+2026-12-01T11:38:09Z	fuzz-targets-hold	sync	ae5c721	fbf60c050fccc102	Read the diff: fuzz_deadline.js lost its toISOString call, which the NaN check above it already covers; build.sh installs with --ignore-scripts, copies the image tree whole, and tests with [[; the test file gained the image-contents test and the --ignore-scripts assertion. The three bug inputs are unchanged.	holds
+2026-12-01T11:38:10Z	fuzz-image-copies-named-files	sync	ae5c721	6cf5f44093c55616	Read the Dockerfile: seven named COPY lines and the two policy files; the red file shows the test failing on a missing policy file and on COPY .	holds
+2026-12-01T11:55:47Z	fuzz-targets-hold	run	ae5c721	df21ca0c27a3677c	exit 0, 13 s	holds
+2026-12-01T11:56:01Z	fuzz-image-copies-named-files	run	ae5c721	6cf5f44093c55616	exit 0, 5.1 s	holds
+2026-12-01T11:56:07Z	fuzz-targets-hold	sync	ae5c721	df21ca0c27a3677c	Read the diff: the test file now reads the mode git records for build.sh, because a Windows checkout has no execute bit (the Windows 22 leg failed on it); the rest is as synced before.	holds
