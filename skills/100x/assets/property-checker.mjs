@@ -393,8 +393,11 @@ function checkPinned(action) {
   const free = action.free ?? {};
   const asked = new Set();
   const loose = new Map();
+  let rejected = 0;
   for (const { at, param, next } of book.list) {
     const before = states[at];
+    // A result that a postcondition or an invariant already rejects is reported by that check. Putting another value in it says nothing more.
+    if (noticed(action, before, next, param)) { rejected += 1; continue; }
     for (const field of new Set([...Object.keys(before), ...Object.keys(next)])) {
       if (canon(before[field]) === canon(next[field]) || Object.hasOwn(free, field)) continue;
       asked.add(field);
@@ -416,7 +419,7 @@ function checkPinned(action) {
     return;
   }
   const where = book.total > book.list.length ? ' on ' + book.list.length + ' of ' + book.total + ' transitions' : '';
-  entry.note = asked.size ? [...asked].join(', ') + ' pinned' + where : 'the step changes no field';
+  entry.note = asked.size ? [...asked].join(', ') + ' pinned' + where : rejected ? 'every transition was already rejected by a postcondition or an invariant, so no field was asked about' : 'the step changes no field';
 }
 if (fielded) for (const action of model.actions) checkPinned(action);
 for (const action of model.actions) if (action.params) checkValues(action);
