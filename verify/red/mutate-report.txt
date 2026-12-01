@@ -1,0 +1,44 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="a report with no survivor|the progress line says" test/mutate.test.mjs
+# defect: lib/mutate.mjs:527 boolean: false becomes true
+# exit: 1
+# digest: ed13b15b018c6eea
+FAIL  mutate-report. a planted defect made the check fail at lib/mutate.mjs:527: boolean: false becomes true (exit 1)
+✔ a report with no survivor has no next step to give, and one that holds several runs says it once at the end (3.328708ms)
+✖ the progress line says how many defects ran and how many are alive, about every five seconds and once at the end, and not at all for --json (2.652833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 709.435917
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:171:1
+✖ the progress line says how many defects ran and how many are alive, about every five seconds and once at the end, and not at all for --json (2.652833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '  1 of 3 defects run, 0 alive, 0 s\n',
+  -   '  3 of 3 defects run, 2 alive, 13 s\n'
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:177:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '  1 of 3 defects run, 0 alive, 0 s\n', '  3 of 3 defects run, 2 alive, 13 s\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

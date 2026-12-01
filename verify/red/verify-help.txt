@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="the help of 100x verify shows its examples" test/mutate.test.mjs
+# defect: lib/commands/verify.mjs:28 edit: an example names an option that no usage line has
+# exit: 1
+# digest: 7d1d5aaaf2f46789
+FAIL  verify-help. a planted defect made the check fail at lib/commands/verify.mjs:28: edit: an example names an option that no usage line has (exit 1)
+✖ the help of 100x verify shows its examples on the first screen, and each one uses only a command and options that the usage lines name (710.733875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1854.161375
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:635:1
+✖ the help of 100x verify shows its examples on the first screen, and each one uses only a command and options that the usage lines name (710.733875ms)
+  AssertionError [ERR_ASSERTION]: 100x verify mutate order --line 44-69       Plant defects on those lines only: the help names --line
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:649:78)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

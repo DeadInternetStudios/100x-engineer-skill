@@ -1,0 +1,55 @@
+$ X100_FAST=1 node --test --test-name-pattern="a report with no survivor|the progress line says" test/mutate.test.mjs
+mutate mutate-report
+files lib/mutate.mjs (lines 523 to 578)
+planted 35 edits, every one this command can make here.
+killed    34. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     34 of 35 caught of the defects that ran, 97.1%.
+
+survivors. Each is a defect the check did not notice.
+  lib/mutate.mjs:527  number: 5000 becomes 5001
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:527  boolean: false becomes true. exit 1
+  survived  lib/mutate.mjs:527  number: 5000 becomes 5001
+  killed    lib/mutate.mjs:530  condition: quiet becomes true. exit 1
+  killed    lib/mutate.mjs:530  condition: quiet becomes false. exit 1
+  killed    lib/mutate.mjs:532  condition: done !== of && now - said < every becomes true. exit 1
+  killed    lib/mutate.mjs:532  condition: done !== of && now - said < every becomes false. exit 1
+  killed    lib/mutate.mjs:532  operand: delete done !== of &&. exit 1
+  killed    lib/mutate.mjs:532  operand: delete && now - said < every. exit 1
+  killed    lib/mutate.mjs:532  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:532  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:532  arithmetic: - becomes +. exit 1
+  killed    lib/mutate.mjs:532  compare: < becomes <=. exit 1
+  killed    lib/mutate.mjs:547  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:558  boolean: true becomes false. exit 1
+  killed    lib/mutate.mjs:558  boolean: true becomes false. exit 1
+  killed    lib/mutate.mjs:560  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:560  word: 'survived' becomes 'invalid'. exit 1
+  killed    lib/mutate.mjs:561  condition: survivors.length becomes true. exit 1
+  killed    lib/mutate.mjs:561  condition: survivors.length becomes false. exit 1
+  killed    lib/mutate.mjs:564  condition: next becomes true. exit 1
+  killed    lib/mutate.mjs:564  condition: next becomes false. exit 1
+  killed    lib/mutate.mjs:566  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:566  word: 'invalid' becomes 'survived'. exit 1
+  killed    lib/mutate.mjs:567  condition: invalid.length becomes true. exit 1
+  killed    lib/mutate.mjs:567  condition: invalid.length becomes false. exit 1
+  killed    lib/mutate.mjs:569  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:569  number: 10 becomes 11. exit 1
+  killed    lib/mutate.mjs:570  condition: invalid.length > 10 becomes true. exit 1
+  killed    lib/mutate.mjs:570  condition: invalid.length > 10 becomes false. exit 1
+  killed    lib/mutate.mjs:570  compare: > becomes >=. exit 1
+  killed    lib/mutate.mjs:570  number: 10 becomes 11. exit 1
+  killed    lib/mutate.mjs:572  condition: replaced becomes true. exit 1
+  killed    lib/mutate.mjs:572  condition: replaced becomes false. exit 1
+  killed    lib/mutate.mjs:573  condition: limit becomes true. exit 1
+  killed    lib/mutate.mjs:573  condition: limit becomes false. exit 1

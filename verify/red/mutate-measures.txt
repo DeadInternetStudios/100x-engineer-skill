@@ -1,0 +1,120 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="it plants every edit it can make|a defect that never ends is stopped|a list of edits for any file runs each one|a run that is interrupted|a measure that cannot be made" test/mutate.test.mjs
+# defect: lib/mutate.mjs:372 word: 'utf8' becomes '--others'
+# exit: 1
+# digest: 1acff4881f789fda
+FAIL  mutate-measures. a planted defect made the check fail at lib/mutate.mjs:372: word: 'utf8' becomes '--others' (exit 1)
+✖ it plants every edit it can make, counts what the check noticed, lists what it did not, and leaves the project as it was (4407.713167ms)
+✖ a defect that never ends is stopped with everything it started, and no file or process is left behind (2311.835292ms)
+✖ a run that is interrupted stops what it started and leaves no copy and no process behind, on either signal (127394.975334ms)
+✖ a measure that cannot be made says why in a word the callers read: the check is red, or there is no code to edit (3786.745916ms)
+✖ a list of edits for any file runs each one: a changed rule is killed, a harmless one survives, and one that breaks the syntax is not run (8082.061958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148000.410416
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:261:1
+✖ it plants every edit it can make, counts what the check noticed, lists what it did not, and leaves the project as it was (4407.713167ms)
+  AssertionError [ERR_ASSERTION]: 100x: Unknown encoding: --others
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:270:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/mutate.test.mjs:396:1
+✖ a defect that never ends is stopped with everything it started, and no file or process is left behind (2311.835292ms)
+  AssertionError [ERR_ASSERTION]: 100x: Unknown encoding: --others
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:425:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:158:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:155:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/mutate.test.mjs:444:1
+✖ a run that is interrupted stops what it started and leaves no copy and no process behind, on either signal (127394.975334ms)
+  AssertionError [ERR_ASSERTION]: SIGINT: the check ran as it is, then with the defect, and started its helper
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:475:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/mutate.test.mjs:491:1
+✖ a measure that cannot be made says why in a word the callers read: the check is red, or there is no code to edit (3786.745916ms)
+  TypeError [ERR_UNKNOWN_ENCODING]: Unknown encoding: --others
+      at Uint8Array.toString (node:buffer:1002:11)
+      at Object.spawnSync (node:internal/child_process:1167:43)
+      at spawnSync (node:child_process:976:24)
+      at copyProject (file://<project>/lib/mutate.mjs:372:18)
+      at measure (file://<project>/lib/mutate.mjs:464:87)
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:494:23)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19) {
+    code: 'ERR_UNKNOWN_ENCODING'
+  }
+
+test at test/mutate.test.mjs:509:1
+✖ a list of edits for any file runs each one: a changed rule is killed, a harmless one survives, and one that breaks the syntax is not run (8082.061958ms)
+  AssertionError [ERR_ASSERTION]: 100x: Unknown encoding: --others
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:526:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

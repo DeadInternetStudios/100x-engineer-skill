@@ -1,0 +1,39 @@
+$ X100_FAST=1 node --test --test-name-pattern="it refuses to measure when the check is red|readOptions takes the least value" test/mutate.test.mjs
+mutate mutate-options
+files lib/mutate.mjs (lines 24 to 41)
+planted 24 of 60 possible edits (sampled, seed 1, at most 24).
+killed    24. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     24 of 24 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:26  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:28  condition: !Number.isInteger(number) || number < least becomes true. exit 1
+  killed    lib/mutate.mjs:28  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:28  compare: < becomes <=. exit 1
+  killed    lib/mutate.mjs:32  condition: values.lines !== undefined becomes false. exit 1
+  killed    lib/mutate.mjs:32  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:34  operand: delete !found ||. exit 1
+  killed    lib/mutate.mjs:34  operand: delete || Number(found[1]) > Number(found[2]). exit 1
+  killed    lib/mutate.mjs:34  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:34  compare: > becomes >=. exit 1
+  killed    lib/mutate.mjs:34  throw: delete throw new CliError(`--lines takes two line numbers, like --lines 40-66, the first not after the.... exit 1
+  killed    lib/mutate.mjs:34  throw: throw new CliError(`--lines takes two line numbers, like --lines 40-66, the first not after the... becomes return values;. exit 1
+  killed    lib/mutate.mjs:37  condition: values.min !== undefined && !(Number(values.min) >= 0 && Number(values.min) <= 100) becomes true. exit 1
+  killed    lib/mutate.mjs:37  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:37  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:37  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:37  number: 100 becomes 101. exit 1
+  killed    lib/mutate.mjs:40  word: 'max' becomes 'seed'. exit 1
+  killed    lib/mutate.mjs:40  word: 'max' becomes 'timeout'. exit 1
+  killed    lib/mutate.mjs:40  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:40  word: 'jobs' becomes 'max'. exit 1
+  killed    lib/mutate.mjs:40  word: 'timeout' becomes 'max'. exit 1
+  killed    lib/mutate.mjs:40  word: 'timeout' becomes 'seed'. exit 1
+  killed    lib/mutate.mjs:40  word: 'timeout' becomes 'jobs'. exit 1

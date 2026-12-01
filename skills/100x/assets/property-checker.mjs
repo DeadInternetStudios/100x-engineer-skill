@@ -190,7 +190,6 @@ const states = [];
 const depths = [];
 const out = [];
 const parent = [];
-const open = [];
 const off = []; // true for a state that exists only because the code accepted a step the model forbids, or that came from one
 const seen = new Map();
 let truncated = false;
@@ -226,7 +225,6 @@ function discover(state, from, label) {
   states.push(state);
   depths.push(from === null ? 0 : depths[from] + 1);
   out.push([]);
-  open.push(false);
   off.push(outside);
   if (outside) offCount += 1;
   parent.push(from === null ? null : [from, label]);
@@ -280,7 +278,7 @@ for (let i = 0; i < states.length; i += 1) {
     const bad = verdict(invariant.holds(state));
     if (bad) fail('inv:' + invariant.name, bad, i);
   }
-  if (depths[i] >= MAX_DEPTH) { open[i] = true; truncated = true; stoppedBy.add('depth'); continue; }
+  if (depths[i] >= MAX_DEPTH) { truncated = true; stoppedBy.add('depth'); continue; }
   let enabledCount = 0;
   for (const action of model.actions) {
     const guard = register('guard:' + action.name);
@@ -312,8 +310,7 @@ for (let i = 0; i < states.length; i += 1) {
         if (bad) fail('post:' + action.name, bad, i, label);
         const target = discover(next, i, label);
         transitions += 1;
-        if (target === -1) open[i] = true;
-        else out[i].push([label, target]);
+        if (target !== -1) out[i].push([label, target]);
         if (!off[i]) keep(action, i, param, next);
       } else if (action.refuses !== false) {
         // How the model wants a refusal to look: an error, the state back as it was, or either one.
@@ -343,8 +340,7 @@ for (let i = 0; i < states.length; i += 1) {
           // What the code really does is reachable too, so the invariants judge it. A step the code accepts and the spec forbids is marked with a !.
           const target = discover(applied, i, '!' + label);
           transitions += 1;
-          if (target === -1) open[i] = true;
-          else out[i].push(['!' + label, target]);
+          if (target !== -1) out[i].push(['!' + label, target]);
         }
       }
     }
@@ -444,7 +440,7 @@ function checkPinned(action) {
   if (loose.size) {
     const found = [...loose];
     const shown = found.slice(0, 3);
-    const names = english(shown.map(([field]) => field)) + (found.length > 3 ? ' and ' + (found.length - 3) + ' more fields' : '');
+    const names = english(shown.map(([field]) => field)) + (found.length > 3 ? ' and ' + (found.length - 3) + (found.length === 4 ? ' more field' : ' more fields') : '');
     const detail = shown.map(([field, at]) => 'after ' + at.label + ' ' + field + ' is ' + say(at.was) + ' and ' + say(at.other) + ' would pass too').join('; ');
     fail('pinned:' + action.name, 'nothing says what ' + names + (found.length === 1 ? ' is' : ' are') + ' after ' + action.name + ': ' + detail + '. Add a postcondition clause for ' + (found.length === 1 ? 'it' : 'them') + ', name the field under free with the reason, or write pinned on the step when all it does is build the input that the invariants judge', shown[0][1].at, shown[0][1].label);
     return;

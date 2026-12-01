@@ -1,0 +1,62 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="values:pay names|pinned:pay names|an opt-out with no reason|a model with every opt-out|MAX_PINS says|a part payment that cancels|tries one up and one down|lists three fields in full|says what it saw when the values|a model whose states are not objects|shows every step on the way|the pinned check says which step" test/property-checker-strength.test.mjs
+# defect: skills/100x/assets/property-checker.mjs:360 condition: rows.length === 0 becomes false
+# exit: 1
+# digest: 491b649c997a32e7
+FAIL  checker-questions. a planted defect made the check fail at skills/100x/assets/property-checker.mjs:360: condition: rows.length === 0 becomes false (exit 1)
+✔ a part payment that cancels the order fails post:pay in the new example and passes in the 0.1.4 one (1426.479625ms)
+✔ values:pay names the kinds of value a list leaves out, and a reasoned leavesOut settles it and is printed (3352.766375ms)
+✔ pinned:pay names a field that nothing pins and a value that would pass, and each reasoned way out settles it (2818.198833ms)
+✔ an opt-out with no reason is refused with a sentence that asks for one, and nothing is explored (3247.898541ms)
+✔ a model with every opt-out given a reason exits 0 and prints each reason, so nothing is left out unseen (511.453458ms)
+✔ MAX_PINS says how many transitions of a step the pinned check asks about, and the result says when it asked about fewer than all (430.954666ms)
+✔ a model whose states are not objects has no fields to pin, so it is explored without the pinned check (510.990667ms)
+✔ the pinned check says which step it is asking about and how far it has got, since it can take longer than the search (3673.711334ms)
+✔ pinned:<step> tries one up and one down for a number, lets an invariant pin a field, and says in words why it asked about nothing (1638.413666ms)
+✔ pinned:<step> lists three fields in full and counts the rest, in the singular for one (2201.885875ms)
+✔ pinned:<step> shows every step on the way to the state where a field was found loose, and not only the last one (540.753125ms)
+✖ values:<step> says what it saw when the values are not numbers or none was tried, and prints the list it accepted (1129.248209ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23513.538042
+
+✖ failing tests:
+
+test at test/property-checker-strength.test.mjs:518:1
+✖ values:<step> says what it saw when the values are not numbers or none was tried, and prints the list it accepted (1129.248209ms)
+  AssertionError [ERR_ASSERTION]: Model names. 3 states, 2 transitions, deepest path 1.
+  Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  pass  guard:rename. 6 enabled and refused cases agree with the implementation, exhaustive
+  pass  post:rename. 2 transitions checked, exhaustive
+  pass  pinned:rename. name pinned
+  pass  values:rename. tried ["a","b"]. They are not all numbers, so zero, a negative and a fraction are not asked for
+  pass  guard:idle. 0 enabled and refused cases agree with the implementation, exhaustive
+  pass  post:idle. 0 transitions checked, exhaustive
+  pass  pinned:idle. the step never ran, so no field was asked about
+  FAIL  values:idle. idle was tried with [] and the list is missing zero, a negative and a fraction. A guard against a value nobody tried is never checked, so deleting it would pass. Add the values to params and let pre refuse them, or say why they cannot arrive with leavesOut.
+  pass  pure. no apply changed its input
+  pass  deadlock. every state has a step or is a stopping point, exhaustive
+  pass  coverage. every step was possible somewhere, 1 of 2
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:533:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

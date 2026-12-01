@@ -1,0 +1,49 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="it refuses to measure when the check is red|readOptions takes the least value" test/mutate.test.mjs
+# defect: lib/mutate.mjs:26 compare: === becomes !==
+# exit: 1
+# digest: 023bd1b7340bcdb7
+FAIL  mutate-options. a planted defect made the check fail at lib/mutate.mjs:26: compare: === becomes !== (exit 1)
+✖ readOptions takes the least value of each number, refuses one below it with the name of the option, and a percent from 0 to 100 (1.737458ms)
+✖ it refuses to measure when the check is red as it is, and when it is asked for what it cannot do, and writes nothing (7087.127667ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11738.34925
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:240:1
+✖ readOptions takes the least value of each number, refuses one below it with the name of the option, and a percent from 0 to 100 (1.737458ms)
+  Error: --max must be a whole number from 1. Got "undefined".
+      at whole (file://<project>/lib/mutate.mjs:28:60)
+      at readOptions (file://<project>/lib/mutate.mjs:40:18)
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:241:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    exitCode: 1
+  }
+
+test at test/mutate.test.mjs:343:1
+✖ it refuses to measure when the check is red as it is, and when it is asked for what it cannot do, and writes nothing (7087.127667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the check is red on the code as it is \(exit 1\), so there is nothing to measure against\. Fix it first: 100x verify run pay-rules\. Its last lines:\n {4}FAIL {2}pay it all wrong/. Input:
+  
+  '100x: --max must be a whole number from 1. Got "undefined".\n'
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:348:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '100x: --max must be a whole number from 1. Got "undefined".\n',
+    expected: /the check is red on the code as it is \(exit 1\), so there is nothing to measure against\. Fix it first: 100x verify run pay-rules\. Its last lines:\n {4}FAIL {2}pay it all wrong/,
+    operator: 'match',
+    diff: 'simple'
+  }

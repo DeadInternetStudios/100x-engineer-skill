@@ -214,6 +214,328 @@ test('MAX_PINS says how many transitions of a step the pinned check asks about, 
   box.cleanup();
 });
 
+// ---- Small models of their own. The header of the checker holds the limits, the model is the text below, and the engine is the one that ships. ----
+const HEADER = NEW.slice(0, NEW.indexOf('// ---- The implementation under test'));
+const ENGINE = NEW.slice(NEW.indexOf(ENGINE_LINE));
+const tiny = (modelText) => `${HEADER}${modelText}\n${ENGINE}`;
+const BUMP = (extra = '', invariants = '') => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'bump',
+  init: () => ({ level: 1 }),
+  terminal: () => true,
+  actions: [
+    { name: 'bump', pre: (s) => s.level === 1, apply: (s) => (s.level === 1 ? { ...s, level: 2 } : refuse('only level 1')), post: (before, after) => after.level > before.level || 'level goes up' },${extra}
+  ],
+  invariants: [${invariants}],
+};`;
+const BOUND = "{ name: 'level-is-one-or-two', holds: (s) => s.level === 1 || s.level === 2 || 'the level left 1 to 2' }";
+const FIELDS = (count) => {
+  const names = 'abcdefgh'.slice(0, count).split('');
+  return `
+const model = {
+  name: 'fields',
+  init: () => ({ ${names.map((name) => `${name}: 0`).join(', ')} }),
+  terminal: () => true,
+  actions: [{ name: 'all', pre: (s) => s.a === 0, apply: () => ({ ${names.map((name) => `${name}: 1`).join(', ')} }) }],
+  invariants: [],
+};`;
+};
+
+// The search itself. WALK goes from 0 to 3 by steps of one or two, so two paths meet at 2 and at 3, and the numbers in the tests below can be counted by hand.
+const WALK = (invariants = '') => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'walk',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 3,
+  actions: [
+    { name: 'one', pre: (s) => s.n + 1 <= 3, apply: (s) => (s.n + 1 <= 3 ? { n: s.n + 1 } : refuse('too far')), post: (before, after) => after.n === before.n + 1 || 'n goes up by one' },
+    { name: 'two', pre: (s) => s.n + 2 <= 3, apply: (s) => (s.n + 2 <= 3 ? { n: s.n + 2 } : refuse('too far')), post: (before, after) => after.n === before.n + 2 || 'n goes up by two' },
+  ],
+  invariants: [${invariants}],
+};`;
+const SHORT_OF_THREE = "{ name: 'short-of-three', holds: (s) => s.n < 3 || 'n reached 3' }";
+// WALK with a jump the model forbids everywhere and the code accepts, to three values. Each state it makes is a new one, and so are those it makes in turn.
+const OFF = `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'off',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 3,
+  actions: [
+    { name: 'jump', optional: true, params: () => [5, 7, 9], leavesOut: 'the model only has these three values', pre: () => false, apply: (s, by) => ({ n: s.n + by }) },
+    { name: 'step', pre: (s) => s.n < 3, apply: (s) => (s.n < 3 ? { n: s.n + 1 } : refuse('full')), post: (before, after) => after.n === before.n + 1 || 'one more' },
+  ],
+  invariants: [],
+};`;
+// GATE has one step, go, that the model allows from n = 0 only and with 1 or 2. What apply does is the part that changes from test to test.
+const GATE = ({ apply, step = '', invariants = '', terminal = '() => true' }) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'gate',
+  init: () => ({ n: 0 }),
+  terminal: ${terminal},
+  actions: [
+    { name: 'go', params: () => [1, 2], leavesOut: 'the model only has these two values', pre: (s, by) => s.n === 0 && by <= 2, apply: ${apply}, post: (before, after, by) => after.n === before.n + by || 'n goes up by the value',${step} },
+  ],
+  invariants: [${invariants}],
+};`;
+const CAPPED = '(s, by) => ({ n: Math.min(s.n + by, 3) })';
+
+test('the search counts a state once however many paths reach it, stops at each limit and says which, and shows the first path it found to a failure', () => {
+  const box = sandbox();
+  const walk = (env = {}, invariants = '') => run(box, 'walk', tiny(WALK(invariants)), { args: ['--json'], env });
+  const whole = JSON.parse(walk().stdout);
+  assert.deepEqual([whole.states, whole.transitions, whole.depth, whole.exhaustive, whole.stoppedBy], [4, 5, 2, true, []], 'four states and five steps between them: a state that two paths reach is one state, and the farthest is two steps from the start');
+  const detail = (json, name) => json.checks.find((check) => check.name === name).detail;
+  assert.equal(detail(whole, 'guard:one'), '4 enabled and refused cases agree with the implementation, exhaustive', 'three states allow one and a fourth refuses it');
+  assert.equal(detail(whole, 'guard:two'), '4 enabled and refused cases agree with the implementation, exhaustive', 'two states allow two and two refuse it');
+  assert.equal(detail(whole, 'post:one'), '3 transitions checked, exhaustive');
+  assert.equal(detail(whole, 'post:two'), '2 transitions checked, exhaustive');
+
+  const text = (env) => run(box, 'walk-text', tiny(WALK()), { env }).stdout;
+  const shallow = JSON.parse(walk({ MAX_DEPTH: '1' }).stdout);
+  assert.deepEqual([shallow.states, shallow.transitions, shallow.depth, shallow.exhaustive, shallow.stoppedBy], [3, 2, 1, false, ['depth']], 'the start is at depth 0 and is expanded, the two states one step from it are at depth 1 and are not');
+  assert.match(text({ MAX_DEPTH: '1' }), /^BOUNDED\. The exploration stopped at 200000 states or depth 1\. A pass means/m);
+  const small = JSON.parse(walk({ MAX_STATES: '2' }).stdout);
+  assert.deepEqual([small.states, small.transitions, small.exhaustive, small.stoppedBy], [2, 4, false, ['states']], 'a state past the limit is not kept, and the step that found it still counts');
+  assert.match(text({ MAX_STATES: '2' }), /^BOUNDED\. The exploration stopped at 2 states\. A pass means/m);
+  assert.match(text({}), /^Model walk\. 4 states, 5 transitions, deepest path 2\.\nExhaustive\. Every reachable state was visited/m);
+
+  const caught = run(box, 'walk-fail', tiny(WALK(SHORT_OF_THREE)));
+  assert.equal(caught.status, 1, caught.stdout);
+  assert.equal(lineOf(caught, 'inv:short-of-three'), 'FAIL  inv:short-of-three. n reached 3. Steps: one, two.', 'three is reached by one, two and by one, one, one, and the first found is the shorter, in the order the steps were taken');
+  box.cleanup();
+});
+
+test('a step the model forbids and the code accepts opens states of its own, and the search follows MAX_OFF_MODEL of them and no more, however many there are', () => {
+  const box = sandbox();
+  const off = (max) => JSON.parse(run(box, 'off', tiny(OFF), { args: ['--json'], env: { MAX_OFF_MODEL: String(max) } }).stdout);
+  const two = off(2);
+  assert.deepEqual([two.states, two.transitions, two.stoppedBy], [6, 21, ['off-model']], 'four states of the model and two that exist only because of the jump; the third is not followed. Every state is jumped from three times');
+  const three = off(3);
+  assert.deepEqual([three.states, three.stoppedBy], [7, ['off-model']], 'one more is followed when the limit is one more');
+  assert.equal(JSON.parse(run(box, 'off-states', tiny(OFF), { args: ['--json'], env: { MAX_OFF_MODEL: '2', MAX_STATES: '5' } }).stdout).stoppedBy.join(), 'off-model,states', 'both limits can end one search, and both are named');
+  box.cleanup();
+});
+
+test('a step the model allows and the code refuses, a refusal that is not checked on purpose, and a state that only a forbidden step reaches, are each said in words', () => {
+  const box = sandbox();
+  const gate = (options) => run(box, 'gate', tiny(GATE(options)));
+  const refused = gate({ apply: "(s, by) => (s.n === 0 && by === 1 ? { n: 1 } : refuse('two is not here yet'))" });
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.deepEqual(failing(refused), ['guard:go']);
+  assert.equal(lineOf(refused, 'guard:go'), 'FAIL  guard:go. the model allows go(2) but the implementation refused it: two is not here yet. Steps: go(2).');
+
+  const accepts = gate({ apply: CAPPED });
+  assert.deepEqual(failing(accepts), ['guard:go']);
+  assert.match(lineOf(accepts, 'guard:go'), /^FAIL {2}guard:go\. the model forbids go\(1\) but the implementation accepted it and changed the state to \{"n":2\} \(and 3 more\)\. Steps: go\(1\), go\(1\)\.$/, 'a forbidden step is accepted four times, from the two states one step from the start');
+  const unchecked = gate({ apply: CAPPED, step: " refuses: false," });
+  assert.equal(unchecked.status, 0, unchecked.stdout);
+  assert.match(unchecked.stdout, /^ {2}assumes go is not checked for refusing what pre forbids$/m, 'an opt-out is printed with the assumptions');
+  assert.match(lineOf(unchecked, 'guard:go'), /^pass {2}guard:go\. 2 enabled and refused cases agree with the implementation, exhaustive$/, 'only what the model allows is run, and each run is counted');
+  assert.doesNotMatch(accepts.stdout, /assumes go is not checked/);
+
+  // The state that the forbidden step makes is judged too, and a path to it shows the step with a ! in front.
+  const judged = gate({ apply: CAPPED, invariants: "{ name: 'below-three', holds: (s) => s.n < 3 || 'n reached 3' }" });
+  assert.equal(lineOf(judged, 'inv:below-three'), 'FAIL  inv:below-three. n reached 3. Steps: go(1), !go(2).');
+  box.cleanup();
+});
+
+test('values and pinned ask about the states of the model, and not about the ones that only a forbidden step reaches', () => {
+  const box = sandbox();
+  // The model allows pay of 1 to 3 while less than 6 is paid. The code also takes 200, which the model forbids, and that opens a state the model cannot reach.
+  // There the list of values is another one (zero, a negative, a fraction), and reset is allowed and sets a field that its postcondition leaves open.
+  const stray = run(box, 'stray', tiny(`
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'stray',
+  init: () => ({ paid: 0, note: '' }),
+  terminal: () => true,
+  actions: [
+    { name: 'pay', params: (s) => (s.paid >= 100 ? [-1, 0, 0.5, 4, 200] : [1, 2, 3, 200]), pre: (s, by) => s.paid < 6 && by >= 1 && by <= 3, apply: (s, by) => (by === 200 ? { ...s, paid: 200 } : s.paid < 6 && by >= 1 && by <= 3 ? { ...s, paid: s.paid + by } : refuse('no')), post: (before, after, by) => after.paid === before.paid + by || 'paid goes up by the amount' },
+    { name: 'reset', pre: (s) => s.paid >= 100, apply: (s) => (s.paid >= 100 ? { paid: 0, note: 'reset' } : refuse('nothing to reset')), post: (before, after) => after.paid === 0 || 'paid is back to zero' },
+  ],
+  invariants: [],
+};`), { args: ['--json'] });
+  const json = JSON.parse(stray.stdout);
+  assert.deepEqual(json.checks.filter((check) => !check.ok).map((check) => check.name), ['guard:pay', 'values:pay'], 'the forbidden 200 is found, and the values the model tried are still short of zero, a negative and a fraction');
+  const detail = (name) => json.checks.find((check) => check.name === name).detail;
+  assert.match(detail('values:pay'), /^pay was tried with \[1,2,3,200\] and the list is missing zero, a negative, a fraction/);
+  assert.equal(detail('pinned:pay'), 'paid pinned');
+  assert.equal(detail('pinned:reset'), 'the step never ran, so no field was asked about', 'reset runs only in a state that the model cannot reach');
+  box.cleanup();
+});
+
+test('liveness follows a step back to the first state, and says where a run that cannot reach its goal gets stuck', () => {
+  const box = sandbox();
+  const loop = run(box, 'loop', tiny(`
+const model = {
+  name: 'loop',
+  init: () => ({ n: 0 }),
+  terminal: () => true,
+  actions: [{ name: 'flip', pre: () => true, apply: (s) => ({ n: 1 - s.n }), post: (before, after) => after.n === 1 - before.n || 'n flips' }],
+  invariants: [],
+  liveness: [{ name: 'reaches-two', from: () => true, to: (s) => s.n === 2 }],
+};`));
+  assert.equal(loop.status, 1, loop.stdout);
+  assert.deepEqual(failing(loop), ['live:reaches-two']);
+  assert.equal(lineOf(loop, 'live:reaches-two'), 'FAIL  live:reaches-two. from {"n":0} the run can stay away from to forever. It gets stuck at {"n":0}.', 'the two states are one loop, so the run is stuck from the start, and not only at the second');
+  box.cleanup();
+});
+
+test('an apply that changes the state it was given is named, whether the model allowed the step or refused it', () => {
+  const box = sandbox();
+  const enabled = run(box, 'pure-enabled', tiny(GATE({ apply: "(s, by) => { if (s.n !== 0) throw new Error('not here'); s.n += by; return s; }" })));
+  assert.equal(lineOf(enabled, 'pure'), 'FAIL  pure. go(1) changed the state it was given. Return a new state and leave the old one alone (and 1 more). Steps: go(1).');
+  const refused = run(box, 'pure-refused', tiny(GATE({ apply: "(s, by) => { if (s.n === 0) return { n: s.n + by }; s.n = 9; throw new Error('not here'); }" })));
+  assert.equal(lineOf(refused, 'pure'), 'FAIL  pure. go(1) changed the state it was given although the model refuses it. Return a new state and leave the old one alone (and 3 more). Steps: go(1), go(1).');
+  assert.match(lineOf(run(box, 'pure-clean', tiny(GATE({ apply: "(s, by) => (s.n === 0 && by <= 2 ? { n: s.n + by } : refuse('no'))" }))), 'pure'), /^pass {2}pure\. no apply changed its input$/);
+  box.cleanup();
+});
+
+test('a model whose states are not objects has no fields to pin, so it is explored without the pinned check', () => {
+  const box = sandbox();
+  const numbers = run(box, 'numbers', tiny(`
+const model = {
+  name: 'numbers',
+  init: () => 0,
+  terminal: (s) => s === 2,
+  actions: [{ name: 'up', pre: (s) => s < 2, apply: (s) => { if (s >= 2) throw new Error('top'); return s + 1; }, post: (before, after) => after === before + 1 || 'one more' }],
+  invariants: [],
+};`), { args: ['--json'] });
+  assert.equal(numbers.status, 0, numbers.stdout + numbers.stderr);
+  assert.deepEqual(JSON.parse(numbers.stdout).checks.map((check) => check.name), ['guard:up', 'post:up', 'pure', 'deadlock', 'coverage'], 'a number has no fields to pin, so there is no pinned check');
+  box.cleanup();
+});
+
+test('a long run says it is alive once a second and not at every look at the clock', () => {
+  const box = sandbox();
+  // 300 states in a row. The first step takes 1.2 s, and each of the others a little. The clock is looked at every 16 states, and 1 s must pass between two lines.
+  const slow = run(box, 'slow', tiny(`
+const wait = (ms) => { const until = Date.now() + ms; while (Date.now() < until) { /* busy */ } };
+const model = {
+  name: 'slow',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 300,
+  actions: [{ name: 'next', pre: (s) => s.n < 300, apply: (s) => { wait(s.n === 3 ? 1200 : 1.5); return s.n < 300 ? { n: s.n + 1 } : { n: s.n }; }, post: (before, after) => after.n === before.n + 1 || 'one more' }],
+  invariants: [],
+};`), { env: { PROGRESS_SECONDS: '1' } });
+  assert.equal(slow.status, 0, slow.stdout + slow.stderr);
+  const said = slow.stderr.split('\n').filter(Boolean);
+  assert.match(said[0], /^still going after \d+ s: visited 16 of the 17 states found so far, 16 transitions$/, 'the first line comes at the first look at the clock after the long step');
+  // The seconds printed are rounded, and a gap of one second or more stays a gap of one or more when both are rounded. A busy machine makes more
+  // seconds pass, and so fewer lines, but never two lines within a second.
+  const at = said.map((line) => Number(/^still going after (\d+) s/.exec(line)[1]));
+  assert.ok(at.every((second, index) => index === 0 || second - at[index - 1] >= 1), 'no two lines are less than a second apart: ' + at.join(', ') + '\n' + slow.stderr);
+  box.cleanup();
+});
+
+test('the pinned check says which step it is asking about and how far it has got, since it can take longer than the search', () => {
+  const box = sandbox();
+  // 40 transitions of one step, and a postcondition that takes 4 ms. Each is asked about with some ten other values, so the check takes about 1.6 s,
+  // which is more than the 1 s between two lines. The search before it takes a fifth of that.
+  const slow = run(box, 'slow-pinned', tiny(`
+const wait = (ms) => { const until = Date.now() + ms; while (Date.now() < until) { /* busy */ } };
+const model = {
+  name: 'slow-pinned',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 40,
+  actions: [{ name: 'next', pre: (s) => s.n < 40, apply: (s) => { if (s.n >= 40) throw new Error('top'); return { n: s.n + 1 }; }, post: (before, after) => { wait(4); return after.n === before.n + 1 || 'one more'; } }],
+  invariants: [],
+};`), { env: { PROGRESS_SECONDS: '1' } });
+  assert.equal(slow.status, 0, slow.stdout + slow.stderr);
+  const asked = slow.stderr.split('\n').filter((line) => line.includes('asking which fields'));
+  assert.ok(asked.length >= 1, 'a check of more than a second says it is still going:\n' + slow.stderr);
+  for (const line of asked) {
+    const found = /^still going after \d+ s: asking which fields next pins, (\d+) of 40 transitions$/.exec(line);
+    assert.ok(found, 'the line names the step and the number of transitions: ' + line);
+    assert.ok(Number(found[1]) >= 8 && Number(found[1]) <= 40 && Number(found[1]) % 8 === 0, 'the count is a multiple of eight that has been reached: ' + line);
+  }
+  box.cleanup();
+});
+
+test('pinned:<step> tries one up and one down for a number, lets an invariant pin a field, and says in words why it asked about nothing', () => {
+  const box = sandbox();
+  // The postcondition says the level goes up. The values of the field in the model are 1 and 2, and 1 is rejected. Only 3, one up from 2, shows that
+  // nothing says it must be 2.
+  const loose = run(box, 'bump', tiny(BUMP()));
+  assert.equal(loose.status, 1, loose.stdout);
+  assert.deepEqual(failing(loose), ['pinned:bump']);
+  assert.match(lineOf(loose, 'pinned:bump'), /^FAIL {2}pinned:bump\. nothing says what level is after bump: after bump level is 2 and 3 would pass too\./);
+  assert.match(loose.stdout, /Steps: bump\./);
+
+  // An invariant that bounds the level says what the postcondition does not, so 3 is noticed and nothing is loose.
+  const bounded = run(box, 'bump-bounded', tiny(BUMP('', BOUND)));
+  assert.equal(bounded.status, 0, bounded.stdout);
+  assert.match(lineOf(bounded, 'pinned:bump'), /^pass {2}pinned:bump\. level pinned$/);
+
+  // A step that never runs has no transition to ask about, and a step that changes no field has no field to ask about.
+  const quiet = run(box, 'bump-quiet', tiny(BUMP(`
+    { name: 'never', optional: true, pre: () => false, apply: () => refuse('never') },
+    { name: 'touch', pre: (s) => s.level === 2, apply: (s) => (s.level === 2 ? { ...s } : refuse('only level 2')) },`, BOUND)));
+  assert.equal(quiet.status, 0, quiet.stdout + quiet.stderr);
+  assert.equal(quiet.stderr, '', 'a step that never runs is not a crash');
+  assert.match(lineOf(quiet, 'pinned:never'), /^pass {2}pinned:never\. the step never ran, so no field was asked about$/);
+  assert.match(lineOf(quiet, 'pinned:touch'), /^pass {2}pinned:touch\. the step changes no field$/);
+
+  // Every transition of a step is already rejected by its own postcondition, so the postcondition names the fault and no field is asked about again.
+  const wrong = run(box, 'bump-wrong', tiny(BUMP("\n    { name: 'wrong', pre: (s) => s.level === 1, apply: (s) => (s.level === 1 ? { ...s, level: 1 } : refuse('only level 1')), post: () => 'always wrong' },", BOUND)));
+  assert.deepEqual(failing(wrong), ['post:wrong']);
+  assert.match(lineOf(wrong, 'pinned:wrong'), /^pass {2}pinned:wrong\. every transition was already rejected by a postcondition or an invariant, so no field was asked about$/);
+  box.cleanup();
+});
+
+test('pinned:<step> lists three fields in full and counts the rest, in the singular for one', () => {
+  const box = sandbox();
+  const said = (count) => lineOf(run(box, 'fields-' + count, tiny(FIELDS(count))), 'pinned:all');
+  assert.match(said(1), /^FAIL {2}pinned:all\. nothing says what a is after all: after all a is 1 and 0 would pass too\. Add a postcondition clause for it, /);
+  assert.match(said(3), /^FAIL {2}pinned:all\. nothing says what a, b and c are after all: after all a is 1 and 0 would pass too; after all b is 1 and 0 would pass too; after all c is 1 and 0 would pass too\. Add a postcondition clause for them, /);
+  assert.match(said(4), /^FAIL {2}pinned:all\. nothing says what a, b and c and 1 more field are after all: .*would pass too\. Add a postcondition clause for them, /);
+  assert.doesNotMatch(said(4), /after all d is/, 'only three are shown');
+  assert.match(said(6), /^FAIL {2}pinned:all\. nothing says what a, b and c and 3 more fields are after all: /);
+  box.cleanup();
+});
+
+test('pinned:<step> shows every step on the way to the state where a field was found loose, and not only the last one', () => {
+  const box = sandbox();
+  // m stays 0 on the first step and is set to 5 from the second on, so nothing is found at the start and the field is found after one step.
+  const later = run(box, 'later', tiny(`
+const model = {
+  name: 'later',
+  init: () => ({ n: 0, m: 0 }),
+  terminal: (s) => s.n === 3,
+  actions: [{ name: 'inc', pre: (s) => s.n < 3, apply: (s) => { if (s.n >= 3) throw new Error('top'); return { n: s.n + 1, m: s.n >= 1 ? 5 : 0 }; }, post: (before, after) => after.n === before.n + 1 || 'n goes up by one' }],
+  invariants: [],
+};`));
+  assert.deepEqual(failing(later), ['pinned:inc']);
+  assert.equal(lineOf(later, 'pinned:inc').split('. Add a postcondition')[0], 'FAIL  pinned:inc. nothing says what m is after inc: after inc m is 5 and 0 would pass too');
+  assert.match(later.stdout, /Steps: inc, inc\.$/m, 'one step to get there, and the step that set m');
+  box.cleanup();
+});
+
+test('values:<step> says what it saw when the values are not numbers or none was tried, and prints the list it accepted', () => {
+  const box = sandbox();
+  const example = run(box, 'values-example', NEW);
+  assert.match(lineOf(example, 'values:pay'), /^pass {2}values:pay\. tried \[-1,0,0\.5,1,1\.5,2,3,4\]$/);
+  const names = run(box, 'values-names', tiny(`
+const model = {
+  name: 'names',
+  init: () => ({ name: '' }),
+  terminal: () => true,
+  actions: [
+    { name: 'rename', params: () => ['a', 'b'], pre: (s) => s.name === '', apply: (s, name) => { if (s.name !== '') throw new Error('already named'); return { name }; }, post: (before, after, name) => after.name === name || 'the name is the one given' },
+    { name: 'idle', optional: true, params: () => [], pre: () => false, apply: () => { throw new Error('never'); } },
+  ],
+  invariants: [],
+};`));
+  assert.equal(names.status, 0, names.stdout);
+  assert.match(lineOf(names, 'values:rename'), /^pass {2}values:rename\. tried \["a","b"\]\. They are not all numbers, so zero, a negative and a fraction are not asked for$/);
+  assert.match(lineOf(names, 'values:idle'), /^pass {2}values:idle\. no value was tried$/);
+  box.cleanup();
+});
+
 test('a project that copies the new engine under an old model meets the new checks, and one that keeps its copy meets nothing new', () => {
   const box = sandbox();
   const upgraded = run(box, 'upgraded', OLD.slice(0, OLD.indexOf(ENGINE_LINE)) + NEW.slice(NEW.indexOf(ENGINE_LINE)));

@@ -44,6 +44,13 @@ test('a check that scores above its floor is a notice that the floor can rise, n
   assert.deepEqual(verdict.notices, ['A scores 10 and its floor is 7. The floor can rise.']);
 });
 
+test('a score that meets its floor exactly is no notice, and a floor of 0 is met by a score of 0, which is a score and not a missing one', () => {
+  const atFloor = judge(result(9, { A: 10 }), { minOverall: 8, checks: { A: 10 } });
+  assert.deepEqual([atFloor.ok, atFloor.problems, atFloor.notices, atFloor.overall], [true, [], [], 9]);
+  const zero = judge(result(0, { A: 0 }), { minOverall: 0, checks: { A: 0 } });
+  assert.deepEqual([zero.ok, zero.problems, zero.notices, zero.overall], [true, [], [], 0]);
+});
+
 test('the policy is checked before it judges, so a typo cannot make the gate judge nothing', () => {
   assert.deepEqual(policyProblems(POLICY, 'local'), []);
   assert.deepEqual(policyProblems(POLICY, 'remote'), []);
@@ -77,7 +84,9 @@ test('the published result is read from api.scorecard.dev, a 404 is "nothing yet
 });
 
 test('the command: exit 0 on a pass, 1 on a miss, 2 on an unreadable file, 3 on bad flags or policy', () => {
-  assert.equal(run('--mode', 'local', '--file', fixture('scorecard-local.json')).status, 0);
+  const pass = run('--mode', 'local', '--file', fixture('scorecard-local.json'));
+  assert.equal(pass.status, 0);
+  assert.equal(pass.stdout, 'PASS: Scorecard local result 8.4 meets 8 floors and the overall floor 8.\n');
   const miss = run('--mode', 'local', '--file', fixture('scorecard-remote.json'));
   assert.equal(miss.status, 1);
   assert.match(miss.stdout, /^FAIL: 1 Scorecard floor missed in the local result\./);

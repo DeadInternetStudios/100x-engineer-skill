@@ -95,3 +95,37 @@ test('drift reads a folder in covers file by file, leaves a script path out of t
   assert.match(long, /used by a, b, c and 2 more/);
   assert.match(long, /and 3 more\n/, 'a long list is cut after six files and says how many more');
 });
+
+test('a check file of exactly two megabytes is read and one byte more is not, and a word that cannot name a script of the project is left alone', () => {
+  const box = sandbox();
+  const BIG = 2 * 1024 * 1024;
+  const padded = (size) => { const head = OLD + '\n//'; return head + ' '.repeat(size - Buffer.byteLength(head)); };
+  write(path.join(box.project, 'verify', 'at-limit.mjs'), padded(BIG));
+  write(path.join(box.project, 'verify', 'past-limit.mjs'), padded(BIG + 1));
+  assert.deepEqual([fs.statSync(path.join(box.project, 'verify', 'at-limit.mjs')).size, fs.statSync(path.join(box.project, 'verify', 'past-limit.mjs')).size], [BIG, BIG + 1]);
+  assert.deepEqual(drift(box.project, [{ id: 'big', kind: 'invariant', covers: 'verify', command: 'node nothing' }]).older.map((item) => item.file), ['verify/at-limit.mjs'], 'a file past two megabytes is not a model, and it is not read');
+
+  // Each word below names a file that is there. Only the last is the project's own script. The others look like an option, hold a character
+  // the shell reads, or leave the project, and a note about them would send a person to a file that the command did not mean.
+  const other = sandbox();
+  for (const name of ['-flag.mjs', 'a&b.mjs', 'c;d.mjs', '$e.mjs', 'verify/abs.mjs', 'verify/plain.mjs', 'docs/readme.md']) write(path.join(other.project, name), name.endsWith('.md') ? 'text\n' : OLD);
+  write(path.join(other.dir, 'out.mjs'), OLD);
+  const command = 'node -flag.mjs a&b.mjs c;d.mjs $e.mjs /verify/abs.mjs ../out.mjs docs/readme.md verify/plain.mjs';
+  assert.deepEqual(drift(other.project, [{ id: 'words', kind: 'invariant', covers: 'docs', command }]).older.map((item) => item.file), ['verify/plain.mjs']);
+  box.cleanup();
+  other.cleanup();
+});
+
+test('six files are listed in full, a seventh is counted, and a file used by three rows names them all', () => {
+  const older = (count, rows = ['a']) => Array.from({ length: count }, (_, n) => ({ file: `verify/f${n}.mjs`, version: 1, rows }));
+  const six = driftNote({ shipped: SHIPPED_VERSION, older: older(6) });
+  assert.match(six, /6 check files carry/);
+  assert.match(six, /^ {2}verify\/f5\.mjs {2}engine 1 {2}used by a$/m);
+  assert.doesNotMatch(six, /and \d+ more/, 'six is not too many');
+  const seven = driftNote({ shipped: SHIPPED_VERSION, older: older(7) });
+  assert.match(seven, /7 check files carry/);
+  assert.match(seven, /^ {2}and 1 more$/m);
+  assert.doesNotMatch(seven, /verify\/f6\.mjs/, 'the seventh is not named');
+  assert.match(driftNote({ shipped: SHIPPED_VERSION, older: older(1, ['a', 'b', 'c']) }), /^ {2}verify\/f0\.mjs {2}engine 1 {2}used by a, b, c$/m, 'three rows are named, and a fourth is counted');
+  assert.match(driftNote({ shipped: SHIPPED_VERSION, older: older(1) }), /1 check file carries an older engine/);
+});

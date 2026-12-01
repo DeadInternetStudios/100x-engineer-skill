@@ -1,0 +1,41 @@
+$ X100_FAST=1 node --test --test-name-pattern="it plants every edit it can make|a defect that never ends is stopped|a list of edits for any file runs each one|a run that is interrupted|a measure that cannot be made" test/mutate.test.mjs
+mutate mutate-measures
+files lib/mutate.mjs (lines 371 to 522)
+planted 14 of 400 possible edits (sampled, seed 1, at most 14).
+killed    6. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 14 caught of the defects that ran, 42.9%.
+
+survivors. Each is a defect the check did not notice.
+  lib/mutate.mjs:386  word: 'junction' becomes 'git'
+  lib/mutate.mjs:392  word: 'win32' becomes '--exclude-standard'
+  lib/mutate.mjs:401  word: 'win32' becomes '--cached'
+  lib/mutate.mjs:409  number: 1000 becomes 1001
+  lib/mutate.mjs:433  operand: delete || !String(row.command ?? '').trim()
+  lib/mutate.mjs:433  word: 'waived' becomes '--others'
+  lib/mutate.mjs:453  number: 1000 becomes 1001
+  lib/mutate.mjs:463  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:372  word: 'utf8' becomes '--others'. exit 1
+  survived  lib/mutate.mjs:386  word: 'junction' becomes 'git'
+  survived  lib/mutate.mjs:392  word: 'win32' becomes '--exclude-standard'
+  killed    lib/mutate.mjs:401  compare: !== becomes ===. exit 1
+  survived  lib/mutate.mjs:401  word: 'win32' becomes '--cached'
+  survived  lib/mutate.mjs:409  number: 1000 becomes 1001
+  killed    lib/mutate.mjs:416  word: '--check' becomes '-z'. exit 1
+  survived  lib/mutate.mjs:433  operand: delete || !String(row.command ?? '').trim()
+  survived  lib/mutate.mjs:433  word: 'waived' becomes '--others'
+  survived  lib/mutate.mjs:453  number: 1000 becomes 1001
+  killed    lib/mutate.mjs:460  word: 'SIGTERM' becomes '--exclude-standard'. exit 1
+  survived  lib/mutate.mjs:463  number: 1 becomes 0
+  killed    lib/mutate.mjs:469  word: 'red' becomes '-z'. exit 1
+  killed    lib/mutate.mjs:507  word: 'killed' becomes 'ls-files'. exit 1

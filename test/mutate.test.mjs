@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { apply, progressWriter, readEdits, report, sample, say, sitesOf, tokenize } from '../lib/mutate.mjs';
-import { bodyDigest, checkLedger, readLedger, readRedRun, redRun, verdictOf } from '../lib/verify.mjs';
-import { cli, ROOT, sandbox, write } from './helpers.mjs';
+import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize } from '../lib/mutate.mjs';
+import { bodyDigest, checkLedger, readLedger, readRedRun, redProof, redRun, verdictOf } from '../lib/verify.mjs';
+import { BIN, cli, ROOT, sandbox, write } from './helpers.mjs';
 import { CHECK, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
 
 // 100x verify mutate: plant one small defect at a time in a copy of what a row covers, run the row's command, and count what the check noticed.
@@ -72,6 +73,61 @@ test('every kind of edit is a defect a person makes by hand, and what is not cod
   assert.ok(where.length > 0 && where.every((site) => site.line === 4));
 });
 
+test('edits are found at the edges of the language: in quotes of both kinds, booleans, numbers of every spelling, indexes, and the first parameter of every kind of function', () => {
+  const said = (source, options) => sitesOf(source, options).map(say);
+  assert.deepEqual(said('const a = true;\nconst b = false;\nconst z = 0;\nconst h = 0x1f + 1e3 + 10n + 1_000 + 2.5;\n').filter((edit) => !edit.startsWith('arithmetic')), ['boolean: true becomes false', 'boolean: false becomes true', 'number: 0 becomes 1', 'number: 2.5 becomes 3.5'], 'a number that is not plain decimal digits is left alone');
+  assert.deepEqual(sitesOf('const a = true;\nconst z = 0;\n').map((site) => [site.line, site.col]), [[1, 11], [2, 11]], 'a place is a line and a column, counting from 1');
+  assert.deepEqual(said('const q = "a < b";\nconst r = x < y;\n'), ['compare: < becomes <='], 'the text in double quotes is a string, as the text in single quotes is');
+  assert.ok(tokenize('const q = "a < b";').some((token) => token.type === 'string' && token.text === '"a < b"'));
+  assert.deepEqual(said('if (list[i] > 0 && other[j + 1] > 0) { run(); }\n').filter((edit) => /^(condition|operand)/.test(edit)), [
+    'condition: list[i] > 0 && other[j + 1] > 0 becomes true',
+    'condition: list[i] > 0 && other[j + 1] > 0 becomes false',
+    'operand: delete list[i] > 0 &&',
+    'operand: delete && other[j + 1] > 0',
+  ], 'a bracket is closed by its own kind, so the whole test of the if is the thing that is replaced');
+
+  // A throw runs to its semicolon, and not to the end of the block. Without a semicolon and without a next line it runs to the end of the text.
+  assert.deepEqual(said("function f(state) {\n  if (a) { throw new Error('x'); log(); }\n}\n").filter((edit) => edit.startsWith('throw')), ["throw: delete throw new Error('x');", "throw: throw new Error('x'); becomes return state;"]);
+  assert.deepEqual(said("function f(state) {\n  throw new Error('x')"), ["throw: delete throw new Error('x')", "throw: throw new Error('x') becomes return state;"]);
+
+  // The refusal that is turned into handing a parameter back gives the first parameter of the function that holds it, found by leaving every block that is not one.
+  const holder = [
+    'function f(state) {',
+    '  if (flag) { throw new Error("i"); }',
+    '  for (const item of list) { throw new Error("a"); }',
+    '  while (count) { throw new Error("b"); }',
+    '  switch (kind) { default: throw new Error("c"); }',
+    '  try { run(); } catch (error) { throw new Error("d"); }',
+    '  try { throw new Error("e"); } finally { done(); }',
+    '  with (scope) { throw new Error("f"); }',
+    '}',
+    'function g({ a, b }) { throw new Error("g"); }',
+    'const h = (p, q) => { throw new Error("h"); };',
+    'const k = value => { throw new Error("k"); };',
+    'const l = async ({ z }) => { throw new Error("l"); };',
+    // A block of a case, and a block on its own, come after a colon and a semicolon. Neither one is the body of a function, so the climb goes on.
+    'function m(second) {',
+    '  switch (kind) { case 1: { throw new Error("m"); } }',
+    '  ; { throw new Error("n"); }',
+    '}',
+    '',
+  ].join('\n');
+  const returned = new Map(sitesOf(holder).filter((site) => site.op === 'throw' && site.to !== ';').map((site) => [/Error\("(\w)"\)/.exec(site.from)[1], site.to]));
+  assert.deepEqual([...returned], [['i', 'return state;'], ['a', 'return state;'], ['b', 'return state;'], ['c', 'return state;'], ['d', 'return state;'], ['e', 'return state;'], ['f', 'return state;'], ['h', 'return p;'], ['k', 'return value;'], ['m', 'return second;'], ['n', 'return second;']], 'a function whose first parameter is not a plain name (g, l) has nothing to hand back');
+  assert.equal(sitesOf(holder).filter((site) => site.op === 'throw' && site.to === ';').length, 13, 'and its refusal can still be deleted');
+});
+
+test('a comment that never ends inside a ${} of a template does not stop the tokenizer, and a comment inside it that holds a brace does not close it', () => {
+  assert.deepEqual(tokenize('const t = `${ f(/* } */ 1) } tail`; const u = a < b;').map((token) => token.type + ':' + token.text), ['ident:const', 'ident:t', 'punct:=', 'template:`${ f(/* } */ 1) } tail`', 'punct:;', 'ident:const', 'ident:u', 'punct:=', 'ident:a', 'punct:<', 'ident:b', 'punct:;']);
+  assert.equal(tokenize('const t = `${ f(1) // }\n } tail`;').filter((token) => token.type === 'template').length, 1, 'a line comment inside the braces holds a brace that does not count');
+  // A star or a slash inside the braces is arithmetic when no comment starts there, and the template still ends where it ends.
+  assert.deepEqual(tokenize('const t = `${a * b} and ${c / d}`; const u = 1;').map((token) => token.type + ':' + token.text), ['ident:const', 'ident:t', 'punct:=', 'template:`${a * b} and ${c / d}`', 'punct:;', 'ident:const', 'ident:u', 'punct:=', 'number:1', 'punct:;']);
+  // A loop that does not end cannot be seen from inside the process, so it is run in another one that is stopped after a while.
+  const ends = spawnSync(process.execPath, ['--input-type=module', '-e', "import { tokenize } from './lib/mutate.mjs'; console.log(tokenize('const t = `${ a // }').length);"], { cwd: ROOT, encoding: 'utf8', timeout: 20000 });
+  assert.equal(ends.status, 0, 'it ended: ' + ends.signal + ends.stderr);
+  assert.equal(ends.stdout.trim(), '4');
+});
+
 test('a line of code that an edit changes is shown whole up to 100 characters, and a longer one is cut at a space, never inside a word', () => {
   const message = 'the payment is more than what is still owed on this order, so the order cannot take it and nothing is changed';
   const inFunction = (statement) => `function pay(state) {\n  ${statement}\n}\n`;
@@ -95,6 +151,21 @@ test('a report with no survivor has no next step to give, and one that holds sev
   const alive = { ...clean, killed: 0, survived: 1, score: 0, results: [{ status: 'survived', file: 'lib/pay.mjs', line: 3, label: 'compare: < becomes <=' }] };
   assert.match(report(alive), /^next\. Read each survivor/m);
   assert.doesNotMatch(report(alive, { next: false }), /^next\. /m, 'a report that holds several runs says it once at the end instead');
+
+  // What did not parse is listed, ten at most, and what the tool replaced is said.
+  const broken = (count) => ({ ...clean, invalid: count, results: [...clean.results, ...Array.from({ length: count }, (_, number) => ({ status: 'invalid', file: 'lib/pay.mjs', line: 10 + number, label: `compare: edit ${number}`, how: 'SyntaxError: unexpected token' }))] });
+  const listed = report(broken(12));
+  assert.match(listed, /^invalid, not run:$/m);
+  assert.equal(lines(listed, /^ {2}lib\/pay\.mjs:\d+ {2}compare: edit \d+\. SyntaxError: unexpected token$/).length, 10, 'ten are listed');
+  assert.match(listed, /^ {2}and 2 more$/m);
+  assert.doesNotMatch(report(broken(10)), /and \d+ more/, 'ten are not too many');
+  assert.match(report(broken(11)), /^ {2}and 1 more$/m, 'eleven are');
+  assert.doesNotMatch(report(clean), /invalid, not run/, 'nothing is said of what did not parse when all of it did');
+  assert.match(report(clean, { replaced: 'verify/red/order.txt now holds the first defect caught.' }), /\n\nverify\/red\/order\.txt now holds the first defect caught\./);
+  assert.doesNotMatch(report(clean), /now holds/);
+  assert.doesNotMatch(report(clean), /\n\n\n/, 'the parts of a report are one blank line apart, and a part that is not there leaves no gap');
+  assert.match(report(clean), /^What this cannot show\./m, 'the limit of a measure is part of the report');
+  assert.doesNotMatch(report(clean, { limit: false }), /What this cannot show/, 'and a report that holds several says it once');
 });
 
 test('the progress line says how many defects ran and how many are alive, about every five seconds and once at the end, and not at all for --json', () => {
@@ -128,6 +199,12 @@ test('apply replaces one span, and sample picks the same defects for the same se
   assert.equal(first.length, 7);
   assert.deepEqual(first, [...first].sort((a, b) => a - b), 'kept in the order they appear');
   assert.notDeepEqual(first, sample(many, 7, 2).map((one) => one.index), 'another seed, other defects');
+  // The seed is a promise made to a person who reruns a number later, so the picks are the same on every machine and in every version of the tool.
+  const twenty = Array.from({ length: 20 }, (_, index) => index);
+  assert.deepEqual(sample(twenty, 5, 1), [3, 6, 11, 13, 18]);
+  assert.deepEqual(sample(twenty, 5, 2), [0, 2, 8, 12, 13]);
+  assert.deepEqual(sample(twenty, 5), sample(twenty, 5, 1), 'seed 1 is the one used when none is given');
+  assert.deepEqual(sample(twenty, 5, 0), [1, 3, 10, 11, 12], 'and 0 is a seed like the others');
 });
 
 test('a list of edits written by hand is read with a sentence for each fault in it', () => {
@@ -152,7 +229,41 @@ test('a list of edits written by hand is read with a sentence for each fault in 
   assert.match(asks([{ file: 'lib/pay.mjs', find: 'no such text', replace: 'b' }]).errors[0], /the text to find is not in lib\/pay\.mjs/);
   assert.match(asks([{ file: 'rules/limit.txt', find: 'limit=3', replace: 'limit=4' }]).errors[0], /is in rules\/limit\.txt more than once\. Make it longer so that it names one place/);
   assert.match(asks([{ file: 'lib/pay.mjs', find: '', replace: 'b' }]).errors[0], /find and replace must be text, and find cannot be empty/);
+  assert.match(asks([{ file: 'lib/pay.mjs', find: 'amount < 1' }]).errors[0], /find and replace must be text, and find cannot be empty/, 'a replacement is needed too: leaving it out is not an empty one');
+  assert.match(asks('"abc"').errors[0], /must hold a list of edits, such as \[\{"file"/, 'text that is JSON is still not a list');
+  assert.match(asks('{"length": 1}').errors[0], /must hold a list of edits/, 'and neither is an object that says it has a length');
+  assert.deepEqual([good.sites[0].op, good.sites[0].from, good.sites[0].to], ['edit', 'amount < 1', 'amount < 0']);
+  assert.equal(good.sites[0].end - good.sites[0].start, 'amount < 1'.length, 'the edit takes the span of the text it finds');
+  assert.equal(good.sites[0].start, fs.readFileSync(path.join(box.project, 'lib', 'pay.mjs'), 'utf8').indexOf('amount < 1'));
+  if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+    const locked = path.join(box.dir, 'locked-edits.json');
+    fs.writeFileSync(locked, '[]');
+    fs.chmodSync(locked, 0o000);
+    assert.match(readEdits(box.project, row, locked).errors[0], /locked-edits\.json: this account may not read it\. The file holds/);
+    fs.chmodSync(locked, 0o600);
+  }
   box.cleanup();
+});
+
+test('readOptions takes the least value of each number, refuses one below it with the name of the option, and a percent from 0 to 100', () => {
+  assert.deepEqual(readOptions({}).plan, { max: 300, seed: 1, jobs: 1, timeoutSec: null }, 'what a call without options plants and how');
+  assert.deepEqual(readOptions({ max: '1', seed: '0', jobs: '1', timeout: '1' }).plan, { max: 1, seed: 0, jobs: 1, timeoutSec: 1 }, 'the least value is allowed: seed 0 is a seed, and one second is a timeout');
+  const refused = (values) => { try { readOptions(values); } catch (error) { return error.message; } return null; };
+  assert.equal(refused({ max: '0' }), '--max must be a whole number from 1. Got "0".');
+  assert.equal(refused({ seed: '-1' }), '--seed must be a whole number from 0. Got "-1".');
+  assert.equal(refused({ jobs: '0' }), '--jobs must be a whole number from 1. Got "0".');
+  assert.equal(refused({ timeout: '0' }), '--timeout must be a whole number from 1. Got "0".');
+  assert.equal(refused({ timeout: '2.5' }), '--timeout must be a whole number from 1. Got "2.5".');
+  assert.equal(refused({ jobs: 'many' }), '--jobs must be a whole number from 1. Got "many".');
+  assert.equal(readOptions({ min: '0' }).min, 0);
+  assert.equal(readOptions({ min: '100' }).min, 100);
+  assert.equal(readOptions({}).min, null);
+  assert.equal(refused({ min: '-1' }), '--min is a percent from 0 to 100. Got "-1".');
+  assert.equal(refused({ min: '101' }), '--min is a percent from 0 to 100. Got "101".');
+  assert.deepEqual(readOptions({ lines: '3-3' }).lines, { from: 3, to: 3 }, 'one line is a range');
+  assert.deepEqual(readOptions({ lines: '44-69' }).lines, { from: 44, to: 69 });
+  assert.equal(readOptions({}).lines, null);
+  for (const bad of ['4-3', '0-3', '3', 'a-b', '3-']) assert.match(refused({ lines: bad }), new RegExp(`^--lines takes two line numbers, like --lines 40-66, the first not after the second\\. Got "${bad}"\\.$`));
 });
 
 test('it plants every edit it can make, counts what the check noticed, lists what it did not, and leaves the project as it was', () => {
@@ -296,11 +407,17 @@ test('a defect that never ends is stopped with everything it started, and no fil
   const temp = path.join(box.dir, 'temp');
   fs.mkdirSync(temp);
   write(path.join(box.project, 'lib', 'count.mjs'), 'export function count(n) {\n  let total = 0;\n  for (let i = 0; i < n; i = i + 1) total += 2;\n  return total;\n}\n');
+  // The check starts a helper that outlives it, and records the helper's number too. It stops the helper itself when it ends in its own way, so
+  // that only a run the tool has to stop leaves one for the tool to find.
   write(path.join(box.project, 'verify', 'count.check.mjs'), [
     "import fs from 'node:fs';",
+    "import { spawn } from 'node:child_process';",
     "import { count } from '../lib/count.mjs';",
-    "if (process.env.PIDFILE) fs.appendFileSync(process.env.PIDFILE, process.pid + '\\n');",
-    "if (count(3) !== 6) { console.log('FAIL  count. got ' + count(3)); process.exitCode = 1; } else console.log('pass  count');",
+    "const helper = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });",
+    "if (process.env.PIDFILE) fs.appendFileSync(process.env.PIDFILE, process.pid + '\\n' + helper.pid + '\\n');",
+    'const got = count(3);',
+    'helper.kill();',
+    "if (got !== 6) { console.log('FAIL  count. got ' + got); process.exitCode = 1; } else console.log('pass  count');",
     '',
   ].join('\n'));
   const env = { ...box.env, PIDFILE: pidFile, TMPDIR: temp, TEMP: temp, TMP: temp };
@@ -324,12 +441,77 @@ test('a defect that never ends is stopped with everything it started, and no fil
   assert.match(fs.readFileSync(path.join(box.project, 'verify', 'red', 'count-rules.txt'), 'utf8'), /# defect: lib\/count\.mjs:\d+ edit: one too many/);
 
   const pids = fs.readFileSync(pidFile, 'utf8').trim().split('\n').map(Number);
-  assert.ok(pids.length >= 3, 'the unmodified code ran once and each defect ran once: ' + pids);
-  for (const pid of pids) assert.throws(() => process.kill(pid, 0), (error) => error.code === 'ESRCH', `process ${pid} is gone`);
+  assert.ok(pids.length >= 6, 'the unmodified code ran once and each defect ran once, and each started a helper: ' + pids);
+  for (const pid of pids) assert.throws(() => process.kill(pid, 0), (error) => error.code === 'ESRCH', `process ${pid} is gone, the helper of the defect that never ended too`);
   assert.deepEqual(fs.readdirSync(temp), [], 'no copy is left in the temp folder');
   const after = tree(box.project, { evidence: false });
   assert.deepEqual(after, Object.fromEntries(Object.entries(before).filter(([name]) => !name.startsWith('verify/mutation') && !name.startsWith('verify/red') && name !== 'verify/history.tsv')));
   box.cleanup();
+});
+
+test('a run that is interrupted stops what it started and leaves no copy and no process behind, on either signal', { skip: process.platform === 'win32' && 'a signal is not delivered to a process on Windows the way it is on the others' }, async () => {
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    const box = sandbox();
+    const pidFile = path.join(box.dir, 'pid.txt');
+    const temp = path.join(box.dir, 'temp');
+    fs.mkdirSync(temp);
+    write(path.join(box.project, 'lib', 'count.mjs'), 'export function count(n) {\n  return n * 2;\n}\n');
+    // As it is the check passes at once. With the defect it starts a helper and waits for a minute, which is a run that is slow and has to be stopped.
+    write(path.join(box.project, 'verify', 'count.check.mjs'), [
+      "import fs from 'node:fs';",
+      "import { spawn } from 'node:child_process';",
+      "import { count } from '../lib/count.mjs';",
+      "fs.appendFileSync(process.env.PIDFILE, process.pid + '\\n');",
+      "if (count(1) === 2) console.log('pass  count');",
+      'else {',
+      "  const helper = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });",
+      "  fs.appendFileSync(process.env.PIDFILE, helper.pid + '\\n');",
+      '  await new Promise((resolve) => setTimeout(resolve, 60000));',
+      '}',
+      '',
+    ].join('\n'));
+    const env = { ...box.env, PIDFILE: pidFile, TMPDIR: temp, TEMP: temp, TMP: temp };
+    const added = cli(['verify', '--root', box.project, 'add', 'count-rules', '--kind', 'invariant', '--property', 'count doubles the number it is given', '--covers', 'lib/count.mjs', '--command', 'node verify/count.check.mjs', '--level', 'sampled'], { cwd: box.project, env });
+    assert.equal(added.code, 0, added.err);
+    const edits = path.join(box.dir, 'edits.json');
+    fs.writeFileSync(edits, JSON.stringify([{ file: 'lib/count.mjs', find: 'n * 2', replace: 'n * 3', why: 'a defect that takes a long time' }]));
+    const child = spawn(process.execPath, [BIN, 'verify', '--root', box.project, 'mutate', 'count-rules', '--edits', edits, '--timeout', '120', '--json'], { cwd: box.project, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const ended = new Promise((resolve) => child.on('close', (code, by) => resolve({ code, by })));
+    const pids = () => (fs.existsSync(pidFile) ? fs.readFileSync(pidFile, 'utf8').split('\n').filter(Boolean).map(Number) : []);
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    for (let waited = 0; pids().length < 3 && waited < 120000; waited += 100) await sleep(100);
+    assert.equal(pids().length, 3, `${signal}: the check ran as it is, then with the defect, and started its helper`);
+    child.kill(signal);
+    const result = await ended;
+    assert.deepEqual([result.code, result.by], [130, null], `${signal} ends the run with 130, the exit code of an interrupt`);
+    for (const pid of pids()) {
+      let alive = true;
+      for (let waited = 0; alive && waited < 5000; waited += 100) {
+        try { process.kill(pid, 0); await sleep(100); } catch (error) { alive = error.code !== 'ESRCH'; }
+      }
+      assert.equal(alive, false, `${signal}: process ${pid} is gone`);
+    }
+    assert.deepEqual(fs.readdirSync(temp), [], `${signal}: no copy is left in the temp folder`);
+    box.cleanup();
+  }
+});
+
+test('a measure that cannot be made says why in a word the callers read: the check is red, or there is no code to edit', async () => {
+  const red = toy({ check: "console.log('FAIL  pay. it is red as it is');\nprocess.exitCode = 1;\n" });
+  const rowOf = ({ box }) => readLedger(box.project)[0];
+  const asRed = await measure(red.box.project, rowOf(red), { timeoutSec: 60 });
+  assert.equal(asRed.reason, 'red');
+  assert.match(asRed.errors[0], /^the check is red on the code as it is/);
+  red.box.cleanup();
+  const none = toy({ covers: 'verify/pay.check.mjs' });
+  const noCode = await measure(none.box.project, rowOf(none), {});
+  assert.equal(noCode.reason, 'no-code');
+  assert.match(noCode.errors[0], /covers no JavaScript or TypeScript code outside tests and verify\//);
+  none.box.cleanup();
+  const hand = toy();
+  fs.writeFileSync(path.join(hand.box.dir, 'edits.json'), JSON.stringify([{ file: 'lib/pay.mjs', find: 'no such text anywhere', replace: 'x' }]));
+  assert.match((await measure(hand.box.project, rowOf(hand), { editsFile: path.join(hand.box.dir, 'edits.json') })).errors[0], /the text to find is not in lib\/pay\.mjs/);
+  hand.box.cleanup();
 });
 
 test('a list of edits for any file runs each one: a changed rule is killed, a harmless one survives, and one that breaks the syntax is not run', () => {
@@ -431,6 +613,25 @@ test('a failing run is a header and a body, the digest covers the body, and a ru
   assert.equal(verdictOf(row, { status: 0, output: 'pass a\nFAIL  b. no' }).note, 'exit 0 but the output has a FAIL line');
   assert.match(verdictOf({ level: 'exhaustive' }, { status: 0, output: 'BOUNDED. stopped' }).note, /the ledger says exhaustive but the checker reported BOUNDED/);
   assert.equal(verdictOf(row, { status: 0, output: 'BOUNDED. stopped' }).ok, true, 'a level that does not claim exhaustive is not refused for being bounded');
+
+  // What redProof answers for each file a row can have next to it.
+  const box = sandbox();
+  const red = path.join(box.project, 'verify', 'red');
+  const ask = (named) => redProof(box.project, 'a', named, 'node  check.mjs');
+  assert.deepEqual(ask(), { ok: false, why: 'no failing run in verify/red/a.txt. Run 100x verify mutate a to plant defects and keep the first one the check catches, or seed one defect in a throwaway copy of the covered code, run the check, and save the failing output there' });
+  write(path.join(red, 'a.txt'), text);
+  assert.deepEqual(ask(), { ok: true, by: 'tool' }, 'a run the tool made for this command, whole, with a FAIL line');
+  write(path.join(red, 'a.txt'), redRun({ command: 'node check.mjs', defect: 'x', exit: 1, body: 'pass  a. nothing failed\n' }));
+  assert.deepEqual(ask(), { ok: false, why: 'verify/red/a.txt has no FAIL line, so it does not show the check failing' }, 'a run the tool made is no proof when the check did not fail in it');
+  write(path.join(red, 'a.txt'), 'it broke somehow\n');
+  assert.deepEqual(ask(), { ok: false, why: 'verify/red/a.txt has no FAIL line, so it does not show the check failing' }, 'and neither is one typed by hand');
+  write(path.join(red, 'a.txt'), 'FAIL  a. typed by hand\n');
+  assert.deepEqual(ask(), { ok: true, by: 'hand' });
+  write(path.join(red, 'other.txt'), text);
+  assert.deepEqual(ask('verify/red/other.txt'), { ok: true, by: 'tool' }, 'a row can name another file for its failing run');
+  assert.equal(ask('../a.txt').by, 'hand', 'a name that leaves the project is not followed: the default file is read');
+  assert.equal(ask(path.join(box.dir, 'other.txt')).by, 'hand', 'and neither is a path that starts at the root of the disk');
+  box.cleanup();
 });
 
 test('no script in assets starts a process, so the measure is a command of the tool and an agent never copies the power to run code into a project', () => {
@@ -451,8 +652,9 @@ test('the help of 100x verify shows its examples on the first screen, and each o
   for (const line of examples) {
     const [command] = line.split(/ {2,}/);
     const [, , sub, ...words] = command.split(' ');
-    assert.ok(usage.includes(`100x verify ${sub}`), `${line}: the usage lines name 100x verify ${sub}`);
-    for (const flag of words.filter((word) => word.startsWith('--'))) assert.ok(usage.includes(flag), `${line}: the help names ${flag}`);
+    assert.match(usage, new RegExp(`^100x verify ${sub}(?: |$)`, 'm'), `${line}: the usage lines name 100x verify ${sub}`);
+    // The whole option, not the front of a longer one: --line is not named by a usage line that holds --lines.
+    for (const flag of words.filter((word) => word.startsWith('--'))) assert.ok(new RegExp(`(?<![\\w-])${flag}(?![\\w-])`).test(usage), `${line}: the help names ${flag}`);
     assert.match(line, / {2,}\S/, `${line}: says what it does`);
   }
 });
