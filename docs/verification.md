@@ -65,7 +65,7 @@ The measure is a command anyone can rerun. In a copy of the example kept in a pr
 5. **Read the evidence files.** A failing run typed by hand is as easy to write as a real one.
 6. **Run the measure and read every survivor.**
 
-The option names and the command for each step are in [the skill's guide](../skills/100x/references/properties.md). A project keeps the checker it copied, so it meets `values:` and `pinned:` only when it replaces everything below the `// ---- ENGINE.` line of its copy with the one in `skills/100x/assets/property-checker.mjs`. Its old model then fails until each field has a clause, or a sentence that says why not.
+The option names and the command for each step are in [the skill's guide](../skills/100x/references/properties.md). A project keeps the checker it copied, so it meets `values:` and `pinned:` only when it replaces everything below the `// ---- ENGINE.` line of its copy with the one in `skills/100x/assets/property-checker.mjs`. Its old model then fails until each field has a clause, or a sentence that says why not. `100x verify status` names each check file that carries an older engine than the skill ships, with the rows that run on it, and says what the newer engine adds. It is a note, because an old copy keeps checking what it checked.
 
 ### `100x verify mutate`
 
@@ -83,6 +83,8 @@ score     95 of 95 caught of the defects that ran, 100%.
 It copies the project into the temp folder, once for each of `--jobs`, and plants one edit at a time in a copy, so the project's own files are not touched. The edits are the ones a person makes by hand: a comparison turned over, `&&` for `||`, a number off by one, a test dropped from a chain, an `if` that is always true or false, a `throw` deleted or turned into a quiet `return`, and a quoted word swapped for another that the same lines use. It runs the row's command on each copy with a time limit (three times the clean run plus five seconds, `--timeout` to change it) and counts a defect as killed when the command exits non-zero, times out, prints a `FAIL` line, or reports BOUNDED against an `exhaustive` row. It refuses to measure when the command is red on the code as it is.
 
 It writes three things in the project, and only these. The report of every defect goes to `verify/mutation/<id>.txt`. The first defect the check caught becomes `verify/red/<id>.txt`, under a header with the command, the defect, the exit code and a digest of the output, so `status` refuses the file when the command is another one or the output was edited. A line goes to `verify/history.tsv`. `--replace-red` is needed to replace a failing run that someone typed.
+
+`100x verify mutate --all` measures every row of the ledger and writes one more report, `verify/mutation/_all.txt`: a table from the weakest check to the strongest, every survivor of every run, and the rows it could not measure with the reason (a waived row, a row that covers no JavaScript or TypeScript to edit, or a check that is red as it stands). Rows with the same command and the same covered code are one run, and each of them still gets its own report, history line and failing run, so no row rests on a file made for another. It takes `--max`, `--seed`, `--jobs`, `--timeout`, `--min` and `--replace-red` as one row does. It runs the command of every row on copies, so a long ledger takes the sum of those runs, and `--max` and `--jobs` shorten it. The exit code is 1 when a check is red as it stands or a run scores under `--min`.
 
 What it cannot show:
 
@@ -118,11 +120,11 @@ A row is **holds** (green, current, and it has failed once on a planted bug), **
 
 | Command | What it does |
 |---|---|
-| `100x verify status` | state of every row, exit 1 unless all hold |
+| `100x verify status` | state of every row, exit 1 unless all hold. It also names a check file with an older engine than the skill ships |
 | `100x verify cover <path>` | which rule covers this code, or NO RULE |
 | `100x verify gaps` | every code file with no rule and no waiver |
 | `100x verify add`, `run`, `sync` | record a property, run it, move its sync forward |
-| `100x verify mutate` | plant single-edit defects in copies of the covered code, run the property's command on each, and say how many the check noticed. See above |
+| `100x verify mutate` | plant single-edit defects in copies of the covered code, run the property's command on each, and say how many the check noticed. `--all` does it for every row. See above |
 | `100x verify amend`, `retire` | change a promise on purpose, or drop it, with the reason in the log |
 | `100x verify waive` | record that some code has nothing to state, with the reason |
 
