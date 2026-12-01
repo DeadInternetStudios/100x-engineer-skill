@@ -37,6 +37,8 @@ Each one has to be something that can be false. "Money is handled correctly" is 
 
 If the search stops at a limit, it says BOUNDED and decides no liveness line.
 
+To watch it work, run the example the file ships with: `node skills/100x/assets/property-checker.mjs`. It checks a small order workflow, prints one line per check and exits 0. Copy the file, take the `Number.isInteger` test out of the function `pay` in the copy and run the copy. It exits 1 with `FAIL guard:pay`, naming `pay(1.5)`. That was issue 26: the old example never tried a fraction, so it passed.
+
 The checker follows a step that the code accepts against the model, and marks it with a `!`. The invariants then judge what the code really does. A missing guard can open an endless set of those states, such as a payment that may be negative. The checker follows 2000 of them (`MAX_OFF_MODEL`), says BOUNDED, and still fails `guard:<step>` with the value that got through. A long run prints a progress line on stderr every 15 seconds. `PROGRESS_SECONDS` changes that, and 0 turns it off. A limit that is not a number stops the run with exit 2 and says which one, so a typo in `MAX_STATES` cannot turn into a run with no limit.
 
 A postcondition or an invariant that throws is a failed check, and its message names the error. A `pre`, `params`, `init`, `terminal` or liveness test that throws, or a model of the wrong shape, stops the run with exit 2 and says where, since nothing after it could be trusted.
