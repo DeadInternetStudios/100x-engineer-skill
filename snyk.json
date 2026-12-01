@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "Snyk",
-  "message": "pending",
-  "color": "blue",
+  "message": "Warn",
+  "color": "yellow",
   "cacheSeconds": 3600
 }
