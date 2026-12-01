@@ -72,8 +72,8 @@ const model = {
   actions: [
     {
       name: 'pay',
-      params: () => [0, 1, 2, 3, 4], // include values that must be refused
-      pre: (s, amount) => s.status === 'open' && amount >= 1 && s.paid + amount <= s.total,
+      params: () => [-1, 0, 0.5, 1, 1.5, 2, 3, 4], // include values that must be refused
+      pre: (s, amount) => s.status === 'open' && Number.isInteger(amount) && amount >= 1 && s.paid + amount <= s.total,
       apply: pay,
       post: (before, after, amount) => after.paid === before.paid + amount || 'paid must grow by exactly the amount',
     },
