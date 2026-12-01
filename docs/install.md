@@ -65,6 +65,17 @@ gh attestation verify 100x-engineer-skill-<version>.tgz \
 
 It reports where the file came from, and exits with an error when no attestation matches. A file you changed, or one that another repository or workflow built, does not match. The commit is in the attestation: add `--format json` to read the whole verified result.
 
+Since 0.1.4 the release also holds the attestation as a file, `100x-engineer-skill-<version>.intoto.jsonl`. Download it next to the tarball and the command below checks the file against it, still requiring that the release workflow made it.
+
+```bash
+gh attestation verify 100x-engineer-skill-<version>.tgz \
+  --repo DeadInternetStudios/100x-engineer-skill \
+  --signer-workflow DeadInternetStudios/100x-engineer-skill/.github/workflows/release.yml \
+  --bundle 100x-engineer-skill-<version>.intoto.jsonl
+```
+
+The file for 0.1.4 was added to that release after it was published. It is the attestation the workflow made when it built that release, taken with `gh attestation download`.
+
 What it proves: this file was built by that workflow from that commit. What it does not prove: that the code at that commit is safe or reviewed. It is the same provenance claim any other release makes, and the code is public so you can read it. Releases built by hand have none. That is every release up to and including 0.1.3, and for those the command fails, usually with an HTTP 404 error. Use the checksum above.
 
 The workflow builds with `npm pack` and refuses to publish a file whose SHA-256 differs from the one on this page. [SECURITY.md](../SECURITY.md) says what is checked and what is not.

@@ -122,6 +122,9 @@ function problemsOf(name, text) {
     const attest = /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+subject-path:\s*\|\n((?: {12}\S.*\n)+)/.exec(text);
     if (!attest) out.push('release.yml: no attest-build-provenance step with a subject-path');
     else if (!/\*\.tgz/.test(attest[1]) || !/SHA256SUMS/.test(attest[1])) out.push('release.yml: the attestation does not cover the file and SHA256SUMS');
+    if (!/- id: attest\n\s+uses:\s*actions\/attest-build-provenance@/.test(text)) out.push('release.yml: the attestation step has no id, so nothing can publish its bundle');
+    if (!/BUNDLE: \$\{\{ steps\.attest\.outputs\.bundle-path \}\}/.test(text) || !/\.intoto\.jsonl"/.test(text)) out.push('release.yml: the attestation is not copied to a *.intoto.jsonl file');
+    if (!/gh release upload [^\n]*dist\/SHA256SUMS "\$provenance"\n/.test(text)) out.push('release.yml: the *.intoto.jsonl file is not uploaded with the release');
     if (!/npm pack/.test(text) || !/sha256sum/.test(text)) out.push('release.yml: does not build with npm pack and write a checksum');
     if (!/scripts\/release-pin\.mjs/.test(text)) out.push('release.yml: does not compare the build with the install page');
     if (/pull_request_target/.test(text)) out.push('release.yml: runs on pull_request_target');
@@ -156,10 +159,17 @@ test('planted: a tag that moves, a missing attestation and write access at the t
   assert.match(problemsOf('ci.yml', ci.replace(/actions\/checkout@[0-9a-f]{40} # v4\.4\.0/, 'actions/checkout@v4')).join('\n'), /"actions\/checkout@v4" is not pinned/);
   assert.match(problemsOf('ci.yml', ci.replace(/permissions:\n {2}contents: read\n\n/, '')).join('\n'), /no permissions at the top/);
   assert.match(problemsOf('ci.yml', ci.replace('contents: read', 'contents: write')).join('\n'), /grants write/);
-  const noAttest = release.replace(/ {6}- uses: actions\/attest-build-provenance@[\s\S]*?dist\/SHA256SUMS\n/, '');
+  const noAttest = release.replace(/ {6}- id: attest\n {8}uses: actions\/attest-build-provenance@[\s\S]*?dist\/SHA256SUMS\n/, '');
   assert.notEqual(noAttest, release, 'the plant changed the file');
   assert.match(problemsOf('release.yml', noAttest).join('\n'), /no attest-build-provenance step/);
   assert.match(problemsOf('release.yml', release.replace('permissions: {}', 'permissions:\n  contents: write')).join('\n'), /workflow level grants write \(contents\)/);
+  assert.match(problemsOf('release.yml', release.replace('      - id: attest\n', '      - ')).join('\n'), /the attestation step has no id/);
+  const noUpload = release.replace('dist/SHA256SUMS "$provenance"\n', 'dist/SHA256SUMS\n');
+  assert.notEqual(noUpload, release, 'the plant changed the file');
+  assert.match(problemsOf('release.yml', noUpload).join('\n'), /file is not uploaded with the release/);
+  const wrongName = release.replaceAll('.intoto.jsonl', '.json');
+  assert.notEqual(wrongName, release, 'the plant changed the file');
+  assert.match(problemsOf('release.yml', wrongName).join('\n'), /not copied to a \*\.intoto\.jsonl file/);
   assert.match(problemsOf('release.yml', release.replace('dist/SHA256SUMS\n      - name: Publish', 'dist/other\n      - name: Publish')).join('\n'), /does not cover the file and SHA256SUMS/);
   assert.match(problemsOf('release.yml', release.replace('      id-token: write\n', '')).join('\n'), /publish asks for something other than/);
   assert.match(problemsOf('release.yml', `${release}\n# ${'${{ secrets.NPM_TOKEN }}'}\n`).join('\n'), /reads a secret/);
