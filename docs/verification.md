@@ -29,15 +29,17 @@ Each one has to be something that can be false. "Money is handled correctly" is 
 - runs the real function on every allowed case and every refused case. It fails when the code and the spec disagree about when a step may run (the `guard` lines). The model says how a refusal looks: an error (`refuses: 'throw'`), the state back as it was (`'unchanged'`), or either
 - checks each postcondition on every step it finds. A postcondition is one function or a list of clauses
 - asks two questions about the model itself:
-  - `values:<step>` fails when the values a step is tried with leave out a zero, a negative, a fraction or a value past a limit
-  - `pinned:<step>` fails when a step changes a field and every check would still pass with another value in it
+  - `values:<step>` fails when the values a step is tried with leave out a zero, a negative, a fraction or a value past a limit. A value counts in the states where the step can run, because a refusal in a state where nothing is allowed says nothing about the value
+  - `pinned:<step>` fails when a step changes a field and every check would still pass with another value in it. It asks about a sample, not about every value: up to eight others for each field, the neighbours of the one the step made and the numbers and words that the postconditions and the invariants write out. So its pass is `sampled`, and the result says how many values it was asked against
 - reports a deadlock, and any step that was never possible
 - decides each liveness line under a named fairness: every step that stays possible is eventually taken
 - prints the shortest steps to a failure
 
 If the search stops at a limit, it says BOUNDED and decides no liveness line.
 
-The checker follows a step that the code accepts against the model, and marks it with a `!`. The invariants then judge what the code really does. A missing guard can open an endless set of those states, such as a payment that may be negative. The checker follows 2000 of them (`MAX_OFF_MODEL`), says BOUNDED, and still fails `guard:<step>` with the value that got through. A long run prints a progress line on stderr every 15 seconds. `PROGRESS_SECONDS` changes that, and 0 turns it off.
+The checker follows a step that the code accepts against the model, and marks it with a `!`. The invariants then judge what the code really does. A missing guard can open an endless set of those states, such as a payment that may be negative. The checker follows 2000 of them (`MAX_OFF_MODEL`), says BOUNDED, and still fails `guard:<step>` with the value that got through. A long run prints a progress line on stderr every 15 seconds. `PROGRESS_SECONDS` changes that, and 0 turns it off. A limit that is not a number stops the run with exit 2 and says which one, so a typo in `MAX_STATES` cannot turn into a run with no limit.
+
+A postcondition or an invariant that throws is a failed check, and its message names the error. A `pre`, `params`, `init`, `terminal` or liveness test that throws, or a model of the wrong shape, stops the run with exit 2 and says where, since nothing after it could be trusted.
 
 The two questions about the model fail by default, because a gap that nobody sees is the expensive kind. Each has a way out that costs one sentence, and the run prints that sentence with the result as an assumption. The three ways out:
 
@@ -84,9 +86,9 @@ A project keeps the checker it copied. It meets `values:` and `pinned:` only whe
 ### `100x verify mutate`
 
 ```text
-$ 100x verify mutate order --file verify/check.mjs --lines 44-69
+$ 100x verify mutate order --file verify/check.mjs --lines 51-76
 mutate order
-files verify/check.mjs (lines 44 to 69)
+files verify/check.mjs (lines 51 to 76)
 planted 95 edits, every one this command can make here.
 killed    95. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
@@ -94,7 +96,7 @@ invalid   0. The edit left code that does not parse, so it was not run.
 score     95 of 95 caught of the defects that ran, 100%.
 ```
 
-It copies the project into the temp folder, once for each of `--jobs`, and plants one edit at a time in a copy. The tool does not touch the project's own files.
+It copies the project into the temp folder, once for each of `--jobs`, and plants one edit at a time in a copy. The tool does not touch the project's own files. A copy holds the files git lists (the tracked ones and the untracked ones that git does not ignore), with `node_modules` linked. A check that reads a file that git ignores is red in the copy and green in the project, and the refusal names the ignored files that the copy lacks. `--keep` leaves the copies in place and the report says where, so that one defect can be run by hand. Delete that folder afterwards.
 
 The edits are the ones a person makes by hand:
 
@@ -106,7 +108,7 @@ The edits are the ones a person makes by hand:
 - a `throw` deleted or turned into a quiet `return`
 - a quoted word swapped for another that the same lines use
 
-It runs the row's command on each copy with a time limit: three times the clean run plus five seconds, and `--timeout` changes it. A defect counts as killed when the command exits non-zero, times out, prints a `FAIL` line, or reports BOUNDED against an `exhaustive` row. It refuses to measure when the command is red on the code as it is.
+It runs the row's command on each copy with a time limit: three times the clean run plus five seconds, and `--timeout` changes it to any whole number of seconds from 1 to 600. A defect counts as killed when the command exits non-zero, times out, prints a `FAIL` line, or reports BOUNDED against an `exhaustive` row. A defect that was caught only by the timeout counts as caught, as it does in other mutation tools, and the report prints the score without those defects beside the score. `--min` goes by the lower one. It refuses to measure when the command is red on the code as it is.
 
 It prints a line on stderr about every five seconds: the defects run so far, how many are alive, and the seconds since it started. A report with survivors ends with a `next.` line that says what to do with them. The exit code is 0 until you pass `--min`, because only a reader can tell a gap from an equivalent edit.
 
@@ -124,14 +126,14 @@ A failing run that someone typed stays in place unless you pass `--replace-red`.
 - every survivor of every run
 - the rows it could not measure, and why: waived, no JavaScript or TypeScript to edit, or a red check
 
-Rows with the same command and the same covered code are one run. Each of them still gets its own report, history line and failing run, so no row rests on a file made for another. It takes `--max`, `--seed`, `--jobs`, `--timeout`, `--min` and `--replace-red` as one row does. It runs the command of every row on copies, so a long ledger takes the sum of those runs, and `--max` and `--jobs` shorten it. The exit code is 1 when a check is red as it stands or a run scores under `--min`.
+Rows with the same command, the same covered code and the same level are one run. Each of them still gets its own report, history line and failing run, so no row rests on a file made for another. It takes `--max`, `--seed`, `--jobs`, `--timeout`, `--min` and `--replace-red` as one row does. It runs the command of every row on copies, so a long ledger takes the sum of those runs, and `--max` and `--jobs` shorten it. The exit code is 1 when a check is red as it stands or a run scores under `--min`.
 
 What it cannot show:
 
 - **Equivalent defects.** An edit that changes nothing a person could see, such as `>=` for `>` where the two never differ, survives for a good reason. Only a reader can tell a gap from an equivalent, so the report lists every survivor and counts none as a miss.
 - **A sample.** The tool plants at most 300 edits, chosen by `--seed`, and the same seed picks the same ones. A count is about the defects planted and nothing else.
 - **Single edits.** The tool does not measure a defect that needs two edits at once.
-- **A busy machine.** A defect that runs past the time limit counts as caught. On a busy machine that can add to the count, so the report names how many were caught by a timeout. `--timeout` raises the limit.
+- **A busy machine.** A defect that runs past the time limit counts as caught. On a busy machine that can add to the count, so the report names how many were caught by a timeout and what the score is without them, and `--min` goes by that score. `--timeout` raises the limit.
 - **Other languages.** The automatic edits read JavaScript and TypeScript. For any other language, `--edits <file>` takes a list of `{ "file", "find", "replace", "why" }` that you wrote, and the tool runs and counts those.
 - **Whether the model says the right thing.** The measure shows what the check misses in the code. A model that states the wrong promise passes it.
 

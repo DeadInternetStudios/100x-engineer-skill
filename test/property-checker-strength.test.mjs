@@ -363,7 +363,7 @@ const model = {
   assert.deepEqual(json.checks.filter((check) => !check.ok).map((check) => check.name), ['guard:pay', 'values:pay'], 'the forbidden 200 is found, and the values the model tried are still short of zero, a negative and a fraction');
   const detail = (name) => json.checks.find((check) => check.name === name).detail;
   assert.match(detail('values:pay'), /^pay was tried with \[1,2,3,200\] and the list is missing zero, a negative, a fraction/);
-  assert.equal(detail('pinned:pay'), 'paid pinned');
+  assert.match(detail('pinned:pay'), /^paid pinned\. Each was asked against up to \d+ other values, a sample and not a proof/);
   assert.equal(detail('pinned:reset'), 'the step never ran, so no field was asked about', 'reset runs only in a state that the model cannot reach');
   box.cleanup();
 });
@@ -469,7 +469,7 @@ test('pinned:<step> tries one up and one down for a number, lets an invariant pi
   // An invariant that bounds the level says what the postcondition does not, so 3 is noticed and nothing is loose.
   const bounded = run(box, 'bump-bounded', tiny(BUMP('', BOUND)));
   assert.equal(bounded.status, 0, bounded.stdout);
-  assert.match(lineOf(bounded, 'pinned:bump'), /^pass {2}pinned:bump\. level pinned$/);
+  assert.match(lineOf(bounded, 'pinned:bump'), /^pass {2}pinned:bump\. level pinned\. Each was asked against up to 2 other values, a sample and not a proof$/);
 
   // A step that never runs has no transition to ask about, and a step that changes no field has no field to ask about.
   const quiet = run(box, 'bump-quiet', tiny(BUMP(`
@@ -544,6 +544,292 @@ test('a project that copies the new engine under an old model meets the new chec
   assert.match(lineOf(upgraded, 'values:pay'), /pay was tried with \[0,1,2,3,4\] and the list is missing a negative and a fraction/);
   assert.match(lineOf(upgraded, 'pinned:pay'), /nothing says what status is after pay/);
   assert.equal(run(box, 'kept', OLD).status, 0, 'the old engine under the old model is as it was');
+  box.cleanup();
+});
+
+// ---- What a pass says it is, which values count as tried, and what a model that throws gets. ----
+const LEVEL = (post, invariants = '') => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'level',
+  init: () => ({ level: 1 }),
+  terminal: () => true,
+  actions: [{ name: 'bump', pre: (s) => s.level === 1, apply: (s) => (s.level === 1 ? { level: 2 } : refuse('only level 1')), post: ${post} }],
+  invariants: [${invariants}],
+};`;
+const COUNT = (top) => `
+const model = {
+  name: 'count',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === ${top},
+  actions: [{ name: 'inc', pre: (s) => s.n < ${top}, apply: (s) => { if (s.n >= ${top}) throw new Error('top'); return { n: s.n + 1 }; }, post: (before, after) => after.n === before.n + 1 || 'one more' }],
+  invariants: [],
+};`;
+const WORDS = (post) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'words',
+  init: () => ({ status: 'open' }),
+  terminal: () => true,
+  actions: [{ name: 'close', pre: (s) => s.status === 'open', apply: (s) => (s.status === 'open' ? { status: 'closed' } : refuse('only open')), post: ${post} }],
+  invariants: [],
+};`;
+// The same count with a second step that changes another field, so that values of n come again in later states, after the pool is full.
+const COUNT_FLIP = (top) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'countflip',
+  init: () => ({ n: 0, flipped: false }),
+  terminal: (s) => s.n === ${top} && s.flipped,
+  actions: [
+    { name: 'inc', pre: (s) => s.n < ${top}, apply: (s) => (s.n < ${top} ? { ...s, n: s.n + 1 } : refuse('top')), post: (before, after) => after.n === before.n + 1 || 'one more' },
+    { name: 'flip', pre: (s) => !s.flipped, apply: (s) => (!s.flipped ? { ...s, flipped: true } : refuse('once')), post: (before, after) => after.flipped === true || 'flipped' },
+  ],
+  invariants: [],
+};`;
+// A step from 0 to 10 whose postcondition lets a window of differences through. The window is held outside the postcondition, so that no number of it is written
+// out in the postcondition for the checker to find there: a value just below or just above the real one can only be found by asking one off.
+const JUMP = (low, high) => `
+const WINDOW = [${low}, ${high}];
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'jump',
+  init: () => ({ n: 0 }),
+  terminal: () => true,
+  actions: [{ name: 'jump', pre: (s) => s.n === 0, apply: (s) => (s.n === 0 ? { n: 10 } : refuse('only from 0')), post: (before, after) => { const by = after.n - before.n; return (by >= WINDOW[0] && by <= WINDOW[1]) || 'n is off'; } }],
+  invariants: [],
+};`;
+const pinnedDetail = (box, name, model, env = {}) => JSON.parse(run(box, name, tiny(model), { args: ['--json'], env }).stdout).checks.find((check) => check.name.startsWith('pinned:'));
+
+test('pinned is a sample and says so: its level is sampled, its line counts what it asked, and it asks about the numbers and words that the spec writes out', () => {
+  const box = sandbox();
+  const example = JSON.parse(run(box, 'sample-example', NEW, { args: ['--json'] }).stdout);
+  const pinned = example.checks.filter((check) => check.name.startsWith('pinned:'));
+  assert.deepEqual(pinned.map((check) => check.name), ['pinned:pay', 'pinned:ship', 'pinned:deliver', 'pinned:cancel', 'pinned:refund']);
+  assert.deepEqual([...new Set(pinned.map((check) => check.level))], ['sampled'], 'the search is exhaustive and a pinned pass is still not a proof');
+  assert.deepEqual([...new Set(example.checks.filter((check) => !check.name.startsWith('pinned:')).map((check) => check.level))], ['exhaustive'], 'the other lines are what they were');
+  assert.match(lineOf(run(box, 'sample-text', NEW), 'pinned:pay'), /^pass {2}pinned:pay\. paid, status pinned\. Each was asked against up to \d+ other values, a sample and not a proof$/);
+  assert.equal(pinnedDetail(box, 'sample-cut', COUNT(7), { MAX_STATES: '3' }).level, 'bounded', 'a search that stopped at a bound makes every line of it bounded, a pinned one too');
+
+  // The value that a postcondition writes out is asked about, so a postcondition that lets 100 through is found, which the pool of the model alone would miss.
+  const named = run(box, 'sample-named', tiny(LEVEL('(before, after) => after.level === 2 || after.level === 100')));
+  assert.equal(named.status, 1, named.stdout);
+  assert.match(lineOf(named, 'pinned:bump'), /^FAIL {2}pinned:bump\. nothing says what level is after bump: after bump level is 2 and 100 would pass too\./);
+  const byInvariant = run(box, 'sample-invariant', tiny(LEVEL("(before, after) => after.level > before.level || 'level goes up'", "{ name: 'known', holds: (s) => s.level === 1 || s.level === 2 || s.level === 100 || 'unknown level' }")));
+  assert.match(lineOf(byInvariant, 'pinned:bump'), /^FAIL {2}pinned:bump\. nothing says what level is after bump: after bump level is 2 and 100 would pass too\./, 'and so is the one that an invariant writes out');
+  const word = run(box, 'sample-word', tiny(WORDS("(before, after) => after.status === 'closed' || after.status === 'void' || 'closed or void'")));
+  assert.match(lineOf(word, 'pinned:close'), /^FAIL {2}pinned:close\. nothing says what status is after close: after close status is "closed" and "void" would pass too\./, 'words count as much as numbers');
+  const doubled = run(box, 'sample-doubled', tiny(WORDS('(before, after) => after.status === "closed" || after.status === "void" || "closed or void"')));
+  assert.match(lineOf(doubled, 'pinned:close'), /^FAIL {2}pinned:close\. nothing says what status is after close: after close status is "closed" and "void" would pass too\./, 'a word written in double quotes is found as one written in single quotes is');
+  const below = run(box, 'sample-below', tiny(JUMP(9, 10)));
+  assert.match(lineOf(below, 'pinned:jump'), /^FAIL {2}pinned:jump\. nothing says what n is after jump: after jump n is 10 and 9 would pass too\./, 'a value one below the real one is asked about');
+  const above = run(box, 'sample-above', tiny(JUMP(10, 11)));
+  assert.match(lineOf(above, 'pinned:jump'), /^FAIL {2}pinned:jump\. nothing says what n is after jump: after jump n is 10 and 11 would pass too\./, 'and one above it');
+  const exact = run(box, 'sample-exact', tiny(JUMP(10, 10)));
+  assert.equal(exact.status, 0, 'a window of one difference pins the field:\n' + exact.stdout);
+  const sentence = run(box, 'sample-sentence', tiny(WORDS("(before, after) => after.status === 'closed' || 'a closed order has the status closed'")));
+  assert.equal(sentence.status, 0, 'the sentence of a postcondition is a value that is asked about, and it is refused like any other:\n' + sentence.stdout);
+  assert.match(lineOf(sentence, 'pinned:close'), /^pass {2}pinned:close\. status pinned\. Each was asked against up to \d+ other values/);
+
+  // The pool takes 8 values of a field. A model that holds exactly 8 loses none, and one that holds 9 says that it asked with 8.
+  assert.doesNotMatch(pinnedDetail(box, 'sample-eight', COUNT(7)).detail, /holds more values/, 'the values 0 to 7 are eight, and all of them are in the pool');
+  assert.match(pinnedDetail(box, 'sample-nine', COUNT(8)).detail, /^n pinned\. Each was asked against up to 9 other values, a sample and not a proof, and the model holds more values of n than the 8 it was asked with$/);
+  // A value that comes again once the pool is full is a value the pool already holds. Only a value it has not got is one more.
+  assert.doesNotMatch(pinnedDetail(box, 'sample-eight-again', COUNT_FLIP(7)).detail, /holds more values/, 'eight values of n, some of them seen again after the pool filled');
+  assert.match(pinnedDetail(box, 'sample-nine-again', COUNT_FLIP(8)).detail, /holds more values of n than the 8 it was asked with$/);
+  box.cleanup();
+});
+
+// The model allows pay of 1 to 3 while the order is open, and the order closes when 3 are paid. The code has no test for a whole number in it.
+const LIVE = (params) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'live',
+  init: () => ({ status: 'open', paid: 0 }),
+  terminal: () => true,
+  actions: [{
+    name: 'pay',
+    params: ${params},
+    pre: (s, amount) => s.status === 'open' && amount >= 1 && amount <= 3 && s.paid + amount <= 3,
+    apply: (s, amount) => { if (s.status !== 'open') refuse('closed'); if (amount < 1) refuse('positive'); if (s.paid + amount > 3) refuse('too much'); const paid = s.paid + amount; return { status: paid === 3 ? 'closed' : 'open', paid }; },
+    post: [(b, a, amount) => a.paid === b.paid + amount || 'paid grows by the amount', (b, a) => a.status === (a.paid === 3 ? 'closed' : 'open') || 'closed exactly when paid'],
+  }],
+  invariants: [],
+};`;
+const AFTER_LIST = '. A guard against a value nobody tried is never checked, so deleting it would pass. Add the values to params and let pre refuse them, or say why they cannot arrive with leavesOut.';
+
+test('values counts a value only where the step can run, since a fraction offered only where pre refuses everything never reaches the guard', () => {
+  const box = sandbox();
+  const live = (name, params) => run(box, name, tiny(LIVE(params)));
+  // The shape of issue 26 once more: nothing in the code tells a whole number from a fraction, and 0.5 is only offered in closed orders, where the status is what refuses.
+  const closedOnly = live('live-closed-only', "(s) => (s.status === 'open' ? [-1, 0, 1, 4] : [-1, 0, 0.5, 1, 4])");
+  assert.equal(closedOnly.status, 1, closedOnly.stdout);
+  assert.deepEqual(failing(closedOnly), ['values:pay']);
+  assert.equal(lineOf(closedOnly, 'values:pay'), 'FAIL  values:pay. pay was tried with [-1,0,1,4,0.5] and the list is missing a fraction where the step can run (a fraction was tried only in states where pre refuses every value, which asks no guard anything)' + AFTER_LIST);
+  const two = live('live-two-kinds', "(s) => (s.status === 'open' ? [0, 1, 4] : [-1, 0.5])");
+  assert.match(lineOf(two, 'values:pay'), /the list is missing a negative and a fraction where the step can run \(a negative and a fraction were tried only in states where pre refuses every value, which asks no guard anything\)\./);
+  const mixed = live('live-mixed', "(s) => (s.status === 'open' ? [0, 1, 4] : [-1])");
+  assert.match(lineOf(mixed, 'values:pay'), /the list is missing a negative and a fraction where the step can run \(a negative was tried only in states where pre refuses every value, which asks no guard anything\)\./, 'only the kind that was offered somewhere is named as offered in the wrong place');
+  // A value past the most the model allows counts when it is refused where the step can run, and not when it is refused in a closed order.
+  const past = live('live-past', "(s) => (s.status === 'open' ? [-1, 0, 0.5, 1, 2, 3] : [4])");
+  assert.match(lineOf(past, 'values:pay'), /the list is missing a value above 3, the most the model allows\. A guard against/);
+  const above = live('live-above', "(s) => (s.status === 'open' ? [-1, 0, 0.5, 1, 4] : [])");
+  assert.equal(above.status, 0, 'a value is counted in the open order where it is refused, and an empty list in a closed one asks nothing\n' + above.stdout);
+
+  // The kinds can be spread over the states, as long as each is offered in a state where the step can run.
+  assert.equal(live('live-open-only', "(s) => (s.status === 'open' ? [-1, 0, 0.5, 1, 4] : [1])").status, 0);
+  assert.equal(live('live-same', '() => [-1, 0, 0.5, 1, 4]').status, 0, 'one list for every state is the case that was always fine');
+  assert.match(lineOf(live('live-open-only-line', "(s) => (s.status === 'open' ? [-1, 0, 0.5, 1, 4] : [1])"), 'values:pay'), /^pass {2}values:pay\. tried \[-1,0,0\.5,1,4\]$/);
+
+  // A step that can run in no state has no value that was asked of a guard, and says so.
+  const never = run(box, 'live-never', tiny(`
+const model = {
+  name: 'never',
+  init: () => ({ n: 0 }),
+  terminal: () => true,
+  actions: [{ name: 'never', optional: true, params: () => [1, 2], pre: () => false, apply: () => { throw new Error('no'); } }],
+  invariants: [],
+};`));
+  assert.equal(never.status, 0, never.stdout);
+  assert.match(lineOf(never, 'values:never'), /^pass {2}values:never\. tried \[1,2\], but in no state could the step run, so no guard was asked about any of it$/);
+  box.cleanup();
+});
+
+// A model whose pieces can be set one at a time to something that throws or returns the wrong thing.
+const THROWS = (parts = {}) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'throws',
+  init: ${parts.init ?? '() => ({ n: 0 })'},
+  terminal: ${parts.terminal ?? '() => true'},
+  actions: [{ name: 'up', ${parts.params ? `params: ${parts.params}, leavesOut: 'the test needs one value only',` : ''} pre: ${parts.pre ?? '(s) => s.n === 0'}, apply: ${parts.apply ?? "(s) => (s.n === 0 ? { n: 1 } : refuse('only from 0'))"}, post: ${parts.post ?? "(before, after) => after.n === before.n + 1 || 'n goes up'"} }],
+  invariants: [${parts.invariants ?? ''}],${parts.liveness ? `\n  liveness: [${parts.liveness}],` : ''}
+};`;
+
+// The least value that the step accepts is refused in another state, and nothing below it is tried.
+const TAKE = `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'take',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 2,
+  actions: [{ name: 'take', params: () => [1, 2, 3], pre: (s, by) => s.n < 2 && by === 1 + s.n, apply: (s, by) => (s.n < 2 && by === 1 + s.n ? { n: s.n + 1 } : refuse('not this one')), post: (before, after) => after.n === before.n + 1 || 'one more' }],
+  invariants: [],
+};`;
+
+test('a value below the least that the step accepts is asked for, even when that least one was refused in another state', () => {
+  const box = sandbox();
+  const take = run(box, 'take', tiny(TAKE));
+  assert.equal(take.status, 1, take.stdout);
+  assert.deepEqual(failing(take), ['values:take']);
+  assert.equal(lineOf(take, 'values:take'), 'FAIL  values:take. take was tried with [1,2,3] and the list is missing zero, a negative, a fraction and a value below 1, the least the model allows' + AFTER_LIST);
+  box.cleanup();
+});
+
+test('a function of the model that throws is not a crash: in a check it is that check failing, with the step that led there, and in the definition it is a model that cannot be read', () => {
+  const box = sandbox();
+  const name = (() => { let count = 0; return () => `throws-${(count += 1)}`; })();
+  const go = (parts) => run(box, name(), tiny(THROWS(parts)));
+  const noStack = (result) => assert.doesNotMatch(result.stderr, /\n\s+at /, 'no stack of the checker is printed:\n' + result.stderr);
+
+  // In a check of a state the run reached.
+  const post = go({ post: "() => { throw new Error('post boom'); }" });
+  assert.equal(post.status, 1, post.stdout + post.stderr);
+  assert.deepEqual(failing(post), ['post:up']);
+  assert.equal(lineOf(post, 'post:up'), 'FAIL  post:up. it threw: post boom. Steps: up.');
+  noStack(post);
+  assert.equal(lineOf(go({ post: "() => { throw 'a plain string'; }" }), 'post:up'), 'FAIL  post:up. it threw: a plain string. Steps: up.', 'what is thrown need not be an error');
+  assert.equal(lineOf(go({ apply: "() => { throw 'a plain string'; }" }), 'guard:up'), 'FAIL  guard:up. the model allows up but the implementation refused it: a plain string. Steps: up.', 'a step the model allows and the code refuses says what the code said, whatever it threw');
+  // A postcondition may be a list of clauses. A clause that holds does not end the list, the first that does not hold is the answer, a throw in it included, and the ones after it are not run.
+  assert.equal(lineOf(go({ post: "[() => true, () => { throw new Error('second boom'); }]" }), 'post:up'), 'FAIL  post:up. it threw: second boom. Steps: up.');
+  assert.equal(lineOf(go({ post: "[() => 'the first says no', () => { throw new Error('never run'); }]" }), 'post:up'), 'FAIL  post:up. the first says no. Steps: up.');
+  const invariant = go({ invariants: "{ name: 'boom', holds: () => { throw new Error('inv boom'); } }" });
+  assert.equal(invariant.status, 1, invariant.stdout + invariant.stderr);
+  assert.equal(lineOf(invariant, 'inv:boom'), 'FAIL  inv:boom. it threw: inv boom (and 1 more).', 'the first state is the start, and the second is the one after the step');
+  noStack(invariant);
+
+  // A step that hands back nothing has made no state, and the run goes on to say so, once, as the failure of the step.
+  const nothing = go({ apply: "(s) => { if (s.n !== 0) refuse('only from 0'); }" });
+  assert.equal(nothing.status, 1, nothing.stdout + nothing.stderr);
+  assert.deepEqual(failing(nothing), ['post:up'], 'the step was possible, so coverage has nothing to add');
+  assert.equal(lineOf(nothing, 'post:up'), 'FAIL  post:up. up returned undefined, and that is not a state (an object with fields). Steps: up.');
+  assert.equal(lineOf(go({ apply: '(s) => (s.n === 0 ? null : refuse("only from 0"))' }), 'post:up'), 'FAIL  post:up. up returned null, and that is not a state (an object with fields). Steps: up.');
+  assert.equal(lineOf(go({ apply: '(s) => (s.n === 0 ? [1] : refuse("only from 0"))' }), 'post:up'), 'FAIL  post:up. up returned [1], and that is not a state (an object with fields). Steps: up.', 'a list is not an object with fields either');
+  assert.equal(lineOf(go({ apply: '(s) => { if (s.n === 0) return { n: 1 }; }' }), 'guard:up'), 'FAIL  guard:up. the model forbids up but the implementation returned undefined instead of refusing it, and that is not a state. Steps: up, up.');
+  const numbers = run(box, 'throws-numbers', tiny(`
+const model = {
+  name: 'numbers',
+  init: () => 0,
+  terminal: () => true,
+  actions: [{ name: 'up', pre: (s) => s === 0, apply: (s) => { if (s !== 0) throw new Error('only from 0'); } }],
+  invariants: [],
+};`));
+  assert.equal(lineOf(numbers, 'post:up'), 'FAIL  post:up. up returned undefined, and that is not a state. Steps: up.', 'a model of numbers asks for no fields, and undefined is still no state');
+
+  // In the definition of the model. Nothing is said about the model, because nothing was explored.
+  const unreadable = [
+    [{ pre: "() => { throw new Error('pre boom'); }" }, 'the step up: pre threw on {"n":0}: pre boom'],
+    [{ params: '() => [1]', pre: "(s, by) => { if (by === 1) throw new Error('pre boom'); return false; }" }, 'the step up: pre threw on {"n":0} with 1: pre boom'],
+    [{ params: "() => { throw new Error('params boom'); }" }, 'the step up: params threw on {"n":0}: params boom'],
+    [{ params: '() => 5' }, 'the step up: params returns a list of values, and it returned 5 on {"n":0}'],
+    [{ init: "() => { throw new Error('init boom'); }" }, 'init threw: init boom'],
+    [{ pre: '() => false', terminal: "() => { throw new Error('terminal boom'); }" }, 'terminal threw on {"n":0}: terminal boom'],
+    [{ liveness: "{ name: 'reach', from: () => true, to: () => { throw new Error('to boom'); } }" }, 'the liveness property reach: to threw on {"n":0}: to boom'],
+    [{ liveness: "{ name: 'reach', from: () => { throw new Error('from boom'); }, to: () => false }" }, 'the liveness property reach: from threw on {"n":0}: from boom'],
+  ];
+  for (const [parts, message] of unreadable) {
+    const result = go(parts);
+    assert.equal(result.status, 2, message + '\n' + result.stdout + result.stderr);
+    assert.equal(result.stderr, `The model cannot be read.\n  ${message}\n`);
+    assert.equal(result.stdout, '', 'nothing was explored, so nothing is said about the model');
+  }
+  for (const [what, init] of [['a BigInt', '() => ({ n: 0n })'], ['a circle', '() => { const a = { n: 0 }; a.self = a; return a; }']]) {
+    const result = go({ init });
+    assert.equal(result.status, 2, what + '\n' + result.stdout + result.stderr);
+    assert.match(result.stderr, /^The model cannot be read\.\n {2}a state or a value is not plain JSON data, and states are compared as text: /, what);
+    noStack(result);
+  }
+  box.cleanup();
+});
+
+test('a limit that is not a whole number stops the run with its name and what was given, and a value that is allowed still works', () => {
+  const box = sandbox();
+  const settings = (env) => run(box, 'settings', NEW, { env });
+  const refused = [
+    [{ MAX_STATES: 'abc' }, ['MAX_STATES is a whole number from 1, and it is "abc"']],
+    [{ MAX_STATES: '-5' }, ['MAX_STATES is a whole number from 1, and it is "-5"']],
+    [{ MAX_STATES: '0' }, ['MAX_STATES is a whole number from 1, and it is "0"']],
+    [{ MAX_STATES: '' }, ['MAX_STATES is a whole number from 1, and it is ""']],
+    [{ MAX_STATES: '2.5' }, ['MAX_STATES is a whole number from 1, and it is "2.5"']],
+    [{ MAX_DEPTH: 'abc' }, ['MAX_DEPTH is a whole number from 0, and it is "abc"']],
+    [{ MAX_DEPTH: '-1' }, ['MAX_DEPTH is a whole number from 0, and it is "-1"']],
+    [{ MAX_PINS: '0' }, ['MAX_PINS is a whole number from 1, and it is "0"']],
+    [{ MAX_PINS: 'x' }, ['MAX_PINS is a whole number from 1, and it is "x"']],
+    [{ MAX_OFF_MODEL: '0' }, ['MAX_OFF_MODEL is a whole number from 1, and it is "0"']],
+    [{ PROGRESS_SECONDS: 'abc' }, ['PROGRESS_SECONDS is a number from 0, and it is "abc"']],
+    [{ PROGRESS_SECONDS: '-1' }, ['PROGRESS_SECONDS is a number from 0, and it is "-1"']],
+    // Nothing, and a gap, are not 0 although Number() reads them so; a fraction is no count of states; infinity is no number of seconds.
+    [{ PROGRESS_SECONDS: '' }, ['PROGRESS_SECONDS is a number from 0, and it is ""']],
+    [{ PROGRESS_SECONDS: '  ' }, ['PROGRESS_SECONDS is a number from 0, and it is "  "']],
+    [{ PROGRESS_SECONDS: 'Infinity' }, ['PROGRESS_SECONDS is a number from 0, and it is "Infinity"']],
+    [{ MAX_PINS: '2.5' }, ['MAX_PINS is a whole number from 1, and it is "2.5"']],
+    [{ MAX_OFF_MODEL: '1e400' }, ['MAX_OFF_MODEL is a whole number from 1, and it is "1e400"']],
+    [{ MAX_STATES: 'a', MAX_PINS: 'b' }, ['MAX_STATES is a whole number from 1, and it is "a"', 'MAX_PINS is a whole number from 1, and it is "b"']],
+  ];
+  for (const [env, lines] of refused) {
+    const result = settings(env);
+    assert.equal(result.status, 2, JSON.stringify(env) + '\n' + result.stdout + result.stderr);
+    assert.equal(result.stderr, `The settings cannot be read.\n${lines.map((line) => `  ${line}\n`).join('')}`, JSON.stringify(env));
+    assert.equal(result.stdout, '', 'nothing was explored');
+  }
+  for (const env of [{ MAX_DEPTH: '0' }, { MAX_DEPTH: 'Infinity' }, { MAX_STATES: 'Infinity' }, { MAX_STATES: '50' }, { MAX_PINS: '1' }, { MAX_OFF_MODEL: '1' }, { PROGRESS_SECONDS: '0.5' }, { PROGRESS_SECONDS: '0' }]) {
+    const result = settings(env);
+    assert.ok(result.status === 0 || result.status === 1, JSON.stringify(env) + ' is a setting: ' + result.stderr);
+    assert.match(result.stdout, /^Model order workflow/, JSON.stringify(env));
+  }
+  // The bound that a typo used to switch off is a bound again: MAX_STATES=50 stops an endless search and says so, where "abc" used to run until it was killed.
+  const endless = run(box, 'settings-endless', swap(NEW, GUARD, ''), { env: { MAX_STATES: '50' } });
+  assert.match(endless.stdout, /^BOUNDED\. The exploration stopped at 50 states\./m);
   box.cleanup();
 });
 

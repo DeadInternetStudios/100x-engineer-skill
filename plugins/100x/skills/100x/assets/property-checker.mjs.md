@@ -13,12 +13,14 @@ The Claude plugin ships this script as Markdown, because the directory takes no 
 //   MAX_PINS=2000 is how many transitions of each step the pinned check asks about.
 //   MAX_OFF_MODEL=2000 is how many states it follows after the code accepts a step the model forbids.
 //   PROGRESS_SECONDS=15 is how often a long run says on stderr that it is still going. 0 turns that off.
+//   A limit that is not a whole number (seconds for PROGRESS_SECONDS) stops the run with exit 2, and says which one.
 //
 // The six kinds of property, and where each one goes in the model.
 //   state          init() and the shape of the state. Plain JSON data only, because states are compared as text.
 //   transitions    actions[]. Each has pre (when it may run), apply (the project's own function, pure) and params (values to try).
 //                  The values in params are part of the spec: a guard is only checked against a value somebody tried.
 //                  Try zero, a negative, a fraction and a value past each limit. The values:<step> check fails when they are missing.
+//                  A value counts where the step can run. In a state where pre refuses every value, a refusal says nothing about the value.
 //   preconditions  action.pre. The checker runs the real apply on every state and every parameter. It must accept when
 //                  pre says yes and refuse when pre says no. How a refusal looks is yours to say with refuses, on the action
 //                  or on the model: 'throw' (an error is raised), 'unchanged' (the state comes back as it was), or leave it out
@@ -27,7 +29,8 @@ The Claude plugin ships this script as Markdown, because the directory takes no 
 //                  MAX_OFF_MODEL of them and then says BOUNDED.
 //   postconditions action.post(before, after, param), one function or a list of clauses. Checked on every transition that the
 //                  exploration finds. Write one clause for each field the step changes. The pinned:<step> check fails when a
-//                  changed field could take another value and every postcondition and invariant would still pass.
+//                  changed field could take another value and every postcondition and invariant would still pass. It asks about
+//                  a sample of values, so a pass is sampled, and not a proof (see below).
 //                  free: { field: 'why' } leaves a field out, and pinned: 'why' leaves the check out. Both need a sentence.
 //   invariants     invariants[]. Checked on every reachable state.
 //   liveness       liveness[]. "From any state where from holds, a state where to holds is reached". It is decided under
@@ -40,6 +43,10 @@ The Claude plugin ships this script as Markdown, because the directory takes no 
 //                (the parameter values you listed and the state size you chose).
 //   bounded      the exploration stopped at MAX_STATES, MAX_DEPTH or MAX_OFF_MODEL. A pass means no violation was found in
 //                what was visited. It is not a proof, and every liveness line says "not decided".
+//   sampled      the check asks about values it chose, and not about all of them. pinned:<step> puts in place of what a step made at
+//                most 8 of the field's values elsewhere in the model, one up and one down for a number, and the numbers and words that
+//                the step's postconditions and the invariants write out. A pass says that none of those got through. A value that is
+//                in none of those places is not asked.
 // The model is a claim about the software. The proof covers the model, and the checks named guard and post tie the real
 // functions to it. Say in the assumptions what the model leaves out.
 const num = (value, fallback) => (value === undefined ? fallback : Number(value));
@@ -148,9 +155,27 @@ const model = {
 // To upgrade, replace everything below the ENGINE line and keep the implementation and the model. Nothing here needs a line above it
 // except MAX_STATES and MAX_DEPTH, which every engine has read from there.
 const ENGINE_VERSION = 2;
-const MAX_PINS = Number(process.env.MAX_PINS) || 2000; // how many transitions of one step the pinned check asks about
-const MAX_OFF_MODEL = Number(process.env.MAX_OFF_MODEL) || 2000; // how many states are followed after the code accepts a step the model forbids
-const PROGRESS_SECONDS = process.env.PROGRESS_SECONDS === undefined ? 15 : Number(process.env.PROGRESS_SECONDS) || 0; // 0 is off
+// A limit is a whole number, or the run is refused with the name of the limit and what was given. A typo must not switch a bound off, and a
+// 0 must not quietly become another number. Infinity is the one way to say that there is no limit.
+const settingProblems = [];
+const setting = (name, fallback, least, whole = true) => {
+  const text = process.env[name];
+  if (text === undefined) return fallback;
+  const value = Number(text);
+  if (text.trim() !== '' && (whole ? Number.isInteger(value) : Number.isFinite(value)) && value >= least) return value;
+  settingProblems.push(`${name} is ${whole ? 'a whole number' : 'a number'} from ${least}, and it is ${JSON.stringify(text)}`);
+  return fallback;
+};
+for (const [name, value, least] of [['MAX_STATES', MAX_STATES, 1], ['MAX_DEPTH', MAX_DEPTH, 0]]) {
+  if (process.env[name] !== undefined && value !== Infinity && !(Number.isInteger(value) && value >= least)) settingProblems.push(`${name} is a whole number from ${least}, and it is ${JSON.stringify(process.env[name])}`);
+}
+const MAX_PINS = setting('MAX_PINS', 2000, 1); // how many transitions of one step the pinned check asks about
+const MAX_OFF_MODEL = setting('MAX_OFF_MODEL', 2000, 1); // how many states are followed after the code accepts a step the model forbids
+const PROGRESS_SECONDS = setting('PROGRESS_SECONDS', 15, 0, false); // 0 is off
+if (settingProblems.length) {
+  console.error(`The settings cannot be read.\n${settingProblems.map((problem) => `  ${problem}`).join('\n')}`);
+  process.exit(2);
+}
 const startedAt = Date.now();
 let lastSaid = startedAt;
 // A long run says that it is alive, on stderr so the answer on stdout stays clean. The explorer is one synchronous loop, so it asks the clock itself.
@@ -161,15 +186,35 @@ function progress(what) {
   lastSaid = now;
   process.stderr.write(`still going after ${Math.round((now - startedAt) / 1000)} s: ${what()}\n`);
 }
-const canon = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
-  ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
-  : item));
+// A model that cannot be run is refused with a sentence and exit 2, before anything is said about it.
+const cannotRead = (what) => { console.error(`The model cannot be read.\n  ${what}`); process.exit(2); };
+const why = (error) => (error instanceof Error ? error.message : String(error));
+const canon = (value) => {
+  try {
+    return JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
+      : item));
+  } catch (error) {
+    return cannotRead(`a state or a value is not plain JSON data, and states are compared as text: ${why(error)}`);
+  }
+};
 const say = (value) => { const text = JSON.stringify(value) ?? String(value); return text.length > 150 ? `${text.slice(0, 147)}...` : text; };
 const labelOf = (action, param) => (param === undefined ? action.name : `${action.name}(${JSON.stringify(param)})`);
 const english = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
 const verdict = (value) => (value === true || value === undefined ? null : typeof value === 'string' ? value : 'it is false');
+// The model's own functions can throw. In a check of a state the run reached, a throw is that check failing, as a sentence with the step that led there.
+// In the definition of the model (init, params, pre, terminal, a liveness test) it is a model that cannot be read, and nothing is said about it.
+const thrown = (error) => `it threw: ${why(error)}`;
 // A postcondition is one function or a list of clauses. The first clause that does not hold is the answer, as its sentence.
-const firstBad = (post, ...args) => { for (const clause of [post ?? []].flat()) { const bad = verdict(clause(...args)); if (bad) return bad; } return null; };
+const firstBad = (post, ...args) => {
+  for (const clause of [post ?? []].flat()) {
+    let bad;
+    try { bad = verdict(clause(...args)); } catch (error) { bad = thrown(error); }
+    if (bad) return bad;
+  }
+  return null;
+};
+const invariantBad = (invariant, state) => { try { return verdict(invariant.holds(state)); } catch (error) { return thrown(error); } };
 const reasoned = (value) => typeof value === 'string' && value.trim().length >= 12;
 
 // A model that cannot be read is refused before anything is explored. An opt-out is a sentence with a reason, never a bare false.
@@ -236,11 +281,14 @@ function discover(state, from, label) {
   return index;
 }
 
-const initial = model.init();
+let initial;
+try { initial = model.init(); } catch (error) { cannotRead(`init threw: ${why(error)}`); }
 const startStates = Array.isArray(initial) ? initial : [initial];
 for (const state of startStates) discover(state, null, null);
 // The pinned check asks about fields, so it needs states that have them.
 const fielded = startStates.every((state) => Boolean(state) && typeof state === 'object' && !Array.isArray(state));
+// A step that hands back nothing, or a thing that is not a state, has not made a state. It is reported, and no state is followed from it.
+const isState = (value) => value !== undefined && (!fielded || (value !== null && typeof value === 'object' && !Array.isArray(value)));
 for (const invariant of model.invariants ?? []) register('inv:' + invariant.name);
 for (const action of model.actions) {
   register('guard:' + action.name);
@@ -253,17 +301,21 @@ register('deadlock');
 register('coverage');
 const fired = new Set();
 const terminal = model.terminal ?? (() => false);
+const stops = (state) => { try { return Boolean(terminal(state)); } catch (error) { return cannotRead(`terminal threw on ${say(state)}: ${why(error)}`); } };
 
-// Two notebooks the loop fills for the checks that run after it. tried: which values each step was run with, and whether pre
-// accepted or refused them. kept: some of the transitions each step made, the state before it, the value and the state after it.
+// Two notebooks the loop fills for the checks that run after it. tried: which values each step was run with, whether pre accepted them, and whether
+// they were refused where the step could run (live: pre said yes to some value of the list in that state). A value refused in a state where pre refuses
+// every value was refused because of the state, and says nothing about the value. kept: some of the transitions each step made, the state before it,
+// the value and the state after it.
 const tried = new Map();
 const kept = new Map();
-const noteTried = (action, param, allowed) => {
+const noteTried = (action, param, allowed, live) => {
   const book = tried.get(action.name) ?? new Map();
   tried.set(action.name, book);
   const key = canon(param);
-  const row = book.get(key) ?? { value: param, allowed: false, refused: false };
-  if (allowed) row.allowed = true; else row.refused = true;
+  const row = book.get(key) ?? { value: param, allowed: false, refused: false, live: false };
+  if (allowed) row.allowed = true; else if (live) row.refused = true;
+  if (live) row.live = true;
   book.set(key, row);
 };
 const keep = (action, at, param, next) => {
@@ -280,26 +332,42 @@ for (let i = 0; i < states.length; i += 1) {
   for (const invariant of model.invariants ?? []) {
     const entry = register('inv:' + invariant.name);
     entry.count += 1;
-    const bad = verdict(invariant.holds(state));
+    const bad = invariantBad(invariant, state);
     if (bad) fail('inv:' + invariant.name, bad, i);
   }
   if (depths[i] >= MAX_DEPTH) { truncated = true; stoppedBy.add('depth'); continue; }
   let enabledCount = 0;
   for (const action of model.actions) {
     const guard = register('guard:' + action.name);
-    for (const param of action.params ? action.params(state) : [undefined]) {
+    let list = [undefined];
+    if (action.params) {
+      try { list = action.params(state); } catch (error) { cannotRead(`the step ${action.name}: params threw on ${say(state)}: ${why(error)}`); }
+      if (!Array.isArray(list)) cannotRead(`the step ${action.name}: params returns a list of values, and it returned ${say(list)} on ${say(state)}`);
+    }
+    // pre answers for every value of the list before any of them is run. The step can run in this state when pre says yes to some value (live),
+    // and only then does a refusal of another value say something about that value.
+    const answers = list.map((param) => {
+      try { return Boolean(action.pre(state, param)); } catch (error) { return cannotRead(`the step ${action.name}: pre threw on ${say(state)}${param === undefined ? '' : ` with ${say(param)}`}: ${why(error)}`); }
+    });
+    const live = answers.some(Boolean);
+    for (const [at, param] of list.entries()) {
       const label = labelOf(action, param);
-      const allowed = Boolean(action.pre(state, param));
+      const allowed = answers[at];
       // values and pinned ask about the model's own states. A state that exists only because the code accepted a forbidden step would give
       // them values and transitions the model never meant.
-      if (action.params && !off[i]) noteTried(action, param, allowed);
+      if (action.params && !off[i]) noteTried(action, param, allowed, live);
       if (allowed) {
         enabledCount += 1;
         let next;
         try {
           next = action.apply(state, param);
         } catch (error) {
-          fail('guard:' + action.name, 'the model allows ' + label + ' but the implementation refused it: ' + error.message, i, label);
+          fail('guard:' + action.name, 'the model allows ' + label + ' but the implementation refused it: ' + why(error), i, label);
+          continue;
+        }
+        fired.add(action.name);
+        if (!isState(next)) {
+          fail('post:' + action.name, label + ' returned ' + say(next) + ', and that is not a state' + (fielded ? ' (an object with fields)' : ''), i, label);
           continue;
         }
         guard.count += 1;
@@ -308,7 +376,6 @@ for (let i = 0; i < states.length; i += 1) {
           states[i] = JSON.parse(keys[i]);
           state = states[i];
         }
-        fired.add(action.name);
         const post = register('post:' + action.name);
         post.count += 1;
         const bad = firstBad(action.post, state, next, param);
@@ -337,6 +404,10 @@ for (let i = 0; i < states.length; i += 1) {
           else guard.count += 1;
           continue;
         }
+        if (!isState(applied)) {
+          fail('guard:' + action.name, 'the model forbids ' + label + ' but the implementation returned ' + say(applied) + ' instead of refusing it, and that is not a state', i, label);
+          continue;
+        }
         if (canon(applied) === keys[i]) {
           if (style === 'throw') fail('guard:' + action.name, 'the model forbids ' + label + ' and expects an error, but the implementation returned the state unchanged', i, label);
           else guard.count += 1;
@@ -350,7 +421,7 @@ for (let i = 0; i < states.length; i += 1) {
       }
     }
   }
-  if (enabledCount === 0 && !terminal(state)) fail('deadlock', 'no step is possible and the model does not call this a stopping point', i);
+  if (enabledCount === 0 && !stops(state)) fail('deadlock', 'no step is possible and the model does not call this a stopping point', i);
 }
 
 const exhaustive = !truncated;
@@ -363,16 +434,23 @@ function checkValues(action) {
   const entry = register('values:' + action.name);
   const rows = [...(tried.get(action.name)?.values() ?? [])];
   if (rows.length === 0) { entry.note = 'no value was tried'; return; }
-  const values = rows.map((row) => row.value);
-  const shown = say(values);
+  const shown = say(rows.map((row) => row.value));
   if (action.leavesOut !== undefined) { entry.note = 'tried ' + shown + '. Some kinds of value are left out on purpose: ' + action.leavesOut; return; }
+  // A value counts where the step can run. In a state where pre refuses every value the refusal comes from the state, so a fraction that was only
+  // offered there never reached the guard that tells a whole number from a fraction.
+  const live = rows.filter((row) => row.live);
+  if (live.length === 0) { entry.note = 'tried ' + shown + ', but in no state could the step run, so no guard was asked about any of it'; return; }
+  const values = live.map((row) => row.value);
   if (!values.every((value) => typeof value === 'number')) { entry.note = 'tried ' + shown + '. They are not all numbers, so zero, a negative and a fraction are not asked for'; return; }
-  const accepted = rows.filter((row) => row.allowed).map((row) => row.value);
-  const refused = rows.filter((row) => row.refused).map((row) => row.value);
+  const accepted = live.filter((row) => row.allowed).map((row) => row.value);
+  const refused = live.filter((row) => row.refused).map((row) => row.value);
   const missing = [];
-  if (!values.includes(0)) missing.push('zero');
-  if (!values.some((value) => value < 0)) missing.push('a negative');
-  if (!values.some((value) => Number.isFinite(value) && !Number.isInteger(value))) missing.push('a fraction');
+  const deadOnly = [];
+  for (const [kind, is] of [['zero', (value) => value === 0], ['a negative', (value) => value < 0], ['a fraction', (value) => Number.isFinite(value) && !Number.isInteger(value)]]) {
+    if (values.some(is)) continue;
+    missing.push(kind);
+    if (rows.some((row) => !row.live && typeof row.value === 'number' && is(row.value))) deadOnly.push(kind);
+  }
   if (accepted.length) {
     const least = Math.min(...accepted);
     const most = Math.max(...accepted);
@@ -380,38 +458,63 @@ function checkValues(action) {
     if (!refused.some((value) => value < least)) missing.push('a value below ' + least + ', the least the model allows');
   }
   if (missing.length) {
-    fail('values:' + action.name, action.name + ' was tried with ' + shown + ' and the list is missing ' + english(missing) + '. A guard against a value nobody tried is never checked, so deleting it would pass. Add the values to params and let pre refuse them, or say why they cannot arrive with leavesOut', null);
+    const only = deadOnly.length ? ' where the step can run (' + english(deadOnly) + (deadOnly.length === 1 ? ' was' : ' were') + ' tried only in states where pre refuses every value, which asks no guard anything)' : '';
+    fail('values:' + action.name, action.name + ' was tried with ' + shown + ' and the list is missing ' + english(missing) + only + '. A guard against a value nobody tried is never checked, so deleting it would pass. Add the values to params and let pre refuse them, or say why they cannot arrive with leavesOut', null);
     return;
   }
   entry.note = 'tried ' + shown;
 }
 
 // pinned:<step>. The value of a field after a step has to be said by a postcondition or an invariant. For every field that a step changed,
-// other values are put in its place, taken from the field's own values elsewhere in the model and one up and one down for a number.
-// If one of them passes every postcondition and every invariant, nothing pins the field, and a defect that sets it wrongly cannot be seen.
+// other values are put in its place: the field's own values elsewhere in the model (at most 8 of them), one up and one down for a number, and
+// the numbers and words that the postconditions of this step and the invariants write out, since a value the spec names is the one most
+// likely to be let through. If one of them passes every postcondition and every invariant, nothing pins the field, and a defect that sets it
+// wrongly cannot be seen. It is a sample: a value that is in none of those places is not asked about.
+const POOL = 8;
 const pool = new Map();
+const poolCut = new Set(); // the fields that have more values in the model than the pool took
 if (fielded) {
   for (const [at, state] of states.entries()) {
     if (off[at]) continue;
     for (const [field, value] of Object.entries(state)) {
       const book = pool.get(field) ?? new Map();
       pool.set(field, book);
-      if (book.size < 8) book.set(canon(value), value);
+      const key = canon(value);
+      if (book.size < POOL) book.set(key, value);
+      else if (!book.has(key)) poolCut.add(field);
     }
   }
 }
-function others(field, actual) {
+const literalsOf = (fn) => {
+  const found = { numbers: [], words: [] };
+  let source;
+  try { source = String(fn); } catch { return found; }
+  for (const match of source.matchAll(/(?<![\w.$])\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w$])/g)) found.numbers.push(Number(match[0]));
+  for (const match of source.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) found.words.push(match[1] ?? match[2]);
+  return found;
+};
+const namedBy = (functions) => {
+  const named = { numbers: new Set(), words: new Set() };
+  for (const fn of functions) {
+    const found = literalsOf(fn);
+    for (const number of found.numbers) named.numbers.add(number);
+    for (const word of found.words) named.words.add(word);
+  }
+  return named;
+};
+const invariantNames = namedBy((model.invariants ?? []).map((invariant) => invariant.holds));
+function others(field, actual, named) {
   const list = new Map(pool.get(field) ?? []);
-  if (typeof actual === 'number' && Number.isFinite(actual)) { list.set(canon(actual + 1), actual + 1); list.set(canon(actual - 1), actual - 1); }
+  const add = (value) => list.set(canon(value), value);
+  if (typeof actual === 'number' && Number.isFinite(actual)) { add(actual + 1); add(actual - 1); for (const number of named.numbers) add(number); for (const number of invariantNames.numbers) add(number); }
+  if (typeof actual === 'string') { for (const word of named.words) add(word); for (const word of invariantNames.words) add(word); }
   list.delete(canon(actual));
   return [...list.values()];
 }
+// A result is noticed when a postcondition of the step or an invariant says no, or throws.
 function noticed(action, before, after, param) {
-  try { if (firstBad(action.post, before, after, param)) return true; } catch { return true; }
-  for (const invariant of model.invariants ?? []) {
-    try { if (verdict(invariant.holds(after))) return true; } catch { return true; }
-  }
-  return false;
+  if (firstBad(action.post, before, after, param)) return true;
+  return (model.invariants ?? []).some((invariant) => invariantBad(invariant, after));
 }
 function checkPinned(action) {
   const entry = register('pinned:' + action.name);
@@ -420,9 +523,11 @@ function checkPinned(action) {
   const book = kept.get(action.name);
   if (!book) { entry.note = 'the step never ran, so no field was asked about'; return; }
   const free = action.free ?? {};
+  const named = namedBy([action.post ?? []].flat());
   const asked = new Set();
   const loose = new Map();
   let rejected = 0;
+  let most = 0; // the most other values any one field was asked about
   let done = 0;
   for (const { at, param, next } of book.list) {
     const before = states[at];
@@ -434,7 +539,9 @@ function checkPinned(action) {
       if (canon(before[field]) === canon(next[field]) || Object.hasOwn(free, field)) continue;
       asked.add(field);
       if (loose.has(field)) continue;
-      for (const other of others(field, next[field])) {
+      const alternatives = others(field, next[field], named);
+      most = Math.max(most, alternatives.length);
+      for (const other of alternatives) {
         if (!noticed(action, before, { ...next, [field]: structuredClone(other) }, param)) {
           loose.set(field, { at, label: labelOf(action, param), was: next[field], other });
           break;
@@ -451,7 +558,10 @@ function checkPinned(action) {
     return;
   }
   const where = book.total > book.list.length ? ' on ' + book.list.length + ' of ' + book.total + ' transitions' : '';
-  entry.note = asked.size ? [...asked].join(', ') + ' pinned' + where : rejected ? 'every transition was already rejected by a postcondition or an invariant, so no field was asked about' : 'the step changes no field';
+  // Said on every pass, because a pass here is a sample. The values of a field that the model holds more of than the pool does are said to be cut.
+  const cut = [...asked].filter((field) => poolCut.has(field));
+  const sample = '. Each was asked against up to ' + most + ' other values, a sample and not a proof' + (cut.length ? ', and the model holds more values of ' + english(cut) + ' than the ' + POOL + ' it was asked with' : '');
+  entry.note = asked.size ? [...asked].join(', ') + ' pinned' + where + sample : rejected ? 'every transition was already rejected by a postcondition or an invariant, so no field was asked about' : 'the step changes no field';
 }
 if (fielded) for (const action of model.actions) checkPinned(action);
 for (const action of model.actions) if (action.params) checkValues(action);
@@ -507,9 +617,13 @@ function checkLiveness(property) {
   const name = 'live:' + property.name;
   const entry = register(name);
   if (!exhaustive) { entry.ok = false; entry.message = 'not decided. The exploration stopped at a bound, so a state that looks stuck may only be unexplored. Raise MAX_STATES and MAX_DEPTH, or shrink the model'; entry.labels = []; entry.at = null; return; }
-  const goal = states.map((state) => Boolean(property.to(state)));
-  const starts = states.map((state, i) => !goal[i] && Boolean(property.from(state)));
-  const count = states.filter((state) => property.from(state)).length;
+  const asked = (which, state) => {
+    try { return Boolean(property[which](state)); } catch (error) { return cannotRead(`the liveness property ${property.name}: ${which} threw on ${say(state)}: ${why(error)}`); }
+  };
+  const goal = states.map((state) => asked('to', state));
+  const from = states.map((state) => asked('from', state));
+  const starts = from.map((isFrom, i) => isFrom && !goal[i]);
+  const count = from.filter(Boolean).length;
   entry.count = count;
   if (count === 0) { entry.ok = false; entry.message = 'vacuous. No reachable state satisfies from, so nothing was checked'; entry.labels = []; entry.at = null; return; }
   const seeds = new Set();
@@ -579,7 +693,9 @@ const describe = (name, entry) => {
   if (name.startsWith('live:')) return 'holds from ' + entry.count + ' states under ' + ((model.liveness.find((p) => 'live:' + p.name === name).fairness ?? 'strong')) + ' fairness, exhaustive';
   return 'ok';
 };
-const checks = [...results].map(([name, entry]) => ({ name, ok: entry.ok, level: name.startsWith('live:') || exhaustive ? level : 'bounded', detail: describe(name, entry) }));
+// pinned asks about a sample of values, so its level is sampled in a search that is exhaustive, and bounded in one that is not.
+const levelOf = (name) => (name.startsWith('live:') ? level : !exhaustive ? 'bounded' : name.startsWith('pinned:') ? 'sampled' : level);
+const checks = [...results].map(([name, entry]) => ({ name, ok: entry.ok, level: levelOf(name), detail: describe(name, entry) }));
 
 // Every opt-out is printed with its reason, next to the assumptions, so a reader sees what the model chose not to be asked.
 const optOuts = [];

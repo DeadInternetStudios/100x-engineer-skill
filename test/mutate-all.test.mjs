@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { groupRows } from '../lib/mutate-all.mjs';
+import { groupRows, needsWork, reportAll } from '../lib/mutate-all.mjs';
 import { readRedRun } from '../lib/verify.mjs';
 import { cli, sandbox, write } from './helpers.mjs';
 import { CHECK, PAY, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
 
-// 100x verify mutate --all: every property of the ledger, one report. Rows with the same command and the same covered code are one run.
+// 100x verify mutate --all: every property of the ledger, one report. Rows with the same command, the same covered code and the same level are one run.
 const TAG = "export function tag(name) {\n  if (typeof name !== 'string' || name.length === 0) throw new Error('a tag needs a name');\n  return '#' + name.toLowerCase();\n}\n";
 const TAG_CHECK = [
   "import { tag } from '../lib/tag.mjs';",
@@ -49,16 +49,56 @@ function many() {
 const lines = (text, pattern) => text.split('\n').filter((line) => pattern.test(line));
 const evidence = (name) => name === 'verify/history.tsv' || name.startsWith('verify/mutation') || name.startsWith('verify/red');
 
-test('properties with the same command and the same covered code are one run, whatever order the code is listed in, and a waived property or one with no command is left out', () => {
+test('properties with the same command, the same covered code and the same level are one run, whatever order the code is listed in, and a waived property or one with no command is left out', () => {
   const rows = [
-    { id: 'a', kind: 'invariant', command: 'node x.mjs', covers: 'lib/b.mjs,lib/a.mjs' },
-    { id: 'b', kind: 'state', command: ' node x.mjs ', covers: './lib/a.mjs,lib/b.mjs' },
-    { id: 'c', kind: 'invariant', command: 'node x.mjs', covers: 'lib/a.mjs' },
-    { id: 'd', kind: 'invariant', command: 'node y.mjs', covers: 'lib/a.mjs,lib/b.mjs' },
-    { id: 'e', kind: 'waived', command: 'node x.mjs', covers: 'lib/a.mjs,lib/b.mjs' },
-    { id: 'f', kind: 'invariant', command: '', covers: 'lib/a.mjs' },
+    { id: 'a', kind: 'invariant', command: 'node x.mjs', covers: 'lib/b.mjs,lib/a.mjs', level: 'sampled' },
+    { id: 'b', kind: 'state', command: ' node x.mjs ', covers: './lib/a.mjs,lib/b.mjs', level: 'sampled' },
+    { id: 'c', kind: 'invariant', command: 'node x.mjs', covers: 'lib/a.mjs', level: 'sampled' },
+    { id: 'd', kind: 'invariant', command: 'node y.mjs', covers: 'lib/a.mjs,lib/b.mjs', level: 'sampled' },
+    { id: 'e', kind: 'waived', command: 'node x.mjs', covers: 'lib/a.mjs,lib/b.mjs', level: 'sampled' },
+    { id: 'f', kind: 'invariant', command: '', covers: 'lib/a.mjs', level: 'sampled' },
+    // The level says what counts as a failing run: at exhaustive a BOUNDED answer fails the property, and at sampled it does not. One run would judge
+    // the defects of the one by the level of the other.
+    { id: 'g', kind: 'invariant', command: 'node x.mjs', covers: 'lib/a.mjs,lib/b.mjs', level: 'exhaustive' },
+    { id: 'h', kind: 'invariant', command: 'node x.mjs', covers: 'lib/b.mjs,lib/a.mjs', level: 'exhaustive' },
   ];
-  assert.deepEqual(groupRows(rows).map((group) => group.map((row) => row.id)), [['a', 'b'], ['c'], ['d']]);
+  assert.deepEqual(groupRows(rows).map((group) => group.map((row) => row.id)), [['a', 'b'], ['c'], ['d'], ['g', 'h']]);
+});
+
+test('a check that only passes because defects ran out of time is listed by the score without them, shown with both, and does not meet a floor by hanging', () => {
+  const result = (id, killed, survived, timedOut) => ({
+    errors: [], id, command: 'node x.mjs', files: ['lib/a.mjs'], lines: null, seed: 1, max: 300, edits: false,
+    possible: killed + survived, planted: killed + survived, killed, survived, invalid: 0, timedOut,
+    score: killed + survived ? killed / (killed + survived) : null,
+    scoreWithoutTimeouts: killed + survived ? (killed - timedOut) / (killed + survived) : null,
+    results: [],
+  });
+  const row = (id) => ({ id, command: 'node x.mjs' });
+  const all = (...runs) => ({ runs: runs.map(([id, ...counts]) => ({ rows: [row(id)], result: result(id, ...counts) })), waived: [], total: runs.length });
+  const mixed = all(['steady', 9, 1, 0], ['hangs', 10, 0, 8]);
+
+  const text = reportAll(mixed);
+  const table = lines(text, /^ *\d+(\.\d)?%.* (hangs|steady)$/);
+  assert.equal(table.length, 2, text);
+  assert.match(table[0], /^ *100% \(20% without 8 that ran out of time\) +10 +0 +10 +hangs$/, 'the check that only hangs is first although it scores 100%, and the table says why');
+  assert.match(table[1], /^ *90% +9 +1 +10 +steady$/, 'a run with no timeout shows its score and nothing else');
+  assert.match(text, /^score {5}10 of 10 caught of the defects that ran, 100%\. Without the 8 that only ran out of time: 2 of 10, 20%\.$/m, 'the run itself says it too');
+
+  const noScore = lines(reportAll(all(['nothing', 0, 0, 0], ['steady', 9, 1, 0])), /^ *(none|\d+(\.\d)?%).* (nothing|steady)$/);
+  assert.equal(noScore.length, 2, noScore.join('\n'));
+  assert.match(noScore[0], /^ *90% +9 +1 +10 +steady$/, 'a run with a score comes before one with none');
+  assert.match(noScore[1], /^ *none +0 +0 +0 +nothing$/, 'a run in which no defect reached the check has no score, and says so in a word');
+
+  assert.equal(needsWork(mixed, 15), false, 'both are over 15 without the timeouts');
+  assert.equal(needsWork(mixed, 30), true, 'the one that hangs is at 20 without them, which is under 30 though it scores 100');
+  assert.equal(needsWork(mixed, null), false, 'with no floor only a red check asks for work');
+  assert.equal(needsWork(all(['steady', 9, 1, 0]), 90), false, 'a score at the floor meets it');
+  assert.equal(needsWork(all(['steady', 9, 1, 0]), 91), true);
+  assert.equal(needsWork(all(['nothing', 0, 0, 0]), 100), false, 'a run in which no defect reached the check misses no floor');
+  const red = { runs: [{ rows: [row('red')], result: { errors: ['the check is red'], reason: 'red' } }], waived: [], total: 1 };
+  assert.equal(needsWork(red), true, 'a check that is red as it stands asks for work with no floor');
+  const bare = { runs: [{ rows: [row('notes')], result: { errors: ['no code to edit'], reason: 'no-code' } }], waived: [], total: 1 };
+  assert.equal(needsWork(bare, 100), false, 'a property with no code to edit does not');
 });
 
 test('--all measures every property, runs each command once, keeps the numbers of mutate on one row, says what it could not measure, and gives each property of a shared run its own report, history line and failing run', () => {
@@ -119,7 +159,7 @@ test('the one report lists the weakest check first, every survivor, what was not
   const out = result.out;
   assert.deepEqual(lines(out.slice(0, out.indexOf('mutate --all')), /^\$ /), ['$ node verify/pay.check.mjs', '$ node verify/tag.check.mjs', '$ node verify/broken.check.mjs'], 'each command is named as it is about to run, and one that never runs is not named');
   assert.match(out, /^mutate --all$/m);
-  assert.match(out, /^3 of 6 properties measured in 2 runs\. Properties with the same command and the same covered code are one run\.$/m);
+  assert.match(out, /^3 of 6 properties measured in 2 runs\. Properties with the same command, the same covered code and the same level are one run\.$/m);
   assert.match(out, /^1 waived property has no code to measure\.$/m);
   assert.match(out, /^2 properties were not measured\. Each is listed below with the reason\.$/m);
   assert.match(result.err, /^measuring 1 of 4: pay-rules, pay-whole$/m);

@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize } from '../lib/mutate.mjs';
+import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize, underFloor } from '../lib/mutate.mjs';
 import { bodyDigest, checkLedger, readLedger, readRedRun, redProof, redRun, verdictOf } from '../lib/verify.mjs';
 import { BIN, cli, ROOT, sandbox, write } from './helpers.mjs';
 import { CHECK, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
@@ -164,6 +164,14 @@ test('a report with no survivor has no next step to give, and one that holds sev
   assert.match(report(clean, { replaced: 'verify/red/order.txt now holds the first defect caught.' }), /\n\nverify\/red\/order\.txt now holds the first defect caught\./);
   assert.doesNotMatch(report(clean), /now holds/);
   assert.doesNotMatch(report(clean), /\n\n\n/, 'the parts of a report are one blank line apart, and a part that is not there leaves no gap');
+  // A defect that only ran out of time counts as caught, as it does elsewhere, and the score says what it would be without it.
+  const slow = { ...clean, planted: 4, killed: 3, survived: 1, timedOut: 2, score: 0.75, scoreWithoutTimeouts: 0.25 };
+  assert.match(report(slow), /^score {5}3 of 4 caught of the defects that ran, 75%\. Without the 2 that only ran out of time: 1 of 4, 25%\.$/m);
+  assert.match(report(slow), /^killed {4}3 \(2 by a timeout\)\. The check failed on a planted defect\.$/m);
+  assert.doesNotMatch(report(clean), /Without the/, 'a run that had no timeout says nothing of them');
+  // The copies a --keep run leaves are named in the report, and a report without them names none.
+  assert.match(report({ ...clean, kept: '/tmp/verify-mutate-abc' }), /\n\nThe copies are kept in \/tmp\/verify-mutate-abc\. Delete that folder when you are done with it\.\n\n/);
+  assert.doesNotMatch(report(clean), /kept in/);
   assert.match(report(clean), /^What this cannot show\./m, 'the limit of a measure is part of the report');
   assert.doesNotMatch(report(clean, { limit: false }), /What this cannot show/, 'and a report that holds several says it once');
 });
@@ -252,8 +260,11 @@ test('readOptions takes the least value of each number, refuses one below it wit
   assert.equal(refused({ max: '0' }), '--max must be a whole number from 1. Got "0".');
   assert.equal(refused({ seed: '-1' }), '--seed must be a whole number from 0. Got "-1".');
   assert.equal(refused({ jobs: '0' }), '--jobs must be a whole number from 1. Got "0".');
-  assert.equal(refused({ timeout: '0' }), '--timeout must be a whole number from 1. Got "0".');
-  assert.equal(refused({ timeout: '2.5' }), '--timeout must be a whole number from 1. Got "2.5".');
+  assert.equal(refused({ timeout: '0' }), '--timeout must be a whole number from 1 to 600. Got "0".');
+  assert.equal(refused({ timeout: '2.5' }), '--timeout must be a whole number from 1 to 600. Got "2.5".');
+  assert.equal(refused({ timeout: '601' }), '--timeout must be a whole number from 1 to 600. Got "601".', 'ten minutes is the most a defect may run, which is what the help says');
+  assert.equal(refused({ timeout: '99999' }), '--timeout must be a whole number from 1 to 600. Got "99999".');
+  assert.equal(readOptions({ timeout: '600' }).plan.timeoutSec, 600, 'and ten minutes itself is allowed');
   assert.equal(refused({ jobs: 'many' }), '--jobs must be a whole number from 1. Got "many".');
   assert.equal(readOptions({ min: '0' }).min, 0);
   assert.equal(readOptions({ min: '100' }).min, 100);
@@ -262,6 +273,7 @@ test('readOptions takes the least value of each number, refuses one below it wit
   assert.equal(refused({ min: '101' }), '--min is a percent from 0 to 100. Got "101".');
   assert.deepEqual(readOptions({ lines: '3-3' }).lines, { from: 3, to: 3 }, 'one line is a range');
   assert.deepEqual(readOptions({ lines: '44-69' }).lines, { from: 44, to: 69 });
+  assert.deepEqual(readOptions({ lines: '1-5' }).lines, { from: 1, to: 5 }, 'the first line of a file is line 1');
   assert.equal(readOptions({}).lines, null);
   for (const bad of ['4-3', '0-3', '3', 'a-b', '3-']) assert.match(refused({ lines: bad }), new RegExp(`^--lines takes two line numbers, like --lines 40-66, the first not after the second\\. Got "${bad}"\\.$`));
 });
@@ -368,7 +380,24 @@ test('it refuses to measure when the check is red as it is, and when it is asked
   refuse(['--lines', '3'], /--lines takes two line numbers.* Got "3"\./);
   refuse(['--max', '0'], /--max must be a whole number from 1\. Got "0"\./);
   refuse(['--jobs', '1.5'], /--jobs must be a whole number from 1\. Got "1\.5"\./);
+  refuse(['--timeout', '601'], /--timeout must be a whole number from 1 to 600\. Got "601"\./);
   refuse(['--min', '150'], /--min is a percent from 0 to 100\. Got "150"\./);
+  // A second word after the property is a mistake, and it is said. Every command that takes one property says it, and the one that plants defects says what to use.
+  const extra = fresh.verify('mutate', 'pay-rules', 'bogus-extra', '--max', '1');
+  assert.equal(extra.code, 1, extra.out);
+  assert.equal(extra.err.trim(), '100x: 100x verify mutate takes one property, and "bogus-extra" came after pay-rules. Name the files to plant defects in with --file <path>. 100x verify --help shows the options.');
+  assert.doesNotMatch(extra.out, /^\$ /m, 'nothing ran');
+  for (const sub of ['run', 'sync', 'amend', 'retire', 'history']) {
+    const said = fresh.verify(sub, 'pay-rules', 'extra', 'words');
+    assert.equal(said.code, 1, sub + '\n' + said.out + said.err);
+    assert.equal(said.err.trim(), `100x: 100x verify ${sub} takes one property, and "extra words" came after pay-rules. 100x verify --help shows the options.`, sub);
+  }
+  // A command that takes any number of words is not held to one, and with --all it is the --all refusal that speaks, since that is where a property id is wrong.
+  const several = fresh.verify('cover', 'lib/pay.mjs', 'lib/other.mjs');
+  assert.doesNotMatch(several.err, /takes one property/, 'cover takes any number of paths');
+  assert.match(several.out, /lib\/pay\.mjs/);
+  assert.match(several.out, /lib\/other\.mjs/);
+  assert.match(fresh.verify('mutate', '--all', 'pay-rules', 'extra').err, /--all measures every property as the ledger covers it, so it takes no property id/);
   refuse(['--lines', '40-50'], /no edit this command knows how to make was found in lib\/pay\.mjs between lines 40 and 50/);
   refuse(['--edits', 'x.json', '--file', 'lib/pay.mjs'], /--edits names its own files and places, so it does not take --file or --lines/);
   refuse(['--edits', 'no-such-edits.json'], /cannot read no-such-edits\.json: there is no such file\. The file holds a list of edits, such as \[\{"file"/);
@@ -401,6 +430,113 @@ test('--min turns a score under the percent into exit 1, and --json says every d
   box.cleanup();
 });
 
+test('a floor is missed when the score without the defects that only ran out of time is under it, and a run that scored nothing misses no floor', () => {
+  const run = (killed, survived, timedOut) => ({ score: killed + survived ? killed / (killed + survived) : null, scoreWithoutTimeouts: killed + survived ? (killed - timedOut) / (killed + survived) : null });
+  assert.equal(underFloor(run(8, 2, 0), 80), false, 'a score that meets the floor exactly meets it');
+  assert.equal(underFloor(run(8, 2, 0), 81), true);
+  assert.equal(underFloor(run(8, 2, 3), 80), true, 'three of the eight only ran out of time, so 5 of 10 is what counts');
+  assert.equal(underFloor(run(8, 2, 3), 50), false);
+  assert.equal(underFloor(run(8, 2, 3), 51), true);
+  assert.equal(underFloor(run(0, 0, 0), 100), false, 'no defect reached the check, so there is nothing under a floor');
+  assert.equal(underFloor(run(8, 2, 3), null), false, 'no floor, no miss');
+  assert.equal(underFloor(run(1, 0, 0), 0), false);
+});
+
+// A check that reads a file that git ignores. In the project it passes, and in a copy of what git lists it cannot.
+const NEEDS_DATA = [
+  "import fs from 'node:fs';",
+  "import { pay } from '../lib/pay.mjs';",
+  "if (!fs.existsSync(new URL('../data.txt', import.meta.url))) { console.log('FAIL  missing data'); process.exitCode = 1; }",
+  "else if (pay({ total: 3, status: 'open', paid: 0 }, 1).paid !== 1) { console.log('FAIL  pay one'); process.exitCode = 1; }",
+  "else console.log('pass  pay');",
+  '',
+].join('\n');
+function gitToy(ignored) {
+  const made = toy({ check: NEEDS_DATA });
+  const git = (...args) => spawnSync('git', args, { cwd: made.box.project, encoding: 'utf8' });
+  assert.equal(git('init', '-q').status, 0);
+  write(path.join(made.box.project, '.gitignore'), ignored.map((name) => name + '\n').join(''));
+  for (const name of ignored) write(path.join(made.box.project, name.replace(/\/$/, '') + (name.endsWith('/') ? '/file.txt' : '')), 'x\n');
+  write(path.join(made.box.project, 'data.txt'), 'x\n');
+  return made;
+}
+
+test('a check that is green in the project and red in the copy is refused with the files that git ignores and the copy lacks, and not with advice that goes in a circle', () => {
+  const one = gitToy(['data.txt']);
+  assert.equal(one.run().code, 0, 'it passes in the project');
+  const refused = one.verify('mutate', 'pay-rules', '--timeout', '30');
+  assert.equal(refused.code, 1, refused.out);
+  assert.match(refused.err, /the check is red on the code as it is \(exit 1\), so there is nothing to measure against\. Fix it first: 100x verify run pay-rules\. Its last lines:\n {4}FAIL {2}missing data\n {2}The copy holds the files git lists, with node_modules linked\. This is in the project and not in the copy, because git ignores it: data\.txt\. A check that reads one of them is red in the copy and green in the project\./);
+  one.box.cleanup();
+
+  // Several are named, five at most, and a folder that is ignored whole is named once, with a slash.
+  const several = gitToy(['data.txt', '.env', 'dist/', 'cache/', 'out.log', 'a.tmp', 'b.tmp']);
+  const many = several.verify('mutate', 'pay-rules', '--timeout', '30');
+  assert.match(many.err, /These are in the project and not in the copy, because git ignores them: [^\n]*\. A check that reads one of them/);
+  const named = /git ignores them: ([^\n]*)\. A check/.exec(many.err)[1];
+  assert.equal(named, '.env, a.tmp, b.tmp, cache/, data.txt and 2 more', 'seven things are ignored, in the order git lists them, and five are named: a folder that is ignored whole is one name with a slash');
+  several.box.cleanup();
+  const five = gitToy(['data.txt', '.env', 'dist/', 'cache/', 'out.log']);
+  assert.match(five.verify('mutate', 'pay-rules', '--timeout', '30').err, /git ignores them: \.env, cache\/, data\.txt, dist\/, out\.log\. A check/, 'five are named whole, with no count after them');
+  five.box.cleanup();
+  const six = gitToy(['data.txt', '.env', 'dist/', 'cache/', 'out.log', 'a.tmp']);
+  assert.match(six.verify('mutate', 'pay-rules', '--timeout', '30').err, /git ignores them: \.env, a\.tmp, cache\/, data\.txt, dist\/ and 1 more\. A check/, 'a sixth is counted and not named');
+  six.box.cleanup();
+
+  // Nothing is said when nothing is left out, and in a folder that is not a git project there is nothing to say.
+  const plain = toy({ check: NEEDS_DATA });
+  const none = plain.verify('mutate', 'pay-rules', '--timeout', '30');
+  assert.match(none.err, /FAIL {2}missing data/);
+  assert.doesNotMatch(none.err, /git ignores/);
+  plain.box.cleanup();
+  const clean = toy({ check: NEEDS_DATA });
+  assert.equal(spawnSync('git', ['init', '-q'], { cwd: clean.box.project }).status, 0);
+  assert.doesNotMatch(clean.verify('mutate', 'pay-rules', '--timeout', '30').err, /git ignores/, 'a git project with nothing ignored has nothing to name');
+  clean.box.cleanup();
+});
+
+test('--keep names the folder of the copies in the report, in the JSON and in a refusal, and without it nothing is named and nothing is left', () => {
+  const { box, verify } = toy();
+  const temp = path.join(box.dir, 'temp');
+  fs.mkdirSync(temp);
+  const env = { ...box.env, TMPDIR: temp, TEMP: temp, TMP: temp };
+  const mutate = (...args) => cli(['verify', '--root', box.project, 'mutate', 'pay-rules', '--max', '2', '--timeout', '30', ...args], { cwd: box.project, env });
+  assert.equal(verify('run').code, 0);
+
+  const kept = mutate('--keep');
+  assert.equal(kept.code, 0, kept.err + kept.out);
+  const folders = fs.readdirSync(temp);
+  assert.equal(folders.length, 1, 'one run leaves one folder: ' + folders);
+  const folder = path.join(temp, folders[0]);
+  assert.deepEqual(fs.readdirSync(folder), ['copy-0'], 'one job makes one copy, and a folder of copies holds nothing else');
+  assert.match(kept.out, new RegExp(`\\n\\nThe copies are kept in ${folder.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}\\. Delete that folder when you are done with it\\.\\n\\n`));
+  assert.equal(fs.readFileSync(path.join(folder, 'copy-0', 'lib', 'pay.mjs'), 'utf8'), fs.readFileSync(path.join(box.project, 'lib', 'pay.mjs'), 'utf8'), 'the copy is the code as it was, with the last defect taken out again');
+  const asJson = JSON.parse(mutate('--keep', '--json').out);
+  assert.equal(asJson.kept, fs.readdirSync(temp).map((name) => path.join(temp, name)).find((name) => name !== folder), '--json names the folder of that run');
+  assert.equal(fs.readdirSync(temp).length, 2);
+
+  const plainRun = mutate();
+  assert.doesNotMatch(plainRun.out, /kept in/);
+  assert.equal(fs.readdirSync(temp).length, 2, 'a run without --keep leaves nothing new');
+  assert.equal('kept' in JSON.parse(mutate('--json').out), false);
+  for (const name of fs.readdirSync(temp)) fs.rmSync(path.join(temp, name), { recursive: true, force: true });
+
+  // A refusal says where the copies are too, since they stay.
+  const red = toy({ check: "console.log('FAIL  pay. it is red as it is');\nprocess.exitCode = 1;\n" });
+  const redTemp = path.join(red.box.dir, 'temp');
+  fs.mkdirSync(redTemp);
+  const refused = cli(['verify', '--root', red.box.project, 'mutate', 'pay-rules', '--keep', '--timeout', '30'], { cwd: red.box.project, env: { ...red.box.env, TMPDIR: redTemp, TEMP: redTemp, TMP: redTemp } });
+  assert.equal(refused.code, 1);
+  const left = fs.readdirSync(redTemp);
+  assert.equal(left.length, 1, 'the copies of a refused run stay when they were asked to');
+  assert.ok(refused.err.includes(`The copies are kept in ${path.join(redTemp, left[0])}. Delete that folder when you are done with it.`), refused.err);
+  const refusedGone = cli(['verify', '--root', red.box.project, 'mutate', 'pay-rules', '--timeout', '30'], { cwd: red.box.project, env: { ...red.box.env, TMPDIR: redTemp, TEMP: redTemp, TMP: redTemp } });
+  assert.doesNotMatch(refusedGone.err, /kept in/);
+  assert.equal(fs.readdirSync(redTemp).length, 1, 'a refused run without --keep leaves nothing new');
+  red.box.cleanup();
+  box.cleanup();
+});
+
 test('a defect that never ends is stopped with everything it started, and no file or process is left behind', () => {
   const box = sandbox();
   const pidFile = path.join(box.dir, 'pid.txt');
@@ -427,13 +563,16 @@ test('a defect that never ends is stopped with everything it started, and no fil
   fs.writeFileSync(path.join(box.dir, 'edits.json'), JSON.stringify([
     { file: 'lib/count.mjs', find: 'i = i + 1', replace: 'i = i - 1', why: 'the loop counts down and never ends' },
     { file: 'lib/count.mjs', find: 'return total;', replace: 'return total + 1;', why: 'one too many' },
+    { file: 'lib/count.mjs', find: 'total += 2', replace: 'total = total + 2', why: 'the same sum written another way' },
+    { file: 'lib/count.mjs', find: 'let total = 0', replace: 'let total = 0.0', why: 'the same zero written another way' },
   ]));
   const started = Date.now();
   const result = cli(['verify', '--root', box.project, 'mutate', 'count-rules', '--edits', path.join(box.dir, 'edits.json'), '--timeout', '8', '--jobs', '2', '--json'], { cwd: box.project, env });
   assert.equal(result.code, 0, result.err + result.out);
   assert.ok(Date.now() - started < 120000, 'the run ended');
   const json = JSON.parse(result.out);
-  assert.deepEqual([json.planted, json.killed, json.survived, json.invalid, json.timedOut], [2, 2, 0, 0, 1]);
+  assert.deepEqual([json.planted, json.killed, json.survived, json.invalid, json.timedOut], [4, 2, 2, 0, 1]);
+  assert.deepEqual([json.score, json.scoreWithoutTimeouts], [0.5, 0.25], 'two of four are caught, and one of those two only ran out of time');
   assert.equal(json.defects[0].status, 'killed');
   assert.match(json.defects[0].how, /^timed out after 8 s/);
   assert.equal(json.defects[0].label, 'edit: the loop counts down and never ends');
@@ -441,7 +580,7 @@ test('a defect that never ends is stopped with everything it started, and no fil
   assert.match(fs.readFileSync(path.join(box.project, 'verify', 'red', 'count-rules.txt'), 'utf8'), /# defect: lib\/count\.mjs:\d+ edit: one too many/);
 
   const pids = fs.readFileSync(pidFile, 'utf8').trim().split('\n').map(Number);
-  assert.ok(pids.length >= 6, 'the unmodified code ran once and each defect ran once, and each started a helper: ' + pids);
+  assert.ok(pids.length >= 10, 'the unmodified code ran once and each of the four defects ran once, and each started a helper: ' + pids);
   for (const pid of pids) assert.throws(() => process.kill(pid, 0), (error) => error.code === 'ESRCH', `process ${pid} is gone, the helper of the defect that never ended too`);
   assert.deepEqual(fs.readdirSync(temp), [], 'no copy is left in the temp folder');
   const after = tree(box.project, { evidence: false });
@@ -499,8 +638,11 @@ test('a run that is interrupted stops what it started and leaves no copy and no 
 test('a measure that cannot be made says why in a word the callers read: the check is red, or there is no code to edit', async () => {
   const red = toy({ check: "console.log('FAIL  pay. it is red as it is');\nprocess.exitCode = 1;\n" });
   const rowOf = ({ box }) => readLedger(box.project)[0];
+  const listening = () => [process.listenerCount('SIGINT'), process.listenerCount('SIGTERM')];
+  const before = listening();
   const asRed = await measure(red.box.project, rowOf(red), { timeoutSec: 60 });
   assert.equal(asRed.reason, 'red');
+  assert.deepEqual(listening(), before, 'a measure that ends, a refusal too, takes back the two listeners it put on the signals, and does not add one to every call');
   assert.match(asRed.errors[0], /^the check is red on the code as it is/);
   red.box.cleanup();
   const none = toy({ covers: 'verify/pay.check.mjs' });

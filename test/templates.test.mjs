@@ -303,7 +303,9 @@ test('the property checker proves the example workflow exhaustively, and says wh
   assert.equal(json.exhaustive, true);
   assert.equal(json.engine, 2);
   assert.deepEqual(json.checks.map((c) => c.name), ['inv:money-in-bounds', 'inv:shipped-means-paid', 'inv:refund-only-after-cancel', 'guard:pay', 'post:pay', 'pinned:pay', 'values:pay', 'guard:ship', 'post:ship', 'pinned:ship', 'guard:deliver', 'post:deliver', 'pinned:deliver', 'guard:cancel', 'post:cancel', 'pinned:cancel', 'guard:refund', 'post:refund', 'pinned:refund', 'pure', 'deadlock', 'coverage', 'live:every-started-order-settles', 'live:a-cancelled-order-is-refunded']);
-  assert.ok(json.checks.every((c) => c.ok && c.level === 'exhaustive'));
+  assert.ok(json.checks.every((c) => c.ok));
+  // pinned asks about a sample of values, so it is sampled although every state was visited. Every other check is exhaustive.
+  assert.deepEqual(json.checks.filter((c) => c.level !== 'exhaustive').map((c) => `${c.name} ${c.level}`), ['pinned:pay sampled', 'pinned:ship sampled', 'pinned:deliver sampled', 'pinned:cancel sampled', 'pinned:refund sampled']);
   assert.ok(json.assumptions.length >= 3);
 });
 
