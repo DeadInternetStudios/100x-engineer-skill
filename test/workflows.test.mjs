@@ -134,7 +134,7 @@ function problemsOf(name, text) {
 }
 
 test('every workflow pins every action to a commit, and holds only the permissions its steps need', () => {
-  assert.deepEqual(files(), ['audit-status.yml', 'ci.yml', 'release.yml', 'scorecard.yml']);
+  assert.deepEqual(files(), ['audit-status.yml', 'ci.yml', 'fuzz.yml', 'release.yml', 'scorecard.yml']);
   for (const name of files()) assert.deepEqual(problemsOf(name, read(name)), [], name);
   for (const name of files()) assert.ok(usesOf(read(name)).length > 0, `${name} uses at least one action, so the pin check has something to read`);
 });
@@ -175,11 +175,12 @@ test('planted: a tag that moves, a missing attestation and write access at the t
   assert.match(problemsOf('release.yml', `${release}\n# ${'${{ secrets.NPM_TOKEN }}'}\n`).join('\n'), /reads a secret/);
 });
 
-test('dependabot keeps the pinned actions current, at most one pull request a week', () => {
+test('dependabot keeps the pinned actions, the fuzz build image and Jazzer.js current, at most one pull request a week each', () => {
   const text = fs.readFileSync(path.join(ROOT, '.github', 'dependabot.yml'), 'utf8');
-  assert.match(text, /package-ecosystem: github-actions/);
-  assert.match(text, /interval: weekly/);
-  assert.match(text, /open-pull-requests-limit: 1/);
+  const ecosystems = [...text.matchAll(/package-ecosystem: (\S+)\n\s+directory: (\S+)/g)].map((hit) => `${hit[1]} ${hit[2]}`);
+  assert.deepEqual(ecosystems, ['github-actions /', 'docker /.clusterfuzzlite', 'npm /.clusterfuzzlite']);
+  assert.equal(text.match(/interval: weekly/g).length, 3);
+  assert.equal(text.match(/open-pull-requests-limit: 1/g).length, 3);
 });
 
 // ---- the pin check the workflow runs before it publishes ----

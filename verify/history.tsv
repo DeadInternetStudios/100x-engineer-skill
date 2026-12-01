@@ -794,3 +794,34 @@ ts	id	event	commit	hash	note	result
 2026-11-30T16:37:35Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	210c4bf	9a7f3e89a049c742	Read evaluate: it now also returns maxPendingDays from the policy. The input is still not changed, and every pair is still judged.	holds
 2026-11-30T16:42:00Z	trust-command-never-says-pass-with-an-open-check	run	f73ab38	e873b1e9e4e5b5ec	exit 0, 0.5 s	holds
 2026-11-30T16:42:01Z	trust-command-never-says-pass-with-an-open-check	sync	f73ab38	e873b1e9e4e5b5ec	Read the trust.mjs diff: shorten now cuts at the last space that leaves most of the row, so no word is cut in half. classify, the headline and the NOT COMPLETE rule are untouched.	holds
+2026-12-01T11:14:29Z	watchdog-gate	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 0.3 s	holds
+2026-12-01T11:14:39Z	watchdog-gate	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 0.3 s	holds
+2026-12-01T11:14:39Z	watchdog-gate	sync	c1ffc6d	afb49f7bf0d48f3e	Read the diff of lib/clock.mjs: parseDeadline now throws a CliError when a span is so long that the date is not a time (it used to return an invalid Date). The watchdog functions this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:39Z	watchdog-record	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 0.3 s	holds
+2026-12-01T11:14:40Z	watchdog-record	sync	c1ffc6d	afb49f7bf0d48f3e	Read the diff of lib/clock.mjs: parseDeadline now throws a CliError when a span is so long that the date is not a time (it used to return an invalid Date). The watchdog functions this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:40Z	watchdog-tick	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 0.4 s	holds
+2026-12-01T11:14:41Z	watchdog-tick	sync	c1ffc6d	afb49f7bf0d48f3e	Read the diff of lib/clock.mjs: parseDeadline now throws a CliError when a span is so long that the date is not a time (it used to return an invalid Date). The watchdog functions this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:41Z	watchdog-pure	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 1.5 s	holds
+2026-12-01T11:14:43Z	watchdog-pure	sync	c1ffc6d	afb49f7bf0d48f3e	Read the diff of lib/clock.mjs: parseDeadline now throws a CliError when a span is so long that the date is not a time (it used to return an invalid Date). The watchdog functions this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:43Z	watchdog-twice	run	c1ffc6d	afb49f7bf0d48f3e	exit 0, 0.2 s	holds
+2026-12-01T11:14:43Z	watchdog-twice	sync	c1ffc6d	afb49f7bf0d48f3e	Read the diff of lib/clock.mjs: parseDeadline now throws a CliError when a span is so long that the date is not a time (it used to return an invalid Date). The watchdog functions this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:43Z	brief-boundary	run	c1ffc6d	0bc765addc4459f8	exit 0, 3.4 s	holds
+2026-12-01T11:14:47Z	brief-boundary	sync	c1ffc6d	0bc765addc4459f8	Read the diff of lib/review.mjs: parseTriage writes the finding id in upper case, so a triage line that says f2 counts for F2. The brief, the markers and the finding detail code this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:47Z	brief-markers	run	c1ffc6d	20675a83c43a7ff3	exit 0, 2 s	holds
+2026-12-01T11:14:49Z	brief-markers	sync	c1ffc6d	20675a83c43a7ff3	Read the diff of lib/review.mjs: parseTriage writes the finding id in upper case, so a triage line that says f2 counts for F2. The brief, the markers and the finding detail code this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:50Z	finding-detail-own	run	c1ffc6d	f7cb6c7070faffdb	exit 0, 0.5 s	holds
+2026-12-01T11:14:50Z	finding-detail-own	sync	c1ffc6d	f7cb6c7070faffdb	Read the diff of lib/review.mjs: parseTriage writes the finding id in upper case, so a triage line that says f2 counts for F2. The brief, the markers and the finding detail code this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:50Z	brief-forged-mark	run	c1ffc6d	6cfc8c90c9c95113	exit 0, 2 s	holds
+2026-12-01T11:14:53Z	brief-forged-mark	sync	c1ffc6d	6cfc8c90c9c95113	Read the diff of lib/review.mjs: parseTriage writes the finding id in upper case, so a triage line that says f2 counts for F2. The brief, the markers and the finding detail code this row covers are untouched, and the check passed on the changed file.	holds
+2026-12-01T11:14:53Z	release-pin	run	c1ffc6d	ec68c05411e424a5	exit 0, 0.9 s	holds
+2026-12-01T11:14:54Z	release-pin	sync	c1ffc6d	ec68c05411e424a5	Read the diff of .github/workflows/release.yml since the last sync (merged in pull request 31): the attest step got an id, and the publish step copies the attestation bundle to <tarball>.intoto.jsonl and uploads it next to the file and SHA256SUMS. The tag trigger, the pin check, the build job and the permissions are unchanged, and the check passed on the changed file.	holds
+2026-12-01T11:14:54Z	release-dispatch	run	c1ffc6d	fe2057530f08b75e	exit 0, 0.5 s	holds
+2026-12-01T11:14:55Z	release-dispatch	sync	c1ffc6d	fe2057530f08b75e	Read the diff of .github/workflows/release.yml since the last sync (merged in pull request 31): the attest step got an id, and the publish step copies the attestation bundle to <tarball>.intoto.jsonl and uploads it next to the file and SHA256SUMS. The tag trigger, the pin check, the build job and the permissions are unchanged, and the check passed on the changed file.	holds
+2026-12-01T11:16:33Z	skill-frontmatter-keys-own	add	c1ffc6d	b62fabc3889b1cf3	A key in the front matter of a SKILL.md is reported as given twice only when the file holds it twice, whatever names Object.prototype has, and a key named __proto__ stays among the fields	unchecked
+2026-12-01T11:16:34Z	deadline-is-a-time	add	c1ffc6d	d4b29793f8ce003a	parseDeadline answers with a time that exists, or with a CliError that says what to type, and never with a date that is not a date	unchecked
+2026-12-01T11:16:34Z	triage-id-case	add	c1ffc6d	018ab6396906cd83	A triage line counts for the finding it names whatever the case of the F, so f2 and F2 are the same finding	unchecked
+2026-12-01T11:16:34Z	fuzz-targets-hold	add	c1ffc6d	28b28d45721a0eb3	Every fuzz target takes its seeds and the inputs that once broke it without failing, and fails on each of the three bugs it found when that bug is put back	unchecked
+2026-12-01T11:16:34Z	skill-frontmatter-keys-own	run	c1ffc6d	b62fabc3889b1cf3	exit 0, 0.7 s	holds
+2026-12-01T11:16:35Z	deadline-is-a-time	run	c1ffc6d	d4b29793f8ce003a	exit 0, 0.7 s	holds
+2026-12-01T11:16:36Z	triage-id-case	run	c1ffc6d	018ab6396906cd83	exit 0, 0.7 s	holds
+2026-12-01T11:16:37Z	fuzz-targets-hold	run	c1ffc6d	28b28d45721a0eb3	exit 0, 0.7 s	holds

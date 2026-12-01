@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clockStatus, describe, parseDeadline, setClock } from '../lib/clock.mjs';
+import { CliError } from '../lib/errors.mjs';
 import { cli, sandbox } from './helpers.mjs';
 
 const at = (h, m = 0) => new Date(2026, 10, 16, h, m, 0, 0);
@@ -26,6 +27,13 @@ test('a deadline can be typed the way a person says it', () => {
   assert.deepEqual(parseDeadline('07:00', now), new Date(2026, 10, 17, 7, 0, 0, 0), 'a time that has passed today means tomorrow');
   assert.equal(parseDeadline('2026-11-20T09:00:00Z', now).toISOString(), '2026-11-20T09:00:00.000Z');
   for (const bad of ['', 'soon', '25:00', '7', '+x']) assert.throws(() => parseDeadline(bad, now), /Could not read|not a time of day/, bad);
+});
+
+test('a span too long to be a date is refused in words, not turned into an invalid date', () => {
+  const now = at(13, 0);
+  assert.throws(() => parseDeadline('2555555555555552m22m', now), (error) => error instanceof CliError && /too far away to be a deadline/.test(error.message));
+  assert.throws(() => parseDeadline('99999999999999999999 days', now), /too far away to be a deadline/);
+  assert.ok(!Number.isNaN(parseDeadline('52 weeks', now).getTime()));
 });
 
 test('the clock command takes the owner\'s words unchanged, with a fill clock', () => {
