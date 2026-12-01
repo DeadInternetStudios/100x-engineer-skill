@@ -64,6 +64,36 @@ test('issue 26: deleting the whole-number test of pay passes the checker of 0.1.
   box.cleanup();
 });
 
+test('issue 26 the literal way: with the whole guard line deleted the run ends at once with the value that got through, because a missing guard cannot open an endless search', () => {
+  const box = sandbox();
+  const started = Date.now();
+  const gone = run(box, 'new-gone', swap(NEW, GUARD, ''));
+  assert.equal(gone.status, 1, gone.stdout);
+  assert.match(lineOf(gone, 'guard:pay'), /^FAIL {2}guard:pay\. the model forbids pay\(-1\) but the implementation accepted it and changed the state to \{.*"paid":-1/);
+  assert.match(gone.stdout, /^BOUNDED\. The exploration stopped after following 2000 states that exist only because the code accepted a step the model forbids \(MAX_OFF_MODEL\)\. A pass means nothing was found/m);
+  const states = Number(/^Model .*?\. (\d+) states/.exec(gone.stdout)[1]);
+  assert.ok(states < 3000, 'it did not run on to the 200000 state limit, which took minutes: ' + states + ' states, ' + (Date.now() - started) + ' ms');
+  assert.ok(!failing(gone).includes('values:pay'), 'states the code opened by accepting a forbidden step add no value to what the model was tried with');
+  assert.equal(JSON.parse(run(box, 'new-gone-json', swap(NEW, GUARD, ''), { args: ['--json'] }).stdout).stoppedBy.join(), 'off-model', '--json says which limit ended the search');
+  const few = run(box, 'new-gone-few', swap(NEW, GUARD, ''), { env: { MAX_OFF_MODEL: '10' } });
+  assert.match(few.stdout, /after following 10 states/, 'MAX_OFF_MODEL sets how many are followed');
+  assert.ok(Number(/^Model .*?\. (\d+) states/.exec(few.stdout)[1]) < 100);
+  assert.equal(JSON.parse(run(box, 'example-json', NEW, { args: ['--json'] }).stdout).stoppedBy.length, 0, 'a search that ends by itself names no limit');
+  box.cleanup();
+});
+
+test('a long run says on stderr that it is still going, and the answer on stdout is the same with or without those lines', () => {
+  const box = sandbox();
+  const source = swap(NEW, GUARD, '');
+  const talking = run(box, 'talks', source, { env: { PROGRESS_SECONDS: '0.01' } });
+  assert.match(talking.stderr, /^still going after \d+ s: visited \d+ of the \d+ states found so far, \d+ transitions$/m);
+  const silent = run(box, 'silent', source, { env: { PROGRESS_SECONDS: '0' } });
+  assert.equal(silent.stderr, '', 'PROGRESS_SECONDS=0 turns the lines off');
+  assert.equal(talking.stdout, silent.stdout);
+  assert.equal(run(box, 'example', NEW, { env: { PROGRESS_SECONDS: '0' } }).stderr, '');
+  box.cleanup();
+});
+
 test('a refusal that quietly hands the state back fails under refuses throw, and keeps passing for a model that says nothing', () => {
   const box = sandbox();
   const noop = swap(NEW, CLOSED, CLOSED_NOOP);
@@ -257,6 +287,8 @@ test('the guides name only flags, checks and options that exist, and the line ra
   const from = source.findIndex((line) => line.startsWith('// ---- The implementation under test')) + 1;
   const to = source.findIndex((line) => line.startsWith('// ---- The model.'));
   assert.ok(doc.includes(`--lines ${from}-${to}`), `docs/verification.md runs mutate on --lines ${from}-${to}, the implementation block of the example. Update it when the block moves`);
+  assert.ok(doc.includes(`(lines ${from} to ${to})`), 'and its sample report names the same lines');
+  assert.ok(help.includes(`mutate order --lines ${from}-${to} `), `the example in 100x verify --help uses the same lines, ${from}-${to}`);
   assert.ok(doc.includes('| as 0.1.4 shipped it | 95 | 77 | 18,'), 'the first row of the table is the planted test');
   assert.ok(doc.includes('| this version | 95 | 95 | 0 |'), 'and so is the second');
 });

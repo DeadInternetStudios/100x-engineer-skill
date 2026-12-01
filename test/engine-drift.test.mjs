@@ -54,7 +54,8 @@ test('status names a check file with an older engine, with the rows that use it,
   assert.match(said, /^ {2}verify\/old\.check\.mjs {2}engine 1 {2}used by old-rule, old-twin$/m);
   assert.doesNotMatch(status.out, /fresh\.check\.mjs {2}engine/, 'a copy as new as the skill is not named');
   assert.doesNotMatch(status.out, /waived\.check\.mjs {2}engine/, 'a waived file has no property that runs on it');
-  assert.match(status.out, /Engine 2 adds refusal styles \(refuses\), values:<step>, pinned:<step>, and a way out that is a sentence\. To get them, copy/, 'it says what the newer engine adds');
+  assert.match(status.out, /Engine 2 adds refusal styles \(refuses\), values:<step>, pinned:<step>, a way out that is a sentence, a limit on the states a missing guard opens, and a progress line for a long run\. To get them, copy/, 'it says what the newer engine adds');
+  assert.match(status.out, /A big model can take minutes, and the progress lines on stderr say it is still going/, 'and that a long run is not a hang');
   assert.match(status.out, /copy everything below the line that says ENGINE from skills\/100x\/assets\/property-checker\.mjs/, 'and what to do');
 });
 

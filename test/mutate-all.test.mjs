@@ -139,6 +139,10 @@ test('the one report lists the weakest check first, every survivor, what was not
   assert.match(out, /^ {2}notes-rule\. notes-rule covers no JavaScript or TypeScript code/m);
   assert.match(out, /^ {2}broken-rule\. the check is red on the code as it is \(exit 1\), so there is nothing to measure against\. Fix it first: 100x verify run broken-rule\.$/m);
   assert.equal(lines(out, /^What this cannot show\./).length, 1, 'the limits are said once, at the end');
+  assert.match(out, /^next\. Read the survivors, the weakest check first\. For each one that is a gap in the check, add a case that fails with that defect in, then run this again\. --min <percent> makes a score under it exit 1\.$/m);
+  assert.equal(lines(out, /^next\. /).length, 1, 'the next step is said once for the whole report, and not under each run');
+  assert.match(out, /^A property with no code to edit is measured on its own: 100x verify mutate <property> --edits <file>\. --all takes no --edits and no --file\.$/m, 'the way out for a property with no code to edit is named');
+  assert.doesNotMatch(out, /^\s*\d+ of \d+ defects run/m, 'the progress lines go to stderr and not into the report');
   assert.match(out, /\n\nThe whole report is in verify\/mutation\/_all\.txt\.\n$/);
 
   const file = fs.readFileSync(path.join(box.project, 'verify', 'mutation', '_all.txt'), 'utf8');
@@ -176,7 +180,7 @@ test('--all takes no property and none of the options that name one place, and a
   const refuse = (args) => {
     const result = verify('mutate', ...args);
     assert.equal(result.code, 1, args.join(' '));
-    assert.match(result.err, /--all measures every property as the ledger covers it, so it takes no property id and none of --file, --lines, --edits and --keep/, args.join(' '));
+    assert.match(result.err, /--all measures every property as the ledger covers it, so it takes no property id and none of --file, --lines, --edits and --keep\. To use them, name one property: 100x verify mutate <id> --lines 3-9\./, args.join(' '));
   };
   refuse(['pay-rules', '--all']);
   refuse(['--all', '--file', 'lib/pay.mjs']);

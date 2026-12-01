@@ -6,6 +6,8 @@
 //   node property-checker.mjs [--json]
 //   MAX_STATES=500000 MAX_DEPTH=40 node property-checker.mjs
 //   MAX_PINS=2000 is how many transitions of each step the pinned check asks about.
+//   MAX_OFF_MODEL=2000 is how many states it follows after the code accepts a step the model forbids.
+//   PROGRESS_SECONDS=15 is how often a long run says on stderr that it is still going. 0 turns that off.
 //
 // The six kinds of property, and where each one goes in the model.
 //   state          init() and the shape of the state. Plain JSON data only, because states are compared as text.
@@ -16,7 +18,8 @@
 //                  pre says yes and refuse when pre says no. How a refusal looks is yours to say with refuses, on the action
 //                  or on the model: 'throw' (an error is raised), 'unchanged' (the state comes back as it was), or leave it out
 //                  for either. A step the code accepts against the spec is followed too, marked with a !, so the invariants
-//                  judge what the code really does.
+//                  judge what the code really does. A missing guard can open an endless set of states, so it follows at most
+//                  MAX_OFF_MODEL of them and then says BOUNDED.
 //   postconditions action.post(before, after, param), one function or a list of clauses. Checked on every transition that the
 //                  exploration finds. Write one clause for each field the step changes. The pinned:<step> check fails when a
 //                  changed field could take another value and every postcondition and invariant would still pass.
@@ -30,8 +33,8 @@
 // What the checks claim.
 //   exhaustive   every reachable state of the model was visited. A pass is a proof for this model and these bounds
 //                (the parameter values you listed and the state size you chose).
-//   bounded      the exploration stopped at MAX_STATES or MAX_DEPTH. A pass means no violation was found in what was
-//                visited. It is not a proof, and every liveness line says "not decided".
+//   bounded      the exploration stopped at MAX_STATES, MAX_DEPTH or MAX_OFF_MODEL. A pass means no violation was found in
+//                what was visited. It is not a proof, and every liveness line says "not decided".
 // The model is a claim about the software. The proof covers the model, and the checks named guard and post tie the real
 // functions to it. Say in the assumptions what the model leaves out.
 const num = (value, fallback) => (value === undefined ? fallback : Number(value));
@@ -141,6 +144,18 @@ const model = {
 // except MAX_STATES and MAX_DEPTH, which every engine has read from there.
 const ENGINE_VERSION = 2;
 const MAX_PINS = Number(process.env.MAX_PINS) || 2000; // how many transitions of one step the pinned check asks about
+const MAX_OFF_MODEL = Number(process.env.MAX_OFF_MODEL) || 2000; // how many states are followed after the code accepts a step the model forbids
+const PROGRESS_SECONDS = process.env.PROGRESS_SECONDS === undefined ? 15 : Number(process.env.PROGRESS_SECONDS) || 0; // 0 is off
+const startedAt = Date.now();
+let lastSaid = startedAt;
+// A long run says that it is alive, on stderr so the answer on stdout stays clean. The explorer is one synchronous loop, so it asks the clock itself.
+function progress(what) {
+  if (!PROGRESS_SECONDS) return;
+  const now = Date.now();
+  if (now - lastSaid < PROGRESS_SECONDS * 1000) return;
+  lastSaid = now;
+  process.stderr.write(`still going after ${Math.round((now - startedAt) / 1000)} s: ${what()}\n`);
+}
 const canon = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
   : item));
@@ -176,8 +191,11 @@ const depths = [];
 const out = [];
 const parent = [];
 const open = [];
+const off = []; // true for a state that exists only because the code accepted a step the model forbids, or that came from one
 const seen = new Map();
 let truncated = false;
+const stoppedBy = new Set(); // which limit ended the search: states, depth or off-model
+let offCount = 0;
 let transitions = 0;
 
 const results = new Map(); // check name -> { ok, detail, trace, count }
@@ -197,7 +215,11 @@ function discover(state, from, label) {
   const key = canon(state);
   const known = seen.get(key);
   if (known !== undefined) return known;
-  if (states.length >= MAX_STATES) { truncated = true; return -1; }
+  // A guard that is missing can let the code open an endless set of states, such as a payment that may be negative. The ones that come from a
+  // step the model forbids are followed so the invariants judge them, up to MAX_OFF_MODEL, and the search says it was cut there.
+  const outside = (typeof label === 'string' && label.startsWith('!')) || (from !== null && off[from]);
+  if (outside && offCount >= MAX_OFF_MODEL) { truncated = true; stoppedBy.add('off-model'); return -1; }
+  if (states.length >= MAX_STATES) { truncated = true; stoppedBy.add('states'); return -1; }
   const index = states.length;
   seen.set(key, index);
   keys.push(key);
@@ -205,6 +227,8 @@ function discover(state, from, label) {
   depths.push(from === null ? 0 : depths[from] + 1);
   out.push([]);
   open.push(false);
+  off.push(outside);
+  if (outside) offCount += 1;
   parent.push(from === null ? null : [from, label]);
   return index;
 }
@@ -249,20 +273,23 @@ const keep = (action, at, param, next) => {
 
 for (let i = 0; i < states.length; i += 1) {
   let state = states[i];
+  if ((i & 15) === 0) progress(() => 'visited ' + i + ' of the ' + states.length + ' states found so far, ' + transitions + ' transitions');
   for (const invariant of model.invariants ?? []) {
     const entry = register('inv:' + invariant.name);
     entry.count += 1;
     const bad = verdict(invariant.holds(state));
     if (bad) fail('inv:' + invariant.name, bad, i);
   }
-  if (depths[i] >= MAX_DEPTH) { open[i] = true; truncated = true; continue; }
+  if (depths[i] >= MAX_DEPTH) { open[i] = true; truncated = true; stoppedBy.add('depth'); continue; }
   let enabledCount = 0;
   for (const action of model.actions) {
     const guard = register('guard:' + action.name);
     for (const param of action.params ? action.params(state) : [undefined]) {
       const label = labelOf(action, param);
       const allowed = Boolean(action.pre(state, param));
-      if (action.params) noteTried(action, param, allowed);
+      // values and pinned ask about the model's own states. A state that exists only because the code accepted a forbidden step would give
+      // them values and transitions the model never meant.
+      if (action.params && !off[i]) noteTried(action, param, allowed);
       if (allowed) {
         enabledCount += 1;
         let next;
@@ -287,7 +314,7 @@ for (let i = 0; i < states.length; i += 1) {
         transitions += 1;
         if (target === -1) open[i] = true;
         else out[i].push([label, target]);
-        keep(action, i, param, next);
+        if (!off[i]) keep(action, i, param, next);
       } else if (action.refuses !== false) {
         // How the model wants a refusal to look: an error, the state back as it was, or either one.
         const style = refusalOf(action);
@@ -363,7 +390,8 @@ function checkValues(action) {
 // If one of them passes every postcondition and every invariant, nothing pins the field, and a defect that sets it wrongly cannot be seen.
 const pool = new Map();
 if (fielded) {
-  for (const state of states) {
+  for (const [at, state] of states.entries()) {
+    if (off[at]) continue;
     for (const [field, value] of Object.entries(state)) {
       const book = pool.get(field) ?? new Map();
       pool.set(field, book);
@@ -394,8 +422,11 @@ function checkPinned(action) {
   const asked = new Set();
   const loose = new Map();
   let rejected = 0;
+  let done = 0;
   for (const { at, param, next } of book.list) {
     const before = states[at];
+    done += 1;
+    if ((done & 7) === 0) progress(() => 'asking which fields ' + action.name + ' pins, ' + done + ' of ' + book.list.length + ' transitions');
     // A result that a postcondition or an invariant already rejects is reported by that check. Putting another value in it says nothing more.
     if (noticed(action, before, next, param)) { rejected += 1; continue; }
     for (const field of new Set([...Object.keys(before), ...Object.keys(next)])) {
@@ -560,13 +591,18 @@ for (const action of model.actions) {
 }
 const assumptions = [...(model.assumptions ?? []), ...optOuts];
 
+// Which limit ended the search, in words. The first sentence of a bounded search always starts with "The exploration stopped".
+const stoppedText = [];
+if (stoppedBy.has('states') || stoppedBy.has('depth')) stoppedText.push('The exploration stopped at ' + (Number.isFinite(MAX_DEPTH) ? MAX_STATES + ' states or depth ' + MAX_DEPTH : MAX_STATES + ' states') + '.');
+if (stoppedBy.has('off-model')) stoppedText.push((stoppedText.length ? 'It also stopped' : 'The exploration stopped') + ' after following ' + MAX_OFF_MODEL + ' states that exist only because the code accepted a step the model forbids (MAX_OFF_MODEL).');
+
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ model: model.name, engine: ENGINE_VERSION, exhaustive, states: states.length, transitions, depth: deepest, assumptions, checks }, null, 2));
+  console.log(JSON.stringify({ model: model.name, engine: ENGINE_VERSION, exhaustive, stoppedBy: [...stoppedBy], states: states.length, transitions, depth: deepest, assumptions, checks }, null, 2));
 } else {
   console.log('Model ' + model.name + '. ' + states.length + ' states, ' + transitions + ' transitions, deepest path ' + deepest + '.');
   console.log(exhaustive
     ? 'Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.'
-    : 'BOUNDED. The exploration stopped at ' + MAX_STATES + ' states or depth ' + MAX_DEPTH + '. A pass means nothing was found in what was visited, not a proof.');
+    : 'BOUNDED. ' + stoppedText.join(' ') + ' A pass means nothing was found in what was visited, not a proof.');
   for (const line of assumptions) console.log('  assumes ' + line);
   for (const check of checks) console.log((check.ok ? 'pass' : 'FAIL') + '  ' + check.name + '. ' + check.detail);
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { apply, readEdits, sample, say, sitesOf, tokenize } from '../lib/mutate.mjs';
+import { apply, progressWriter, readEdits, report, sample, say, sitesOf, tokenize } from '../lib/mutate.mjs';
 import { bodyDigest, checkLedger, readLedger, readRedRun, redRun, verdictOf } from '../lib/verify.mjs';
 import { cli, ROOT, sandbox, write } from './helpers.mjs';
 import { CHECK, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
@@ -72,6 +72,49 @@ test('every kind of edit is a defect a person makes by hand, and what is not cod
   assert.ok(where.length > 0 && where.every((site) => site.line === 4));
 });
 
+test('a line of code that an edit changes is shown whole up to 100 characters, and a longer one is cut at a space, never inside a word', () => {
+  const message = 'the payment is more than what is still owed on this order, so the order cannot take it and nothing is changed';
+  const inFunction = (statement) => `function pay(state) {\n  ${statement}\n}\n`;
+  const sites = sitesOf(inFunction(`throw new Error('${message}');`)).filter((one) => one.op === 'throw');
+  const deleted = say(sites.find((one) => one.to === ';'));
+  const clipped = deleted.replace(/^throw: delete /, '').replace(/\.\.\.$/, '');
+  const full = `throw new Error('${message}');`;
+  assert.ok(deleted.endsWith('...'), deleted);
+  assert.ok(full.startsWith(clipped) && /\s/.test(full[clipped.length]), 'it stops where a space was, and not inside a word: ' + deleted);
+  assert.ok(clipped.length >= 50 && clipped.length <= 97, 'about a hundred characters of the code are shown, not forty: ' + clipped.length);
+  assert.match(say(sites.find((one) => one.to !== ';')), /\.\.\. becomes return state;$/, 'the end of the edit is still said when the front is cut');
+  const short = sitesOf(inFunction("throw new Error('the order is not open');")).filter((one) => one.op === 'throw' && one.to === ';');
+  assert.equal(say(short[0]), "throw: delete throw new Error('the order is not open');", 'a line of 41 characters is shown whole');
+});
+
+test('a report with no survivor has no next step to give, and one that holds several runs says it once at the end', () => {
+  const clean = { id: 'order', files: ['lib/pay.mjs'], lines: null, seed: 1, max: 300, edits: false, possible: 1, planted: 1, killed: 1, survived: 0, invalid: 0, timedOut: 0, score: 1, results: [{ status: 'killed', file: 'lib/pay.mjs', line: 3, label: 'compare: < becomes <=' }] };
+  const text = report(clean);
+  assert.doesNotMatch(text, /^next\. /m);
+  assert.match(text, /^score {5}1 of 1 caught of the defects that ran, 100%\.$/m);
+  const alive = { ...clean, killed: 0, survived: 1, score: 0, results: [{ status: 'survived', file: 'lib/pay.mjs', line: 3, label: 'compare: < becomes <=' }] };
+  assert.match(report(alive), /^next\. Read each survivor/m);
+  assert.doesNotMatch(report(alive, { next: false }), /^next\. /m, 'a report that holds several runs says it once at the end instead');
+});
+
+test('the progress line says how many defects ran and how many are alive, about every five seconds and once at the end, and not at all for --json', () => {
+  const said = [];
+  const quiet = [];
+  const every = progressWriter({ every: 0, write: (text) => said.push(text) });
+  every({ done: 1, of: 3, alive: 0, seconds: 0.4 });
+  every({ done: 3, of: 3, alive: 2, seconds: 12.6 });
+  assert.deepEqual(said, ['  1 of 3 defects run, 0 alive, 0 s\n', '  3 of 3 defects run, 2 alive, 13 s\n']);
+  const slow = progressWriter({ every: 1e9, write: (text) => quiet.push(text) });
+  slow({ done: 1, of: 3, alive: 0, seconds: 0.4 });
+  slow({ done: 2, of: 3, alive: 1, seconds: 0.8 });
+  assert.deepEqual(quiet, [], 'inside the interval nothing is said');
+  slow({ done: 3, of: 3, alive: 1, seconds: 1.2 });
+  assert.deepEqual(quiet, ['  3 of 3 defects run, 1 alive, 1 s\n'], 'the last line is always said');
+  const none = [];
+  progressWriter({ quiet: true, every: 0, write: (text) => none.push(text) })({ done: 3, of: 3, alive: 0, seconds: 1 });
+  assert.deepEqual(none, []);
+});
+
 test('apply replaces one span, and sample picks the same defects for the same seed, in the order they appear', () => {
   const source = "if (a < b) return 'open';\n";
   const [site] = sitesOf(source).filter((one) => one.op === 'compare');
@@ -100,7 +143,10 @@ test('a list of edits written by hand is read with a sentence for each fault in 
   const good = asks([{ file: 'lib/pay.mjs', find: 'amount < 1', replace: 'amount < 0', why: 'the limit moved' }]);
   assert.deepEqual(good.errors, []);
   assert.deepEqual([good.sites[0].line, good.sites[0].why], [3, 'the limit moved']);
-  assert.match(asks('not json').errors[0], /^cannot read .*edits\.json: it is not JSON \(.+\)\. The file holds a list of edits, such as \[\{"file"/);
+  assert.match(asks('not json').errors[0], /^cannot read .*edits\.json: it is not JSON\. The file holds a list of edits, such as \[\{"file"/);
+  assert.doesNotMatch(asks('[{"file": }]').errors[0], /Unexpected|SyntaxError|valid JSON|position/, 'the words are the tool\'s, and not the parser\'s, which change with the version of Node');
+  assert.match(readEdits(box.project, row, path.join(box.dir, 'no-such-edits.json')).errors[0], /no-such-edits\.json: there is no such file\. The file holds/);
+  assert.match(readEdits(box.project, row, box.dir).errors[0], /: it is a folder\. The file holds/);
   assert.match(asks([]).errors[0], /must hold a list of edits, such as \[\{"file"/);
   assert.match(asks([{ file: 'README.md', find: 'a', replace: 'b' }]).errors[0], /edit 1 of .*edits\.json: README\.md is not covered by pay-rules/);
   assert.match(asks([{ file: 'lib/pay.mjs', find: 'no such text', replace: 'b' }]).errors[0], /the text to find is not in lib\/pay\.mjs/);
@@ -133,6 +179,9 @@ test('it plants every edit it can make, counts what the check noticed, lists wha
   assert.ok(survivors.some((line) => /lib\/pay\.mjs:2 {2}throw: delete throw new Error/.test(line)));
   assert.ok(survivors.some((line) => /lib\/pay\.mjs:2 {2}throw: .* becomes return state;/.test(line)));
   assert.ok(survivors.some((line) => /lib\/pay\.mjs:3 {2}operand: delete !Number\.isInteger\(amount\) \|\|/.test(line)), 'a fraction was never paid');
+  assert.match(result.out, /^survivors\. Each is a defect the check did not notice\.$/m);
+  assert.match(result.out, /^next\. Read each survivor: is it a gap in the check, or an edit that changes nothing\? For a gap, add a case that fails with that defect in, then run this again\. --min <percent> makes a lower score exit 1\.$/m, 'a report with survivors ends by saying what to do with them');
+  assert.equal(lines(result.out, /^next\. /).length, 1);
   assert.match(result.out, /What this cannot show\. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see/);
   assert.equal(lines(result.out, /^(What this cannot show|A count is about|Edits are single|The automatic edits)/).length, 4, 'the limits are four short lines and not one long one');
   assert.match(result.err, /25 of 25 defects run/);
@@ -390,11 +439,13 @@ test('no script in assets starts a process, so the measure is a command of the t
   assert.deepEqual(found, []);
 });
 
-test('the help of 100x verify ends with examples, and each one uses only a command and options that the help names', () => {
+test('the help of 100x verify shows its examples on the first screen, and each one uses only a command and options that the usage lines name', () => {
   const help = cli(['verify', '--help']);
   assert.equal(help.code, 0, help.err);
   const [usage, rest] = help.out.split('\nExamples\n');
   assert.ok(rest, 'the help has an Examples block');
+  assert.ok(help.out.split('\n').indexOf('Examples') < 24, 'a reader sees the examples without scrolling: they follow the usage lines');
+  assert.ok(!usage.includes('mutate plants'), 'nothing but the usage lines comes before them');
   const examples = rest.split('\n\n')[0].split('\n').map((line) => line.trim()).filter(Boolean);
   assert.ok(examples.length >= 5, `${examples.length} examples`);
   for (const line of examples) {
