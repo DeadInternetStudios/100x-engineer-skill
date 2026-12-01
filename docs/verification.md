@@ -26,20 +26,20 @@ Each one has to be something that can be false. "Money is handled correctly" is 
 `skills/100x/assets/property-checker.mjs` is a small explicit-state checker with no dependencies. You give it a model: the start state, the steps with their preconditions and postconditions, the invariants and the liveness lines. Each step calls your project's own function. The checker then:
 
 - visits every reachable state and checks the invariants on each
-- runs the real function on every allowed case and every refused case, and fails when the code and the spec disagree about when a step may run (the `guard` lines). The model says how a refusal looks: an error (`refuses: 'throw'`), the state back as it was (`'unchanged'`), or either
+- runs the real function on every allowed case and every refused case. It fails when the code and the spec disagree about when a step may run (the `guard` lines). The model says how a refusal looks: an error (`refuses: 'throw'`), the state back as it was (`'unchanged'`), or either
 - checks each postcondition on every step it finds. A postcondition is one function or a list of clauses
-- asks about the model itself. `values:<step>` fails when the values a step is tried with hold no zero, no negative, no fraction or no value past a limit. `pinned:<step>` fails when a field that a step changes could take another value and every postcondition and invariant would still pass
+- asks about the model itself. `values:<step>` fails when the values a step is tried with leave out a zero, a negative, a fraction or a value past a limit. `pinned:<step>` fails when a step changes a field and every postcondition and invariant would still pass with another value in it
 - reports a deadlock, and any step that was never possible
 - decides each liveness line under a named fairness: every step that stays possible is eventually taken
 - prints the shortest steps to a failure
 
 If the search stops at a limit, it says BOUNDED and decides no liveness line.
 
-The two questions about the model fail by default, because a gap that nobody sees is the expensive kind. Each has a way out that costs one sentence, and the sentence is printed with the result as an assumption: `leavesOut` on a step for the values, `free` for a field the invariants judge, `pinned` on a step or on the model when its steps only build input. A bare `true` or `false` in place of the sentence stops the run with exit 2.
+The two questions about the model fail by default, because a gap that nobody sees is the expensive kind. Each has a way out that costs one sentence, and the run prints that sentence with the result as an assumption. The three ways out are `leavesOut` on a step for the values, `free` for a field the invariants judge, and `pinned` on a step or on the model when its steps only build input. A bare `true` or `false` in place of the sentence stops the run with exit 2.
 
 ## What a pass can hide
 
-A check that passes says little until it has been shown to fail. An outside test, [Plain Reckoner's report on this skill](https://plainreckoner.com/blog/100x-engineer-skill-formal-verification-test/), planted 92 single-edit defects in a run of 100x and found that 85 were caught and 7 were not. It also found the cause of one: the shipped example let a fractional payment through and never tried one, so removing its `Number.isInteger` test passed ([issue 26](https://github.com/DeadInternetStudios/100x-engineer-skill/issues/26)). The seven came in three shapes.
+A check that passes says little until you have seen it fail. [Plain Reckoner](https://plainreckoner.com/blog/100x-engineer-skill-formal-verification-test/) tested this skill from outside. Its report planted 92 single-edit defects in a run of 100x, and the checks caught 85 and missed 7. It also traced one miss to the shipped example, which let a fractional payment through and never tried one, so removing its `Number.isInteger` test still passed ([issue 26](https://github.com/DeadInternetStudios/100x-engineer-skill/issues/26)). The seven came in three shapes.
 
 | What passed | Why | What now catches it |
 |---|---|---|
@@ -47,14 +47,14 @@ A check that passes says little until it has been shown to fail. An outside test
 | One defect | no postcondition named the status that a step changes | `pinned:<step>` names the field and a value that would pass, and the example has one clause per field |
 | Four defects | a silent no-op counted as a refusal | `refuses: 'throw'`, which the example now says |
 
-The measure is a command anyone can rerun. In a copy of the example kept in a project as `verify/check.mjs`, `100x verify mutate order --file verify/check.mjs --lines <from>-<to>` plants every single edit it can make between the line `The implementation under test` and the line `The model` of that file, and runs `node verify/check.mjs` on each:
+The measure is a command anyone can rerun. Keep a copy of the example in a project as `verify/check.mjs`, with a row called `order` that runs `node verify/check.mjs`. Then `100x verify mutate order --file verify/check.mjs --lines <from>-<to>` plants every single edit it can make between the line `The implementation under test` and the line `The model`, and runs the row's command on each:
 
 | Checker | Planted | Caught | Alive |
 |---|---|---|---|
 | as 0.1.4 shipped it | 95 | 77 | 18, among them the whole-number test of issue 26, a part payment that cancels the order, and the refusals turned into a quiet return |
 | this version | 95 | 95 | 0 |
 
-`test/property-checker-strength.test.mjs` holds both rows, and a frozen copy of the 0.1.4 file in `test/fixtures/` is what the first row runs. Read the second row with care. The example was written after its 18 survivors were known, so 95 of 95 shows that those holes are closed and says nothing about the holes nobody has found. The checker of a project you did not write is the one to measure.
+`test/property-checker-strength.test.mjs` holds both rows. The first row runs a frozen copy of the 0.1.4 file from `test/fixtures/`. Read the second row with care. The example's author knew its 18 survivors first, so 95 of 95 shows that those holes are closed and says nothing about the holes nobody has found. Measure the checker of a project you did not write.
 
 ### Six steps
 
@@ -65,7 +65,11 @@ The measure is a command anyone can rerun. In a copy of the example kept in a pr
 5. **Read the evidence files.** A failing run typed by hand is as easy to write as a real one.
 6. **Run the measure and read every survivor.**
 
-The option names and the command for each step are in [the skill's guide](../skills/100x/references/properties.md). A project keeps the checker it copied, so it meets `values:` and `pinned:` only when it replaces everything below the `// ---- ENGINE.` line of its copy with the one in `skills/100x/assets/property-checker.mjs`. Its old model then fails until each field has a clause, or a sentence that says why not. `100x verify status` names each check file that carries an older engine than the skill ships, with the rows that run on it, and says what the newer engine adds. It is a note, because an old copy keeps checking what it checked.
+The option names and the command for each step are in [the skill's guide](../skills/100x/references/properties.md).
+
+A project keeps the checker it copied. It meets `values:` and `pinned:` only when you replace everything below the `// ---- ENGINE.` line of its copy with the same part of `skills/100x/assets/property-checker.mjs`. Its old model then fails until each field has a clause, or a sentence that says why not.
+
+`100x verify status` names each check file that carries an older engine than the skill ships. It lists the rows that run on that file and says what the newer engine adds. It is a note and not a failure, because an old copy keeps checking what it checked.
 
 ### `100x verify mutate`
 
@@ -80,17 +84,42 @@ invalid   0. The edit left code that does not parse, so it was not run.
 score     95 of 95 caught of the defects that ran, 100%.
 ```
 
-It copies the project into the temp folder, once for each of `--jobs`, and plants one edit at a time in a copy, so the project's own files are not touched. The edits are the ones a person makes by hand: a comparison turned over, `&&` for `||`, a number off by one, a test dropped from a chain, an `if` that is always true or false, a `throw` deleted or turned into a quiet `return`, and a quoted word swapped for another that the same lines use. It runs the row's command on each copy with a time limit (three times the clean run plus five seconds, `--timeout` to change it) and counts a defect as killed when the command exits non-zero, times out, prints a `FAIL` line, or reports BOUNDED against an `exhaustive` row. It refuses to measure when the command is red on the code as it is.
+It copies the project into the temp folder, once for each of `--jobs`, and plants one edit at a time in a copy. The project's own files are not touched.
 
-It writes three things in the project, and only these. The report of every defect goes to `verify/mutation/<id>.txt`. The first defect the check caught becomes `verify/red/<id>.txt`, under a header with the command, the defect, the exit code and a digest of the output, so `status` refuses the file when the command is another one or the output was edited. A line goes to `verify/history.tsv`. `--replace-red` is needed to replace a failing run that someone typed.
+The edits are the ones a person makes by hand:
 
-`100x verify mutate --all` measures every row of the ledger and writes one more report, `verify/mutation/_all.txt`: a table from the weakest check to the strongest, every survivor of every run, and the rows it could not measure with the reason (a waived row, a row that covers no JavaScript or TypeScript to edit, or a check that is red as it stands). Rows with the same command and the same covered code are one run, and each of them still gets its own report, history line and failing run, so no row rests on a file made for another. It takes `--max`, `--seed`, `--jobs`, `--timeout`, `--min` and `--replace-red` as one row does. It runs the command of every row on copies, so a long ledger takes the sum of those runs, and `--max` and `--jobs` shorten it. The exit code is 1 when a check is red as it stands or a run scores under `--min`.
+- a comparison turned over
+- `&&` for `||`
+- a number off by one
+- a test dropped from a chain
+- an `if` that is always true or false
+- a `throw` deleted or turned into a quiet `return`
+- a quoted word swapped for another that the same lines use
+
+It runs the row's command on each copy with a time limit: three times the clean run plus five seconds, and `--timeout` changes it. A defect counts as killed when the command exits non-zero, times out, prints a `FAIL` line, or reports BOUNDED against an `exhaustive` row. It refuses to measure when the command is red on the code as it is.
+
+It writes three things in the project, and only these.
+
+- The report of every defect goes to `verify/mutation/<id>.txt`.
+- The first defect the check caught becomes `verify/red/<id>.txt`. A header holds the command, the defect, the exit code and a digest of the output, so `status` refuses the file when it names another command or the output was edited.
+- A line goes to `verify/history.tsv`.
+
+A failing run that someone typed stays in place unless you pass `--replace-red`.
+
+`100x verify mutate --all` measures every row of the ledger and writes one more report, `verify/mutation/_all.txt`. The report holds:
+
+- a table from the weakest check to the strongest
+- every survivor of every run
+- the rows it could not measure, with the reason: a waived row, a row that covers no JavaScript or TypeScript to edit, or a check that is red as it stands
+
+Rows with the same command and the same covered code are one run. Each of them still gets its own report, history line and failing run, so no row rests on a file made for another. It takes `--max`, `--seed`, `--jobs`, `--timeout`, `--min` and `--replace-red` as one row does. It runs the command of every row on copies, so a long ledger takes the sum of those runs, and `--max` and `--jobs` shorten it. The exit code is 1 when a check is red as it stands or a run scores under `--min`.
 
 What it cannot show:
 
-- **Equivalent defects.** An edit that changes nothing a person could see, such as `>=` for `>` where the two never differ, survives for a good reason. Only a reader can tell a gap from an equivalent, so every survivor is listed and none is counted as a miss.
-- **A sample.** At most 300 edits are planted, chosen by `--seed`, and the same seed picks the same ones. A count is about the defects planted and nothing else.
-- **Single edits.** A defect that needs two edits at once is not measured.
+- **Equivalent defects.** An edit that changes nothing a person could see, such as `>=` for `>` where the two never differ, survives for a good reason. Only a reader can tell a gap from an equivalent, so the report lists every survivor and counts none as a miss.
+- **A sample.** The tool plants at most 300 edits, chosen by `--seed`, and the same seed picks the same ones. A count is about the defects planted and nothing else.
+- **Single edits.** The tool does not measure a defect that needs two edits at once.
+- **A busy machine.** A defect that runs past the time limit counts as caught. On a busy machine that can add to the count, so the report names how many were caught by a timeout. `--timeout` raises the limit.
 - **Other languages.** The automatic edits read JavaScript and TypeScript. For any other language, `--edits <file>` takes a list of `{ "file", "find", "replace", "why" }` that you wrote, and the tool runs and counts those.
 - **Whether the model says the right thing.** The measure shows what the check misses in the code. A model that states the wrong promise passes it.
 
@@ -128,13 +157,13 @@ A row is **holds** (green, current, and it has failed once on a planted bug), **
 | `100x verify amend`, `retire` | change a promise on purpose, or drop it, with the reason in the log |
 | `100x verify waive` | record that some code has nothing to state, with the reason |
 
-`run` executes the command of each row, like `npm test` runs a script of package.json, and `mutate` executes the same command many times on copies. Read the ledger of a project you did not write before you run either. `status`, `cover` and `gaps` run nothing.
+`run` executes the command of each row, like `npm test` runs a script of package.json. `mutate` executes the same command many times on copies. Read the ledger of a project you did not write before you run either. `status`, `cover` and `gaps` run nothing.
 
-`status` says which rows hold on a failing run that was typed by hand, and `100x finish` repeats it as a warning. Such a run still counts, because most rows of most projects rest on one and nothing can tell it from a real one. Replace it with `100x verify mutate <id> --replace-red`. The digest in a file the tool made shows an edit and proves nothing about the person who made the file, so the ledger is evidence for a reader and not a signature.
+`status` names the rows that hold on a failing run typed by hand, and `100x finish` repeats it as a warning. Such a run still counts, because most rows of most projects rest on one and nothing can tell it from a real one. Replace it with `100x verify mutate <id> --replace-red`. The digest in a file the tool made shows an edit. It proves nothing about the person who made the file, so the ledger is evidence for a reader and not a signature.
 
 ## When there is no rule
 
-Before an agent builds or changes code that carries logic, it runs `100x verify cover`. NO RULE starts the procedure: write the six properties, check them with the checker or a tool that fits, record each one, and show it fail on planted bugs with `100x verify mutate`. Code with nothing to state, such as layout or copy, gets a waiver and a reason. `100x finish` refuses an empty, stale, broken or never-failed ledger, and names the code each waiver excuses.
+Before an agent builds or changes code that carries logic, it runs `100x verify cover`. NO RULE starts the procedure. Write the six properties and check them with the checker or a tool that fits. Record each one, then show it fail on planted bugs with `100x verify mutate`. Code with nothing to state, such as layout or copy, gets a waiver and a reason. `100x finish` refuses an empty, stale, broken or never-failed ledger, and names the code each waiver excuses.
 
 ## Turning it off
 

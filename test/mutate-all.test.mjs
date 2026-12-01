@@ -122,9 +122,9 @@ test('the one report lists the weakest check first, every survivor, what was not
   assert.match(out, /^3 of 6 properties measured in 2 runs\. Properties with the same command and the same covered code are one run\.$/m);
   assert.match(out, /^1 waived property has no code to measure\.$/m);
   assert.match(out, /^2 properties were not measured\. Each is listed below with the reason\.$/m);
-  assert.match(result.err, /^run 1 of 4: pay-rules, pay-whole$/m);
-  assert.match(result.err, /^run 2 of 4: tag-rule$/m);
-  assert.match(result.err, /^run 4 of 4: broken-rule$/m, 'the progress counts the runs it starts, and the report counts the ones it measured');
+  assert.match(result.err, /^measuring 1 of 4: pay-rules, pay-whole$/m);
+  assert.match(result.err, /^measuring 2 of 4: tag-rule$/m);
+  assert.match(result.err, /^measuring 4 of 4: broken-rule$/m, 'the progress counts every group it tries, and the report counts the runs it measured');
 
   const table = lines(out, /^ *\S+ +\d+ +\d+ +\d+ +[a-z]/);
   assert.equal(table.length, 2, table.join('\n'));

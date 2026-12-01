@@ -100,7 +100,7 @@ test('a list of edits written by hand is read with a sentence for each fault in 
   const good = asks([{ file: 'lib/pay.mjs', find: 'amount < 1', replace: 'amount < 0', why: 'the limit moved' }]);
   assert.deepEqual(good.errors, []);
   assert.deepEqual([good.sites[0].line, good.sites[0].why], [3, 'the limit moved']);
-  assert.match(asks('not json').errors[0], /^cannot read .*edits\.json/);
+  assert.match(asks('not json').errors[0], /^cannot read .*edits\.json: it is not JSON \(.+\)\. The file holds a list of edits, such as \[\{"file"/);
   assert.match(asks([]).errors[0], /must hold a list of edits, such as \[\{"file"/);
   assert.match(asks([{ file: 'README.md', find: 'a', replace: 'b' }]).errors[0], /edit 1 of .*edits\.json: README\.md is not covered by pay-rules/);
   assert.match(asks([{ file: 'lib/pay.mjs', find: 'no such text', replace: 'b' }]).errors[0], /the text to find is not in lib\/pay\.mjs/);
@@ -134,6 +134,7 @@ test('it plants every edit it can make, counts what the check noticed, lists wha
   assert.ok(survivors.some((line) => /lib\/pay\.mjs:2 {2}throw: .* becomes return state;/.test(line)));
   assert.ok(survivors.some((line) => /lib\/pay\.mjs:3 {2}operand: delete !Number\.isInteger\(amount\) \|\|/.test(line)), 'a fraction was never paid');
   assert.match(result.out, /What this cannot show\. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see/);
+  assert.equal(lines(result.out, /^(What this cannot show|A count is about|Edits are single|The automatic edits)/).length, 4, 'the limits are four short lines and not one long one');
   assert.match(result.err, /25 of 25 defects run/);
 
   assert.deepEqual(tree(box.project, { evidence: false }), Object.fromEntries(Object.entries(before).filter(([name]) => !name.startsWith('verify/mutation') && !name.startsWith('verify/red') && name !== 'verify/history.tsv')), 'every file of the project is as it was');
@@ -200,17 +201,20 @@ test('it refuses to measure when the check is red as it is, and when it is asked
     const result = fresh.verify('mutate', 'pay-rules', ...args);
     assert.equal(result.code, 1, args.join(' ') + '\n' + result.out);
     assert.match(result.err, message, args.join(' '));
+    assert.doesNotMatch(result.out, /^\$ /m, 'a call that is refused before anything ran does not name a command that never ran');
   };
   refuse(['--file', 'README.md'], /README\.md is not covered by pay-rules, so a defect there is not this check's to catch/);
-  refuse(['--lines', '5-2'], /--lines takes two line numbers, like --lines 40-66/);
-  refuse(['--lines', '3'], /--lines takes two line numbers/);
-  refuse(['--max', '0'], /--max must be a whole number from 1/);
-  refuse(['--jobs', '1.5'], /--jobs must be a whole number from 1/);
-  refuse(['--min', '150'], /--min is a percent from 0 to 100/);
+  refuse(['--lines', '5-2'], /--lines takes two line numbers, like --lines 40-66, the first not after the second\. Got "5-2"\./);
+  refuse(['--lines', '3'], /--lines takes two line numbers.* Got "3"\./);
+  refuse(['--max', '0'], /--max must be a whole number from 1\. Got "0"\./);
+  refuse(['--jobs', '1.5'], /--jobs must be a whole number from 1\. Got "1\.5"\./);
+  refuse(['--min', '150'], /--min is a percent from 0 to 100\. Got "150"\./);
   refuse(['--lines', '40-50'], /no edit this command knows how to make was found in lib\/pay\.mjs between lines 40 and 50/);
   refuse(['--edits', 'x.json', '--file', 'lib/pay.mjs'], /--edits names its own files and places, so it does not take --file or --lines/);
+  refuse(['--edits', 'no-such-edits.json'], /cannot read no-such-edits\.json: there is no such file\. The file holds a list of edits, such as \[\{"file"/);
+  assert.doesNotMatch(fresh.verify('mutate', 'pay-rules', '--edits', 'no-such-edits.json').err, /ENOENT|\/private\/|\/tmp\//, 'what the system said and the path of this machine are not shown');
   assert.match(fresh.verify('mutate', 'nope').err, /nope/);
-  assert.match(fresh.verify('mutate').err, /Usage: 100x verify mutate <id>/);
+  assert.match(fresh.verify('mutate').err, /Usage: 100x verify mutate <id>.*Or 100x verify mutate --all for every property\. 100x verify --help says what each option does\./);
 
   const only = toy({ covers: 'verify/pay.check.mjs' });
   const nothing = only.verify('mutate', 'pay-rules');
@@ -384,4 +388,20 @@ test('no script in assets starts a process, so the measure is a command of the t
   const folder = path.join(ROOT, 'skills', '100x', 'assets');
   const found = fs.readdirSync(folder).filter((name) => /\.(?:mjs|js|cjs)$/.test(name) && /\bchild_process\b|(?<![.\w])(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/.test(fs.readFileSync(path.join(folder, name), 'utf8')));
   assert.deepEqual(found, []);
+});
+
+test('the help of 100x verify ends with examples, and each one uses only a command and options that the help names', () => {
+  const help = cli(['verify', '--help']);
+  assert.equal(help.code, 0, help.err);
+  const [usage, rest] = help.out.split('\nExamples\n');
+  assert.ok(rest, 'the help has an Examples block');
+  const examples = rest.split('\n\n')[0].split('\n').map((line) => line.trim()).filter(Boolean);
+  assert.ok(examples.length >= 5, `${examples.length} examples`);
+  for (const line of examples) {
+    const [command] = line.split(/ {2,}/);
+    const [, , sub, ...words] = command.split(' ');
+    assert.ok(usage.includes(`100x verify ${sub}`), `${line}: the usage lines name 100x verify ${sub}`);
+    for (const flag of words.filter((word) => word.startsWith('--'))) assert.ok(usage.includes(flag), `${line}: the help names ${flag}`);
+    assert.match(line, / {2,}\S/, `${line}: says what it does`);
+  }
 });
