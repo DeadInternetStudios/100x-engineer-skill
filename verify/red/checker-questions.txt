@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="values:pay names|pinned:pay names|an opt-out with no reason|a model with every opt-out|MAX_PINS says|a part payment that cancels|tries one up and one down|lists three fields in full|says what it saw when the values|a model whose states are not objects|shows every step on the way|the pinned check says which step|pinned is a sample and says so|values counts a value only where|a value below the least that the step accepts" test/property-checker-strength.test.mjs
+# defect: skills/100x/assets/property-checker.mjs:419 number: 0 becomes 1
+# exit: 1
+# digest: 0bb4c17813f1cead
+FAIL  checker-questions. a planted defect made the check fail at skills/100x/assets/property-checker.mjs:419: number: 0 becomes 1 (exit 1)
+        "detail": "refunded pinned on 1 of 3 transitions. Each was asked against up to 3 other values, a sample and not a proof"
+      },
+      {
+        "name": "pure",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "no apply changed its input"
+      },
+      {
+        "name": "deadlock",
+        "ok": false,
+        "level": "exhaustive",
+        "detail": "no step is possible and the model does not call this a stopping point (and 3 more). Steps: pay(1), cancel."
+      },
+      {
+        "name": "coverage",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "every step was possible somewhere, 5 of 5"
+      },
+      {
+        "name": "live:every-started-order-settles",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "holds from 12 states under strong fairness, exhaustive"
+      },
+      {
+        "name": "live:a-cancelled-order-is-refunded",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "holds from 6 states under strong fairness, exhaustive"
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:212:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/property-checker-strength.test.mjs:398:1
+✖ a model whose states are not objects has no fields to pin, so it is explored without the pinned check (458.394791ms)
+  AssertionError [ERR_ASSERTION]: {
+    "model": "numbers",
+    "engine": 2,
+    "exhaustive": true,
+    "stoppedBy": [],
+    "states": 3,
+    "transitions": 2,
+    "depth": 2,
+    "assumptions": [],
+    "checks": [
+      {
+        "name": "guard:up",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "3 enabled and refused cases agree with the implementation, exhaustive"
+      },
+      {
+        "name": "post:up",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "2 transitions checked, exhaustive"
+      },
+      {
+        "name": "pure",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "no apply changed its input"
+      },
+      {
+        "name": "deadlock",
+        "ok": false,
+        "level": "exhaustive",
+        "detail": "no step is possible and the model does not call this a stopping point (and 1 more)."
+      },
+      {
+        "name": "coverage",
+        "ok": true,
+        "level": "exhaustive",
+        "detail": "every step was possible somewhere, 1 of 1"
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:408:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:158:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:155:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/property-checker-strength.test.mjs:435:1
+✖ the pinned check says which step it is asking about and how far it has got, since it can take longer than the search (3859.373125ms)
+  AssertionError [ERR_ASSERTION]: Model slow-pinned. 41 states, 40 transitions, deepest path 40.
+  Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  pass  guard:next. 41 enabled and refused cases agree with the implementation, exhaustive
+  pass  post:next. 40 transitions checked, exhaustive
+  pass  pinned:next. n pinned. Each was asked against up to 10 other values, a sample and not a proof, and the model holds more values of n than the 8 it was asked with
+  pass  pure. no apply changed its input
+  FAIL  deadlock. no step is possible and the model does not call this a stopping point (and 39 more).
+  pass  coverage. every step was possible somewhere, 1 of 1
+  still going after 1 s: asking which fields next pins, 16 of 40 transitions
+  still going after 3 s: asking which fields next pins, 32 of 40 transitions
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:448:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:158:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:155:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/property-checker-strength.test.mjs:501:1
+✖ pinned:<step> shows every step on the way to the state where a field was found loose, and not only the last one (370.222792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'pinned:inc',
+  +   'deadlock'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:512:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'pinned:inc', 'deadlock' ],
+    expected: [ 'pinned:inc' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/property-checker-strength.test.mjs:720:1
+✖ a value below the least that the step accepts is asked for, even when that least one was refused in another state (431.201ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'values:take',
+  +   'deadlock'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:724:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'values:take', 'deadlock' ],
+    expected: [ 'values:take' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
