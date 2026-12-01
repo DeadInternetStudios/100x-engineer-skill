@@ -1,6 +1,6 @@
 name: release
 
-# Builds the one release file from the commit a v* tag points at, writes its SHA-256, attests both, and publishes them.
+# Builds the one release file from the commit a v* tag points at, writes its SHA-256, attests both, and publishes them with the attestation as a file.
 # The attestation says which workflow built which file from which commit. It does not say the code is safe.
 # docs/install.md and SECURITY.md say how to check a download.
 #
@@ -74,7 +74,8 @@ jobs:
         with:
           name: release
           path: dist
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      - id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/*.tgz
@@ -84,6 +85,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          # The attestation is SLSA provenance. As a file next to the release it can be checked without the network, and OpenSSF Scorecard looks for the name *.intoto.jsonl.
+          provenance="dist/$(basename dist/*.tgz .tgz).intoto.jsonl"
+          cp "$BUNDLE" "$provenance"
           gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" --generate-notes
-          gh release upload "$TAG" --repo "$REPO" dist/*.tgz dist/SHA256SUMS
+          gh release upload "$TAG" --repo "$REPO" dist/*.tgz dist/SHA256SUMS "$provenance"
