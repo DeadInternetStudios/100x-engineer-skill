@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize, underFloor } from '../lib/mutate.mjs';
@@ -331,6 +332,58 @@ test('it plants every edit it can make, counts what the check noticed, lists wha
   assert.doesNotMatch(status.out, /typed by hand/, 'a failing run the tool made is not named as typed by hand');
   assert.deepEqual(checkLedger(box.project).warnings.filter((line) => /typed by hand/.test(line)), []);
   box.cleanup();
+});
+
+// A check that names a folder of this machine when it fails, the way a test that makes its own temp folder does, however the system spells it.
+const CHECK_NAMING_PLACES = [
+  "import fs from 'node:fs';",
+  "import os from 'node:os';",
+  "import path from 'node:path';",
+  "import { pathToFileURL } from 'node:url';",
+  "import { pay } from '../lib/pay.mjs';",
+  "const got = pay({ total: 3, status: 'open', paid: 0 }, 1);",
+  'if (got.paid !== 1) {',
+  "  const places = [fs.realpathSync.native(os.tmpdir()), os.tmpdir(), os.homedir()].map((folder) => path.join(folder, 'notes', 'edits.json'));",
+  "  const where = [process.cwd(), import.meta.url, pathToFileURL(os.tmpdir()).href, pathToFileURL(os.homedir()).href];",
+  "  console.log(`FAIL  pay-rules. got ${got.paid}. See ${places.join(' and ')} (the root is /). Ran in ${where.join(' ')}`);",
+  '  process.exit(1);',
+  '}',
+  "console.log('pass  pay-rules');",
+  '',
+].join('\n');
+
+test('a failing run that names the temp folder or the home folder of this machine is kept without them, so no path of it goes into git', () => {
+  // The failing run the tool keeps for a row whose check names those places, and the sandbox it ran in.
+  const kept = (env = {}) => {
+    const { box, verify, run } = toy({ check: CHECK_NAMING_PLACES, env });
+    assert.equal(run().code, 0);
+    const result = verify('mutate', 'pay-rules', '--lines', '5-6', '--jobs', '2', '--timeout', '60');
+    assert.equal(result.code, 0, result.err + result.out);
+    assert.equal(verify('status').code, 0, 'the digest covers the text as it is kept, so the row still holds');
+    return { box, red: fs.readFileSync(path.join(box.project, 'verify', 'red', 'pay-rules.txt'), 'utf8') };
+  };
+
+  const { box, red } = kept();
+  assert.match(red, /^FAIL {2}pay-rules\. got -?\d+\. See .*edits\.json/m, 'the failing run names the places the check printed');
+  assert.match(red, /See <tmp>.notes.edits\.json and <tmp>.notes.edits\.json and ~.notes.edits\.json/, 'the temp folder is written <tmp>, the home folder ~');
+  assert.match(red, /Ran in <project> file:\/\/<project>.verify.pay\.check\.mjs file:\/\/<tmp> file:\/\/~$/m, 'the folder of the copy is <project>, and each place is written the same way as a file address');
+  for (const folder of [os.tmpdir(), fs.realpathSync.native(os.tmpdir()), box.home, box.dir, 'verify-mutate-']) assert.ok(!red.includes(folder), `${folder} is not written into a file that goes into git`);
+  box.cleanup();
+
+  // A home folder that is only a root names nothing. Writing it as ~ would put a ~ in place of every slash of every path.
+  const rooted = kept({ HOME: '/', USERPROFILE: '/' });
+  assert.match(rooted.red, /See <tmp>.notes.edits\.json and <tmp>.notes.edits\.json and [/\\]notes[/\\]edits\.json/, 'the temp folder is still written <tmp>, and the root is left as it is');
+  assert.match(rooted.red, /\(the root is \/\)/, 'a lone slash is still a slash');
+  assert.ok(!rooted.red.includes('~'), 'a home folder that is only a root is left alone');
+  rooted.box.cleanup();
+
+  // A home folder with a space in it, as people have, is a file address with %20 in it. Both spellings are written as ~.
+  const spaced = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'home dir '));
+  const apart = kept({ HOME: spaced, USERPROFILE: spaced });
+  assert.match(apart.red, /and ~.notes.edits\.json \(the root is \/\)\. Ran in <project> file:\/\/<project>.verify.pay\.check\.mjs file:\/\/<tmp> file:\/\/~$/m, 'the home folder is ~ as a path and as a file address');
+  for (const spelling of [spaced, path.basename(spaced), encodeURIComponent(path.basename(spaced))]) assert.ok(!apart.red.includes(spelling), `${spelling} is not written into a file that goes into git`);
+  apart.box.cleanup();
+  fs.rmSync(spaced, { recursive: true, force: true });
 });
 
 test('the same seed picks the same defects, parallel copies agree with one, and --lines and --max narrow the plan', () => {

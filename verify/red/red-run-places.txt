@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="names the temp folder or the home folder" test/mutate.test.mjs
+# defect: lib/mutate.mjs:447 logic: && becomes ||
+# exit: 1
+# digest: 02dbb6b877eceb2c
+FAIL  red-run-places. a planted defect made the check fail at lib/mutate.mjs:447: logic: && becomes || (exit 1)
+✖ a failing run that names the temp folder or the home folder of this machine is kept without them, so no path of it goes into git (16332.538708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17712.888459
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:355:1
+✖ a failing run that names the temp folder or the home folder of this machine is kept without them, so no path of it goes into git (16332.538708ms)
+  AssertionError [ERR_ASSERTION]: the temp folder is still written <tmp>, and the root is left as it is
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:375:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# made by 100x verify mutate\n# command: node verify/pay.check.mjs\n# defect: lib/pay.mjs:5 arithmetic: + becomes -\n# exit: 1\n# digest: 02c668150cc26fe6\nFAIL  pay-rules. a planted defect made the check fail at lib/pay.mjs:5: arithmetic: + becomes - (exit 1)\nFAIL  pay-rules. got -1. See <tmp>~notes~edits.json and <tmp>~notes~edits.json and ~notes~edits.json (the root is ~). Ran in <project> file:~~~<project>~verify~pay.check.mjs file:~~~<tmp> file:~~~~\n',
+    expected: /See <tmp>.notes.edits\.json and <tmp>.notes.edits\.json and [/\\]notes[/\\]edits\.json/,
+    operator: 'match',
+    diff: 'simple'
+  }

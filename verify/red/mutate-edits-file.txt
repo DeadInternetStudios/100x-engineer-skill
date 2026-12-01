@@ -1,10 +1,10 @@
 # made by 100x verify mutate
 # command: X100_FAST=1 node --test --test-name-pattern="a list of edits written by hand is read" test/mutate.test.mjs
-# defect: lib/mutate.mjs:324 word: 'utf8' becomes 'EISDIR'
+# defect: lib/mutate.mjs:327 word: 'utf8' becomes 'EISDIR'
 # exit: 1
-# digest: dfeba8d7138ff708
-FAIL  mutate-edits-file. a planted defect made the check fail at lib/mutate.mjs:324: word: 'utf8' becomes 'EISDIR' (exit 1)
-✖ a list of edits written by hand is read with a sentence for each fault in it (3896.181167ms)
+# digest: f51dbf9d5891f947
+FAIL  mutate-edits-file. a planted defect made the check fail at lib/mutate.mjs:327: word: 'utf8' becomes 'EISDIR' (exit 1)
+✖ a list of edits written by hand is read with a sentence for each fault in it (2301.200834ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -12,28 +12,28 @@ FAIL  mutate-edits-file. a planted defect made the check fail at lib/mutate.mjs:
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 6196.236791
+ℹ duration_ms 3465.101167
 
 ✖ failing tests:
 
-test at test/mutate.test.mjs:202:1
-✖ a list of edits written by hand is read with a sentence for each fault in it (3896.181167ms)
+test at test/mutate.test.mjs:219:1
+✖ a list of edits written by hand is read with a sentence for each fault in it (2301.200834ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
   + [
-  +   'cannot read /private/var/folders/9c/r4br37hn6pqc6vl_bb88mnt00000gn/T/100x-test-TkK5a6/edits.json: it cannot be read. The file holds a list of edits, such as [{"file": "src/pay.py", "find": "amount < 1", "replace": "amount < 0", "why": "the limit moved"}]'
+  +   'cannot read <tmp>/100x-test-H9bEHq/edits.json: it cannot be read. The file holds a list of edits, such as [{"file": "src/pay.py", "find": "amount < 1", "replace": "amount < 0", "why": "the limit moved"}]'
   + ]
   - []
   
-      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:213:10)
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:230:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
       at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: [ 'cannot read /private/var/folders/9c/r4br37hn6pqc6vl_bb88mnt00000gn/T/100x-test-TkK5a6/edits.json: it cannot be read. The file holds a list of edits, such as [{"file": "src/pay.py", "find": "amount < 1", "replace": "amount < 0", "why": "the limit moved"}]' ],
+    actual: [ 'cannot read <tmp>/100x-test-H9bEHq/edits.json: it cannot be read. The file holds a list of edits, such as [{"file": "src/pay.py", "find": "amount < 1", "replace": "amount < 0", "why": "the limit moved"}]' ],
     expected: [],
     operator: 'deepStrictEqual',
     diff: 'simple'
