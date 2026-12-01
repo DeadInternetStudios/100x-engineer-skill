@@ -55,6 +55,7 @@ When a check is red, open this first:
 
   Add a file of the failing input as the last argument to run just that input. `npm test` also calls every target on its seeds and on the inputs that once broke one (`test/fuzz-targets.test.mjs`).
 - `audit-status` (a separate workflow): run `node scripts/audit-status.mjs`. The first line says PASS, NOT VERIFIED or FAIL, and the table shows each skill and partner.
+  When the failure is a Scorecard floor in the remote result, look at `SAST` first. SonarCloud is the SAST tool, it is not part of `ci-green`, and nothing stops a merge over a red `SonarCloud Code Analysis` check. On 2026-12-01 a pull request was merged with that check red, Scorecard did not count its commit (`SAST` 9, "29 commits out of 30"), and this workflow stayed red on `main`. The score recovers by itself when 30 more commits are on `main`. Fix the SonarCloud finding, or accept it in SonarCloud with the reason, before you merge.
 
 Every one of these scripts answers `--help`.
 
