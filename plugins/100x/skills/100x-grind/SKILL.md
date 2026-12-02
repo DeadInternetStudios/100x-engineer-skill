@@ -45,4 +45,4 @@ Messages to the owner follow `100x ref voice`: the answer first, one idea per li
 
 ## Reply
 
-The output of `100x finish` is the final message. Put one line above it: "Green light after N rounds." or "Stopped after N rounds, <why>. <the one decision>." Point to `100x-report` for the gallery. No questions.
+The output of `100x finish` is the final message. Put one line above it: "Green light after N rounds." or "Stopped after N rounds, <why>. <the one decision>." Point to `100x-report` for the gallery. The output ends with the closing line, the mode, who worked and a light, and nothing goes after it. No questions.

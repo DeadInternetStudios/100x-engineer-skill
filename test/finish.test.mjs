@@ -14,7 +14,7 @@ test('finish closes a valid run, writes the report and registers it once', () =>
   assert.equal(done.code, 0, done.err + done.out);
   assert.match(done.out, /^Glow: ready to ship\.\n[^\n]+\n/, 'the verdict is alone on line 1, and the reason follows on line 2');
   assert.doesNotMatch(done.out, /A thing that glows/, 'the pitch is on the report page, and the chat message leaves it there');
-  assert.match(done.out, /\nIt is on the report page with every finished run\. Call `100x-report` to open that page\.\n?$/);
+  assert.match(done.out, /\nIt is on the report page with every finished run\. Call `100x-report` to open that page\.\n100x: no helpers; judge muse-wonder-1\.0\. green light\n?$/, 'the closing line is the last line of the message');
   assert.doesNotMatch(done.out, /100x morning/, 'the owner does not say morning, so the message never tells them to');
   assert.match(done.out, /Asks: 2 of 2 closed\n/);
   const report = fs.readFileSync(path.join(box.project, '.100x', 'REPORT.md'), 'utf8');
@@ -239,6 +239,7 @@ test('a mockup finishes UNREVIEWED with no judge attempt and no must-not-break c
   const result = finish(box);
   assert.equal(result.code, 0, result.err);
   assert.match(result.out, /Review: UNREVIEWED, mockup mode, no judges by design/);
+  assert.match(result.out, /\n100x-mockup: one agent, no judge; models not recorded\. yellow light: nobody judged it\n?$/, 'a mockup is never given a green light');
   assert.doesNotMatch(result.out, /Look first/, 'no check and no judge are not alarms for a mockup');
   assert.equal(JSON.parse(fs.readFileSync(path.join(box.project, '.100x', 'run.json'), 'utf8')).mode, 'mockup');
   assert.doesNotMatch(fs.readFileSync(path.join(box.project, '.100x', 'REPORT.md'), 'utf8'), /Look first/);

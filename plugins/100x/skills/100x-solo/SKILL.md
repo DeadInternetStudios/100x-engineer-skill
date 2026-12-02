@@ -48,7 +48,7 @@ A challenge you write after the fact to satisfy the check is worth nothing. Writ
 
 ## Reply
 
-The output of `100x finish` is the final message. Add one line of your own: "Solo run: no other model looked at this. The judging was this model checking itself." Point to `100x-report`. End there.
+The output of `100x finish` is the final message. Put one line of your own above it: "Solo run: no other model looked at this. The judging was this model checking itself." Point to `100x-report`. The output ends with the closing line, `100x-solo: single agent enforced; <your lineup>. <light>`, and nothing goes after it. Set the lineup first with `100x run set lineup "<this model and its efforts, in your words>"`. End there.
 
 ## Rules
 
