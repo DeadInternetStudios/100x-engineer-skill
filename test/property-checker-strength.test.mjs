@@ -145,7 +145,7 @@ test('values:pay names the kinds of value a list leaves out, and a reasoned leav
   const left = run(box, 'values-left', swap(NEW, PARAMS, `params: () => [1, 2, 3, 4], leavesOut: '${reason}',`), { args: ['--json'] });
   assert.equal(left.status, 0, left.stdout);
   const json = JSON.parse(left.stdout);
-  assert.match(json.checks.find((check) => check.name === 'values:pay').detail, /Some kinds of value are left out on purpose: amounts come from a menu/);
+  assert.match(json.checks.find((check) => check.name === 'values:pay').detail, /^tried \[1,2,3,4\]\. Some kinds of value are left out on purpose: amounts come from a menu/, 'the note starts with the values that were tried, then says what was left out');
   assert.ok(json.assumptions.includes('pay is not tried with every kind of value: ' + reason), 'the reason is printed with the assumptions');
   box.cleanup();
 });
@@ -343,6 +343,58 @@ test('a step the model allows and the code refuses, a refusal that is not checke
   box.cleanup();
 });
 
+test('a refusal that hands the state back is counted with the ones that raise, and the count is in the answer', () => {
+  const box = sandbox();
+  const count = (apply) => JSON.parse(run(box, 'count', tiny(GATE({ apply })), { args: ['--json'] }).stdout).checks.find((check) => check.name === 'guard:go').detail;
+  const WHEN = 's.n === 0 && by <= 2 ? { n: s.n + by } : ';
+  // go is allowed twice, from the start. The two states after it forbid both values, so there are four refusals, and six cases in all.
+  assert.equal(count(`(s, by) => (${WHEN}refuse('no'))`), '6 enabled and refused cases agree with the implementation, exhaustive', 'a refusal that raises is one case');
+  assert.equal(count(`(s, by) => (${WHEN}s)`), '6 enabled and refused cases agree with the implementation, exhaustive', 'a refusal that gives the state back as it was is one case too');
+  box.cleanup();
+});
+
+test('a model with no terminal calls a state with no step a deadlock, and one that names its stopping points is not told so', () => {
+  const box = sandbox();
+  const apply = "(s, by) => (s.n === 0 && by <= 2 ? { n: s.n + by } : refuse('no'))";
+  const unnamed = run(box, 'unnamed', swap(tiny(GATE({ apply })), '  terminal: () => true,\n', ''));
+  assert.equal(unnamed.status, 1, unnamed.stdout);
+  assert.deepEqual(failing(unnamed), ['deadlock']);
+  assert.equal(lineOf(unnamed, 'deadlock'), 'FAIL  deadlock. no step is possible and the model does not call this a stopping point (and 1 more). Steps: go(1).', 'with nothing said, no state is a stopping point: both states after go are dead ends');
+  const named = run(box, 'named', tiny(GATE({ apply })));
+  assert.equal(named.status, 0, named.stdout);
+  assert.match(lineOf(named, 'deadlock'), /^pass {2}deadlock\. every state has a step or is a stopping point, exhaustive$/);
+  box.cleanup();
+});
+
+// LATE has a step, finish, that the model allows at one state only: 3, which is three steps from the start. At 9 nothing reaches it.
+const LATE = (at) => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'late',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n >= 3,
+  actions: [
+    { name: 'up', pre: (s) => s.n < 3, apply: (s) => (s.n < 3 ? { n: s.n + 1 } : refuse('top')), post: (before, after) => after.n === before.n + 1 || 'one more' },
+    { name: 'finish', pre: (s) => s.n === ${at}, apply: (s) => (s.n === ${at} ? { n: s.n + 10 } : refuse('not here')), post: (before, after) => after.n === before.n + 10 || 'ten more' },
+  ],
+  invariants: [],
+};`;
+
+test('a step that was not reached in a bounded search is not called impossible, since it may only be unexplored, and in an exhaustive one it is', () => {
+  const box = sandbox();
+  const late = (at, env = {}) => run(box, 'late', tiny(LATE(at)), { env });
+  const bounded = late(3, { MAX_STATES: '3' });
+  assert.equal(bounded.status, 0, bounded.stdout);
+  assert.deepEqual(failing(bounded), [], 'the search stopped at three states and never saw state 3, where finish is allowed');
+  assert.equal(lineOf(bounded, 'coverage'), 'pass  coverage. 1 of 2 steps reached so far. Not decided on a bounded search');
+  assert.equal(lineOf(late(3), 'coverage'), 'pass  coverage. every step was possible somewhere, 2 of 2', 'the same model searched in full reaches it');
+  const never = late(9);
+  assert.equal(never.status, 1, never.stdout);
+  assert.equal(lineOf(never, 'coverage'), 'FAIL  coverage. these steps were never possible in any reachable state: finish. Check the model, or mark one optional.', 'and a step that no reachable state allows is named when every state was visited');
+  assert.equal(lineOf(late(9, { MAX_STATES: '3' }), 'coverage'), 'pass  coverage. 1 of 2 steps reached so far. Not decided on a bounded search', 'but not in a search that was cut short');
+  box.cleanup();
+});
+
 test('values and pinned ask about the states of the model, and not about the ones that only a forbidden step reaches', () => {
   const box = sandbox();
   // The model allows pay of 1 to 3 while less than 6 is paid. The code also takes 200, which the model forbids, and that opens a state the model cannot reach.
@@ -385,6 +437,31 @@ const model = {
   box.cleanup();
 });
 
+test('liveness follows a step that the code accepts against the model, so it can lead a run to a state it cannot leave, or back to a state it was in', () => {
+  const box = sandbox();
+  const model = (name, apply, extra = '') => `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: '${name}',
+  init: () => ({ n: 0 }),
+  terminal: (s) => s.n === 2 || s.n === 3,
+  actions: [
+    { name: 'go', pre: (s) => s.n === 0, apply: ${apply}, post: (before, after) => after.n > before.n || 'n goes up' },${extra}
+  ],
+  invariants: [],
+  liveness: [{ name: 'reaches-two', from: (s) => s.n === 0, to: (s) => s.n === 2 }],
+};`;
+  // The model lets go run at 0 only. At 1 the code takes it anyway, to 3, where nothing leaves. The way to 2 is another step, done, which the model allows at 1.
+  const leak = run(box, 'leak', tiny(model('leak', "(s) => (s.n === 0 ? { n: 1 } : s.n === 1 ? { n: 3 } : refuse('no'))", "\n    { name: 'done', pre: (s) => s.n === 1, apply: (s) => (s.n === 1 ? { n: 2 } : refuse('no')), post: (before, after) => after.n === 2 || 'n is two' },")));
+  assert.ok(failing(leak).includes('guard:go'), 'the forbidden go is found, and then the liveness check judges the state it makes');
+  assert.equal(lineOf(leak, 'live:reaches-two'), 'FAIL  live:reaches-two. from {"n":0} the run can stay away from to forever. It gets stuck at {"n":3}. Steps: go, !go.', 'the step with a ! is the one the code takes and the model forbids; without it, done would always be there at 1');
+  // At 1 the code takes go again, and lands back at 0. The start and 1 are one loop, which is stuck, and not only 1.
+  const back = run(box, 'back', tiny(model('back', "(s) => (s.n === 0 ? { n: 1 } : { n: 0 })")));
+  assert.ok(failing(back).includes('guard:go'));
+  assert.equal(lineOf(back, 'live:reaches-two'), 'FAIL  live:reaches-two. from {"n":0} the run can stay away from to forever. It gets stuck at {"n":0}.', 'the forbidden step goes back to the first state, so the two states are a loop; with that step lost, the run would be stuck at 1');
+  box.cleanup();
+});
+
 test('an apply that changes the state it was given is named, whether the model allowed the step or refused it', () => {
   const box = sandbox();
   const enabled = run(box, 'pure-enabled', tiny(GATE({ apply: "(s, by) => { if (s.n !== 0) throw new Error('not here'); s.n += by; return s; }" })));
@@ -407,6 +484,36 @@ const model = {
 };`), { args: ['--json'] });
   assert.equal(numbers.status, 0, numbers.stdout + numbers.stderr);
   assert.deepEqual(JSON.parse(numbers.stdout).checks.map((check) => check.name), ['guard:up', 'post:up', 'pure', 'deadlock', 'coverage'], 'a number has no fields to pin, so there is no pinned check');
+  box.cleanup();
+});
+
+test('a model whose first state is a number other than zero, or some text, is explored all the same, and is not taken for an object with fields', () => {
+  const box = sandbox();
+  const explore = (name, source) => run(box, name, tiny(source), { args: ['--json'] });
+  const five = explore('five', `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'five',
+  init: () => 5,
+  terminal: (s) => s === 7,
+  actions: [{ name: 'up', pre: (s) => s < 7, apply: (s) => (s < 7 ? s + 1 : refuse('top')), post: (before, after) => after === before + 1 || 'one more' }],
+  invariants: [],
+};`);
+  const word = explore('word', `
+const refuse = (message) => { throw new Error(message); };
+const model = {
+  name: 'word',
+  init: () => 'a',
+  terminal: (s) => s.length === 3,
+  actions: [{ name: 'grow', pre: (s) => s.length < 3, apply: (s) => (s.length < 3 ? s + 'a' : refuse('long')), post: (before, after) => after.length === before.length + 1 || 'one longer' }],
+  invariants: [],
+};`);
+  for (const [result, step] of [[five, 'up'], [word, 'grow']]) {
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const json = JSON.parse(result.stdout);
+    assert.deepEqual([json.states, json.transitions, json.exhaustive], [3, 2, true], 'three states and the two steps between them, and not the start alone');
+    assert.deepEqual(json.checks.map((check) => check.name), ['guard:' + step, 'post:' + step, 'pure', 'deadlock', 'coverage'], 'a number or a word has no fields, so there is no pinned check');
+  }
   box.cleanup();
 });
 
