@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize, underFloor } from '../lib/mutate.mjs';
+import { apply, limitOf, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize, underFloor } from '../lib/mutate.mjs';
 import { bodyDigest, checkLedger, readLedger, readRedRun, redProof, redRun, verdictOf } from '../lib/verify.mjs';
 import { BIN, cli, ROOT, sandbox, symlink, write } from './helpers.mjs';
 import { CHECK, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
@@ -342,6 +342,22 @@ test('readOptions takes the least value of each number, refuses one below it wit
   assert.deepEqual(readOptions({ lines: '1-5' }).lines, { from: 1, to: 5 }, 'the first line of a file is line 1');
   assert.equal(readOptions({}).lines, null);
   for (const bad of ['4-3', '0-3', '3', 'a-b', '3-']) assert.match(refused({ lines: bad }), new RegExp(`^--lines takes two line numbers, like --lines 40-66, the first not after the second\\. Got "${bad}"\\.$`));
+});
+
+test('the default limit of a defect is three times the unmodified run plus five seconds, from 10 to 600, and --timeout replaces it', () => {
+  // Every check that a test of this repo runs is fast enough to land on the floor, so only a direct look at the formula sees a limit that is too short.
+  // A limit too short counts a slow run as a caught defect, and the score would rise for the wrong reason.
+  assert.equal(limitOf(0.1), 10, 'a quick check gets the floor of ten seconds');
+  assert.equal(limitOf(1), 10, 'three plus five is eight, below the floor');
+  assert.equal(limitOf(2), 11, 'three times two plus five');
+  assert.equal(limitOf(2.2), 12, 'a part of a second rounds up: 11.6 is 12');
+  assert.equal(limitOf(100), 305);
+  assert.equal(limitOf(198), 599);
+  assert.equal(limitOf(199), 600, 'ten minutes is the most');
+  assert.equal(limitOf(10000), 600);
+  assert.equal(limitOf(100, 7), 7, 'an explicit --timeout replaces the formula, below the floor too');
+  assert.equal(limitOf(0.1, 600), 600);
+  assert.equal(limitOf(100, null), 305, 'no --timeout is the formula');
 });
 
 test('it plants every edit it can make, counts what the check noticed, lists what it did not, and leaves the project as it was', () => {
