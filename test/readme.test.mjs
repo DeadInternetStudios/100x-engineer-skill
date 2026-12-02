@@ -60,4 +60,7 @@ test('the release badge in the README names the version in package.json', () => 
   assert.ok(readme.includes('docs/img/badges/release.svg'), 'the README shows the release badge');
   const svg = fs.readFileSync(path.join(ROOT, 'docs/img/badges/release.svg'), 'utf8');
   assert.ok(svg.includes(`aria-label="release: ${version}"`), `the release badge says ${version}`);
+  // The words a reader sees are the last <text> of the image. For 0.1.4 the label said 0.1.4 and the picture said 0.1.3.
+  const shown = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).pop();
+  assert.equal(shown, version, `the word on the badge picture is ${version}`);
 });

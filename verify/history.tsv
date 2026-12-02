@@ -1238,3 +1238,5 @@ ts	id	event	commit	hash	note	result
 2026-12-02T08:35:12Z	mutate-all-floor	sync	04c8ae8	402353bee6c7d749	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
 2026-12-02T08:35:12Z	red-run-places	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 14.7 s	holds
 2026-12-02T08:35:27Z	red-run-places	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T09:07:18Z	svg-window-edge	run	f5e9631	c7e2f1e7d966b76d	exit 0, 1.1 s	holds
+2026-12-02T09:07:20Z	svg-window-edge	sync	f5e9631	c7e2f1e7d966b76d	stale after the merge of pull request 28, which adds one test to test/templates.test.mjs (the whole-number test of pay); the command of this row, reads the window to its last byte, passes and does not touch that test	holds
