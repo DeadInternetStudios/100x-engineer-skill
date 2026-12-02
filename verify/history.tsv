@@ -1202,3 +1202,39 @@ ts	id	event	commit	hash	note	result
 2026-12-02T04:05:18Z	mutate-all-floor	sync	456b503	3ebdf1dbea480324	Read the diffs of 577c14a and of the tests after it in lib/mutate.mjs and test/mutate.test.mjs: they change how tokenize and skipBraces read a slash and add one tokenizer test, nothing this sentence is about, and the command of the row passed after them	holds
 2026-12-02T04:05:18Z	red-run-places	sync	456b503	eb9415c98a1fe5f5	Read the diffs of 577c14a and of the tests after it in lib/mutate.mjs and test/mutate.test.mjs: they change how tokenize and skipBraces read a slash and add one tokenizer test, nothing this sentence is about, and the command of the row passed after them	holds
 2026-12-02T04:05:19Z	mutate-edits	sync	456b503	eb9415c98a1fe5f5	Read the test again after two lines of this repo's own code were added to its template cases (lib/gallery.mjs line 271 and vendor/unslop-text/scripts/lib/report.mjs line 133, which the old tokenizer read wrongly); the last measure on lines 50 to 151 caught 105 of 110 planted defects, the five survivors are edits that change nothing a valid program can show, and the command passed	holds
+2026-12-02T08:33:31Z	checker-verdicts	add	04c8ae8	d5b50fc85ffabe67	The property checker's verdicts say what the search found and no more: a state with no step is a deadlock unless the model names it a stopping point, a step is called impossible only when every state was visited, the liveness check follows a step the code accepts against the model, every refusal counts as a case, and a model whose first state is a number or some text is explored.	unchecked
+2026-12-02T08:33:31Z	mutate-limit	add	04c8ae8	b226a2adf5e7ab1f	mutate gives each planted defect three times the unmodified run plus five seconds, from 10 to 600, or the seconds that --timeout says, so a slow run is not counted as a caught defect for want of time.	unchecked
+2026-12-02T08:33:31Z	checker-verdicts	run	04c8ae8	d5b50fc85ffabe67	exit 0, 1.9 s	holds
+2026-12-02T08:33:33Z	mutate-limit	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 0.4 s	holds
+2026-12-02T08:33:42Z	checker-verdicts	mutate	04c8ae8	d5b50fc85ffabe67	killed 6, survived 0, invalid 0. 6 planted. Report in verify/mutation/checker-verdicts.txt	killed 6 of 6
+2026-12-02T08:33:45Z	mutate-limit	mutate	04c8ae8	b226a2adf5e7ab1f	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/mutate-limit.txt	killed 4 of 4
+2026-12-02T08:33:45Z	checker-guard	run	04c8ae8	d5b50fc85ffabe67	exit 0, 3.8 s	holds
+2026-12-02T08:33:49Z	checker-guard	sync	04c8ae8	d5b50fc85ffabe67	Read the diff of e5e44a1: it adds test cases to test/property-checker-strength.test.mjs and anchors the start of one assertion, the engine is unchanged; the command of the row passed after it.	holds
+2026-12-02T08:33:49Z	checker-questions	run	04c8ae8	d5b50fc85ffabe67	exit 0, 10.5 s	holds
+2026-12-02T08:34:00Z	checker-questions	sync	04c8ae8	d5b50fc85ffabe67	Read the diff of e5e44a1: it adds test cases to test/property-checker-strength.test.mjs and anchors the start of one assertion, the engine is unchanged; the command of the row passed after it.	holds
+2026-12-02T08:34:00Z	checker-progress	run	04c8ae8	d5b50fc85ffabe67	exit 0, 3 s	holds
+2026-12-02T08:34:03Z	checker-progress	sync	04c8ae8	d5b50fc85ffabe67	Read the diff of e5e44a1: it adds test cases to test/property-checker-strength.test.mjs and anchors the start of one assertion, the engine is unchanged; the command of the row passed after it.	holds
+2026-12-02T08:34:04Z	checker-endless	run	04c8ae8	d5b50fc85ffabe67	exit 0, 2.6 s	holds
+2026-12-02T08:34:06Z	checker-endless	sync	04c8ae8	d5b50fc85ffabe67	Read the diff of e5e44a1: it adds test cases to test/property-checker-strength.test.mjs and anchors the start of one assertion, the engine is unchanged; the command of the row passed after it.	holds
+2026-12-02T08:34:06Z	checker-model-errors	run	04c8ae8	d5b50fc85ffabe67	exit 0, 6.6 s	holds
+2026-12-02T08:34:13Z	checker-model-errors	sync	04c8ae8	d5b50fc85ffabe67	Read the diff of e5e44a1: it adds test cases to test/property-checker-strength.test.mjs and anchors the start of one assertion, the engine is unchanged; the command of the row passed after it.	holds
+2026-12-02T08:34:14Z	mutate-edits	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 0.7 s	holds
+2026-12-02T08:34:14Z	mutate-edits	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:15Z	mutate-report	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 0.5 s	holds
+2026-12-02T08:34:15Z	mutate-report	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:16Z	mutate-edits-file	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 1 s	holds
+2026-12-02T08:34:17Z	mutate-edits-file	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:17Z	mutate-options	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 6.8 s	holds
+2026-12-02T08:34:24Z	mutate-options	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:24Z	mutate-measures	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 19.2 s	holds
+2026-12-02T08:34:43Z	mutate-measures	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:44Z	red-proof	run	04c8ae8	7964cd523c92d0d2	exit 0, 7.9 s	holds
+2026-12-02T08:34:52Z	red-proof	sync	04c8ae8	7964cd523c92d0d2	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:52Z	verify-help	run	04c8ae8	b7c7e8444d7ea1b8	exit 0, 7 s	holds
+2026-12-02T08:34:59Z	verify-help	sync	04c8ae8	b7c7e8444d7ea1b8	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:34:59Z	mutate-copies	run	04c8ae8	17b1d67ebe03791c	exit 0, 11.6 s	holds
+2026-12-02T08:35:11Z	mutate-copies	sync	04c8ae8	17b1d67ebe03791c	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:35:11Z	mutate-all-floor	run	04c8ae8	402353bee6c7d749	exit 0, 0.4 s	holds
+2026-12-02T08:35:12Z	mutate-all-floor	sync	04c8ae8	402353bee6c7d749	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
+2026-12-02T08:35:12Z	red-run-places	run	04c8ae8	b226a2adf5e7ab1f	exit 0, 14.7 s	holds
+2026-12-02T08:35:27Z	red-run-places	sync	04c8ae8	b226a2adf5e7ab1f	Read the diff of 04c8ae8: limitOf is the expression that measure had inline, moved into a function, and one test was added to test/mutate.test.mjs; the command of the row passed after it.	holds
