@@ -9,13 +9,15 @@
 // shape  Whatever the run, the lineup, the helpers and the model names hold, the line is one line under 200 characters with no control code, starts with its mode, ends with its one
 //        light, shows the agent's lineup as written (cut at 100 characters) and falls back to the recorded words when the lineup is a light, a whole line or only dots.
 // words  The words between the mode and the light are the agent's lineup when it is usable, and otherwise exactly what 100x recorded: how the run was staffed (single agent enforced,
-//        one agent with no judge, no helpers, or the count of helper runs) and the judge and helper models with their counts, cut at 100 characters, or that nothing was recorded.
+//        one agent for a mockup, no helpers, or the count of helper runs) and the judge and helper models with their counts, cut at 100 characters, or that nothing was recorded.
 // solo   What the tool writes for a solo run says one agent and names no helper, and a solo run that earns green says it judged itself.
 // pure   Building the line leaves the run and the facts as they were, gives the same line twice, and does not depend on the order of the run's keys.
 //
 // Each group runs the real code (lib/closing-line.mjs) over every case below and compares it with a spec written here from the rules, not from the code.
 // It prints `pass` or `FAIL` for each group and exits 1 on a FAIL.
-// Level: sampled. The cases are every mix of 3 modes, 3 verdicts, 5 judges, 3 check states, 2 screen states, 5 model names, 13 lineups, 2 helper ledgers and 4 settings, 140400 in all.
+// Level: sampled. Two grids, 73080 cases in all. The first is every mix of 3 modes, 5 verdicts, 5 judges, 3 check states, 2 screen states, 7 model names and 20 lineups (63000), taken
+// with no helpers and no settings because the light and the words about the run cannot reach them. The second is every mix of 3 modes, a judged and an unjudged run, 7 model names,
+// 20 lineups, 3 helper ledgers and 4 settings (10080), where the words about the helpers and the mode are decided.
 // Nothing outside them is tried. The files it reads (project.md, the helper ledger, the settings) are covered by test/closing-line.test.mjs, not by this check.
 import { closingLine, lightOf } from '../lib/closing-line.mjs';
 import { LINEUP_MAX } from '../lib/lineup.mjs';
@@ -62,9 +64,9 @@ const HELPERS = { none: [], 'two models': [{ model: 'helper-model-one', runs: 2 
 const LIGHT_ONLY = only.size === 1 && only.has('light');
 
 function* every() {
-  const ledgers = LIGHT_ONLY ? LEDGERS.slice(0, 1) : LEDGERS;
-  const settingsList = LIGHT_ONLY ? SETTINGS.slice(0, 1) : SETTINGS;
-  for (const mode of MODES) for (const verdict of VERDICTS) for (const judge of JUDGES) for (const checks of CHECKS) for (const screen of SCREENS) for (const name of NAMES) for (const lineup of LINEUPS) for (const ledger of ledgers) for (const settings of settingsList) yield { spec: { mode, verdict, judge, checks, screen, name, lineup }, ledger, settings };
+  for (const mode of MODES) for (const verdict of VERDICTS) for (const judge of JUDGES) for (const checks of CHECKS) for (const screen of SCREENS) for (const name of NAMES) for (const lineup of LINEUPS) yield { spec: { mode, verdict, judge, checks, screen, name, lineup }, ledger: LEDGERS[0], settings: SETTINGS[0] };
+  if (LIGHT_ONLY) return;
+  for (const mode of MODES) for (const judge of ['none', 'ready']) for (const name of NAMES) for (const lineup of LINEUPS) for (const ledger of LEDGERS) for (const settings of SETTINGS) yield { spec: { mode, verdict: 'ship', judge, checks: 'pass', screen: 'whole', name, lineup }, ledger, settings };
 }
 
 const deepFreeze = (value) => {
@@ -107,7 +109,7 @@ const specShown = (lineup) => {
 const cutAt = (text, max) => (chars(text).length <= max ? text : `${chars(text).slice(0, max - 1).join('').trimEnd()}…`);
 const specStaffing = (spec, ledger) => {
   if (spec.mode === 'solo') return 'single agent enforced';
-  if (spec.mode === 'mockup') return 'one agent, no judge';
+  if (spec.mode === 'mockup') return 'one agent';
   const runs = HELPERS[ledger].reduce((sum, helper) => sum + helper.runs, 0);
   return runs === 0 ? 'no helpers' : `${runs} helper run${runs === 1 ? '' : 's'}`;
 };

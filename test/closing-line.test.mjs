@@ -153,7 +153,7 @@ test('what the tool writes for a solo run says one agent, and the other modes na
   assert.equal(closingLine(SOLO), '100x-solo: single agent enforced; all work by Claude Sonnet 5.5. green light, self-judged');
   assert.doesNotMatch(closingLine(SOLO, { helpers: [{ model: 'another', runs: 3 }] }), /helper|another/, 'a solo run has no helpers, whatever a ledger says');
   assert.equal(closingLine({ ...NORMAL, lineup: 'Sonnet-max builds, Opus judges.' }, { helpers: [{ model: 'm', runs: 1 }] }), '100x: 1 helper run; Sonnet-max builds, Opus judges. green light');
-  assert.equal(closingLine({ mode: 'mockup', verdict: 'ship', review: { status: 'unreviewed' } }), '100x-mockup: one agent, no judge; models not recorded. yellow light: nobody judged it');
+  assert.equal(closingLine({ mode: 'mockup', verdict: 'ship', review: { status: 'unreviewed' } }), '100x-mockup: one agent; models not recorded. yellow light: nobody judged it');
   assert.equal(modeName({}), '100x');
   assert.equal(modeName({}, { grind: true }), '100x-grind');
   assert.equal(modeName({}, { overnight: true, grind: true }), '100x-overnight');

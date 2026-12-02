@@ -239,7 +239,7 @@ test('a mockup finishes UNREVIEWED with no judge attempt and no must-not-break c
   const result = finish(box);
   assert.equal(result.code, 0, result.err);
   assert.match(result.out, /Review: UNREVIEWED, mockup mode, no judges by design/);
-  assert.match(result.out, /\n100x-mockup: one agent, no judge; models not recorded\. yellow light: nobody judged it\n?$/, 'a mockup is never given a green light');
+  assert.match(result.out, /\n100x-mockup: one agent; models not recorded\. yellow light: nobody judged it\n?$/, 'a mockup is never given a green light');
   assert.doesNotMatch(result.out, /Look first/, 'no check and no judge are not alarms for a mockup');
   assert.equal(JSON.parse(fs.readFileSync(path.join(box.project, '.100x', 'run.json'), 'utf8')).mode, 'mockup');
   assert.doesNotMatch(fs.readFileSync(path.join(box.project, '.100x', 'REPORT.md'), 'utf8'), /Look first/);
