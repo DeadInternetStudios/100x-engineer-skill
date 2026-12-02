@@ -28,6 +28,28 @@ test('the tokenizer leaves strings, comments, regular expressions and template t
   assert.deepEqual(sitesOf(source).map(say), ['compare: < becomes <='], 'only the comparison of real code is a place to edit');
 });
 
+test('the tokenizer leaves a regular expression alone after the head of an if, while, for or with and after the operators that assign or spread, and a ${} with a brace or a backtick in one', () => {
+  const pattern = '/a>b===true/';
+  const leads = ['if (s) ', 'while (s) ', 'for (const m of s) ', 'for await (const m of s) ', 'with (s) ', 'k ||= ', 'k &&= ', 'k ??= ', 'k &= ', 'k |= ', 'k ^= ', 'k **= ', 'k <<= ', 'k >>= ', 'k >>>= ', 'k = [...', 'k = s ** ', 'k = s << ', 'k = s >> ', 'k = s >>> '];
+  for (const lead of leads) {
+    const source = `${lead}${pattern}.test(s);\n`;
+    const kinds = tokenize(source).map((token) => token.type + ':' + token.text);
+    assert.ok(kinds.includes(`regex:${pattern}`), `${lead.trim()} starts a regular expression: ${kinds.join(' ')}`);
+    const from = source.indexOf(pattern);
+    assert.deepEqual(sitesOf(source).filter((site) => site.start < from + pattern.length && site.end > from).map(say), [], `${lead.trim()}: nothing in the pattern or at its slashes is edited`);
+  }
+  for (const call of ['x.while(s) / 2 > 1;', 'x?.if(s) / 2 > 1;', 'f(s) / 2 > 1;', 'for (;;) k = s / 2 > 1;', '(s) / 2 > 1;', 'k = s[0] / 2 > 1;', 'k = s++ / 2 > 1;']) {
+    const kinds = tokenize(call).map((token) => token.type);
+    assert.ok(!kinds.includes('regex'), `${call}: a / after a call, an index or a count is a division`);
+    assert.ok(sitesOf(call).map(say).includes('compare: > becomes >='), `${call}: the code after the division is still code`);
+  }
+
+  const tail = 'const tail = alpha > beta;\n';
+  for (const head of ['k = `x ${/{/.test(s)} y`;', 'k = `x ${/}/.test(s)} y`;', 'k = `x ${s.replace(/`/g, "")} y`;', 'k = `x ${s.map((m) => /{/.test(m))} y`;', 'k = `x ${`y ${/{/.test(s)}`} z`;', 'k = `x ${i++ / 2} y ${j / 3} z`;']) {
+    assert.deepEqual(sitesOf(`${head}\n${tail}`).map(say), ['compare: > becomes >='], `${head} is one template, and the line after it is still code`);
+  }
+});
+
 test('every kind of edit is a defect a person makes by hand, and what is not code is not edited', () => {
   const source = [
     "import fs from 'node:fs';",
