@@ -695,6 +695,64 @@ const model = {
   box.cleanup();
 });
 
+test('a value that is not a number leaves the values question on for the numbers of the list, since a null in the list cannot hide a missing fraction', () => {
+  const box = sandbox();
+  // LIVE with a test for the type added, so that a null or an undefined is refused by the code as the model refuses it and only the list is in question.
+  // Nothing in the code tells a whole number from a fraction: the defect of issue 26.
+  const typed = (params) => {
+    const source = LIVE(params).replace("if (amount < 1) refuse('positive');", "if (typeof amount !== 'number' || amount < 1) refuse('positive');").replace('amount >= 1 && amount <= 3', "typeof amount === 'number' && amount >= 1 && amount <= 3");
+    assert.notEqual(source, LIVE(params), 'the type test went in');
+    return source;
+  };
+  const live = (name, params) => run(box, name, tiny(typed(params)));
+  const missingAll = (shown) => 'FAIL  values:pay. pay was tried with ' + shown + ' and the list is missing zero, a negative, a fraction, a value above 3, the most the model allows and a value below 1, the least the model allows' + AFTER_LIST;
+  // Before: one value that was not a number ended the question, and these four lists, which hold the numbers 1, 2 and 3 only, passed.
+  for (const [name, params, shown] of [
+    ['null', '() => [1, 2, 3, null]', '[1,2,3,null]'],
+    ['undefined', '() => [1, 2, 3, undefined]', '[1,2,3,null]'],
+    ['hole', '() => [1, , 3]', '[1,null,3]'],
+    ['word', "() => [1, 2, 3, 'x']", '[1,2,3,"x"]'],
+  ]) {
+    const result = live('mixed-' + name, params);
+    assert.equal(result.status, 1, name + '\n' + result.stdout);
+    assert.deepEqual(failing(result), ['values:pay'], name);
+    assert.equal(lineOf(result, 'values:pay'), missingAll(shown), name);
+  }
+  // The numbers of a mixed list are asked the same questions as a list of numbers alone. A fraction missing from it is named, with the rest present.
+  const noFraction = live('mixed-no-fraction', '() => [-1, 0, 1, 4, null]');
+  assert.deepEqual(failing(noFraction), ['values:pay']);
+  assert.equal(lineOf(noFraction, 'values:pay'), 'FAIL  values:pay. pay was tried with [-1,0,1,4,null] and the list is missing a fraction' + AFTER_LIST);
+  // A list that has every kind and a value that is not a number passes, and says what was tried.
+  const whole = live('mixed-whole', '() => [-1, 0, 0.5, 1, 4, null]');
+  assert.equal(whole.status, 0, whole.stdout);
+  assert.match(lineOf(whole, 'values:pay'), /^pass {2}values:pay\. tried \[-1,0,0\.5,1,4,null\]$/);
+  // A step on words asks nothing about zero, a negative and a fraction, and says so, whether the list holds no number or a number that the model refuses.
+  for (const [name, list, shown] of [['no-number', "['a', 'b', null]", '["a","b",null]'], ['refused-number', "['a', 'b', 5]", '["a","b",5]']]) {
+    const names = run(box, name, tiny(`
+const model = {
+  name: 'rename',
+  init: () => ({ name: '' }),
+  terminal: () => true,
+  actions: [{ name: 'rename', params: () => ${list}, pre: (s, name) => s.name === '' && typeof name === 'string', apply: (s, name) => { if (s.name !== '' || typeof name !== 'string') throw new Error('not a name'); return { name }; }, post: (before, after, name) => after.name === name || 'the name is the one given' }],
+  invariants: [],
+};`));
+    assert.equal(names.status, 0, name + '\n' + names.stdout);
+    assert.equal(lineOf(names, 'values:rename'), 'pass  values:rename. tried ' + shown + '. They are not all numbers, so zero, a negative and a fraction are not asked for', name);
+  }
+  // A step that the model lets take a number and a word is not a step on numbers either.
+  const either = run(box, 'number-or-word', tiny(`
+const model = {
+  name: 'either',
+  init: () => ({ v: 'none' }),
+  terminal: () => true,
+  actions: [{ name: 'set', params: () => [3, 'none', 'x'], pre: (s, v) => s.v === 'none' && (v === 3 || v === 'x'), apply: (s, v) => { if (s.v !== 'none' || (v !== 3 && v !== 'x')) throw new Error('not allowed'); return { v }; }, post: (before, after, v) => after.v === v || 'v is the one given' }],
+  invariants: [],
+};`));
+  assert.equal(either.status, 0, either.stdout);
+  assert.equal(lineOf(either, 'values:set'), 'pass  values:set. tried [3,"none","x"]. They are not all numbers, so zero, a negative and a fraction are not asked for');
+  box.cleanup();
+});
+
 // A model whose pieces can be set one at a time to something that throws or returns the wrong thing.
 const THROWS = (parts = {}) => `
 const refuse = (message) => { throw new Error(message); };

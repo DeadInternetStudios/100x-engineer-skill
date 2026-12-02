@@ -440,10 +440,15 @@ function checkValues(action) {
   // offered there never reached the guard that tells a whole number from a fraction.
   const live = rows.filter((row) => row.live);
   if (live.length === 0) { entry.note = 'tried ' + shown + ', but in no state could the step run, so no guard was asked about any of it'; return; }
-  const values = live.map((row) => row.value);
-  if (!values.every((value) => typeof value === 'number')) { entry.note = 'tried ' + shown + '. They are not all numbers, so zero, a negative and a fraction are not asked for'; return; }
-  const accepted = live.filter((row) => row.allowed).map((row) => row.value);
-  const refused = live.filter((row) => row.refused).map((row) => row.value);
+  // Zero, a negative and a fraction are asked of a step on numbers. A value that is not a number and that the model refuses (a null, an undefined, a word)
+  // is a probe of the type test: it is left out of the question and does not switch it off, so a list of 1, 2, 3 and null is asked for the same kinds as
+  // a list of 1, 2 and 3. A step that the model lets take a value that is not a number is not a step on numbers. A list with no number in it is one of those,
+  // because in a state where the step can run the model accepts some value of the list.
+  if (live.some((row) => row.allowed && typeof row.value !== 'number')) { entry.note = 'tried ' + shown + '. They are not all numbers, so zero, a negative and a fraction are not asked for'; return; }
+  const numeric = live.filter((row) => typeof row.value === 'number');
+  const values = numeric.map((row) => row.value);
+  const accepted = numeric.filter((row) => row.allowed).map((row) => row.value);
+  const refused = numeric.filter((row) => row.refused).map((row) => row.value);
   const missing = [];
   const deadOnly = [];
   for (const [kind, is] of [['zero', (value) => value === 0], ['a negative', (value) => value < 0], ['a fraction', (value) => Number.isFinite(value) && !Number.isInteger(value)]]) {
