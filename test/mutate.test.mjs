@@ -28,26 +28,66 @@ test('the tokenizer leaves strings, comments, regular expressions and template t
   assert.deepEqual(sitesOf(source).map(say), ['compare: < becomes <='], 'only the comparison of real code is a place to edit');
 });
 
-test('the tokenizer leaves a regular expression alone after the head of an if, while, for or with and after the operators that assign or spread, and a ${} with a brace or a backtick in one', () => {
+test('the tokenizer leaves a regular expression alone after the head of an if, while, for or with and after every operator, and a template whole around a ${} that holds a brace, a backtick, a string or a comment, and ends on code that is cut short', () => {
   const pattern = '/a>b===true/';
-  const leads = ['if (s) ', 'while (s) ', 'for (const m of s) ', 'for await (const m of s) ', 'with (s) ', 'k ||= ', 'k &&= ', 'k ??= ', 'k &= ', 'k |= ', 'k ^= ', 'k **= ', 'k <<= ', 'k >>= ', 'k >>>= ', 'k = [...', 'k = s ** ', 'k = s << ', 'k = s >> ', 'k = s >>> '];
+  const parts = (source) => tokenize(source).map((token) => token.type + ':' + token.text);
+  const operators = ['=', '==', '===', '!=', '!==', '&&', '||', '??', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '&&=', '||=', '??=', '&=', '|=', '^=', '**', '**=', '<<', '>>', '>>>', '<<=', '>>=', '>>>=', '+', '-', '*', '%', '<', '>', '&', '|', '^', '?', ':', '=>', ','];
+  const words = ['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'];
+  const leads = [
+    'if (s) ', 'while (s) ', 'for (const m of s) ', 'for await (const m of s) ', 'with (s) ', 'if (f(a.b)) ', 'while (a.b(c)) ', 'if (s) {} ',
+    'k = f(', 'k = [', 'k = [...', 'k = !', 'k = ~', 'k = {a: ', 's; ', '{ ',
+    ...operators.map((operator) => `k = s ${operator} `),
+    ...words.map((word) => `${word} `),
+  ];
   for (const lead of leads) {
-    const source = `${lead}${pattern}.test(s);\n`;
-    const kinds = tokenize(source).map((token) => token.type + ':' + token.text);
-    assert.ok(kinds.includes(`regex:${pattern}`), `${lead.trim()} starts a regular expression: ${kinds.join(' ')}`);
-    const from = source.indexOf(pattern);
-    assert.deepEqual(sitesOf(source).filter((site) => site.start < from + pattern.length && site.end > from).map(say), [], `${lead.trim()}: nothing in the pattern or at its slashes is edited`);
+    const found = parts(`${lead}${pattern}.x;\n`);
+    assert.ok(found.includes(`regex:${pattern}`), `${lead.trim()} starts a regular expression: ${found.join(' ')}`);
   }
-  for (const call of ['x.while(s) / 2 > 1;', 'x?.if(s) / 2 > 1;', 'f(s) / 2 > 1;', 'for (;;) k = s / 2 > 1;', '(s) / 2 > 1;', 'k = s[0] / 2 > 1;', 'k = s++ / 2 > 1;']) {
-    const kinds = tokenize(call).map((token) => token.type);
-    assert.ok(!kinds.includes('regex'), `${call}: a / after a call, an index or a count is a division`);
-    assert.ok(sitesOf(call).map(say).includes('compare: > becomes >='), `${call}: the code after the division is still code`);
+  // A second slash later on the line is what turns a division that is read as a pattern into a pattern.
+  for (const code of ['x.while(s) / 2 > a / 3;', 'x?.if(s) / 2 > a / 3;', 'f(s) / 2 > a / 3;', 'for (;;) k = s / 2 > a / 3;', '(s) / 2 > a / 3;', 'k = s[0] / 2 > a / 3;', 'k = s++ / 2 > a / 3;', 'k = s-- / 2 > a / 3;', 'k = a / 2 > b / 3;', 'k = 4 / 2 > b / 3;', "k = 's' / 2 > b / 3;", 'k = `t` / 2 > b / 3;', 'k = this / 2 > b / 3;', 'if (s) k = a / 2 > b / 3;']) {
+    assert.ok(!parts(code).some((found) => found.startsWith('regex:')), `${code}: a / after a call, an index, a count, a name, a number or a string is a division`);
+    assert.ok(sitesOf(code).map(say).includes('compare: > becomes >='), `${code}: and the code after it is still code`);
   }
 
   const tail = 'const tail = alpha > beta;\n';
-  for (const head of ['k = `x ${/{/.test(s)} y`;', 'k = `x ${/}/.test(s)} y`;', 'k = `x ${s.replace(/`/g, "")} y`;', 'k = `x ${s.map((m) => /{/.test(m))} y`;', 'k = `x ${`y ${/{/.test(s)}`} z`;', 'k = `x ${i++ / 2} y ${j / 3} z`;']) {
-    assert.deepEqual(sitesOf(`${head}\n${tail}`).map(say), ['compare: > becomes >='], `${head} is one template, and the line after it is still code`);
+  const templates = [
+    'k = `x ${/{/.test(s) + `y`} z`;',
+    'k = `x ${/}/.test(s) + `y`} z`;',
+    'k = `x ${s.replace(/`/g, "") + `y`} z`;',
+    'k = `x ${s.map((m) => /{/.test(m)) + `y`} z`;',
+    'k = `x ${`y ${/{/.test(s)}` + `z`} w`;',
+    'k = `x ${i++ / 2} y`; w = j / 3;',
+    "k = `x ${'}' + `y`} z`;",
+    'k = `x ${"}" + `y`} z`;',
+    "k = `x ${'`' + `y`} z`;",
+    'k = `x ${f(/* } */ `y`)} z`;',
+    'k = `x ${f(/* ` */ `y`)} z`;',
+    'k = `x ${f(1) // }\n + `y`} z`;',
+    'k = `x ${f(1) // `\n + `y`} z`;',
+    'k = `x ${a /**/ + `y`} z`;',
+    'k = `x ${a /**/} y`;',
+    'k = `x ${a /* c */} y`;',
+    'k = `x ${a*/* } */b + `y`} z`;',
+    'k = `x ${f(() => { return 1; }, `y`)} z`;',
+    'k = `a \\` b`;',
+    'k = `a \\${ b`;',
+  ];
+  for (const source of templates) {
+    const text = `${source}\n${tail}`;
+    const made = tokenize(text).filter((token) => token.type === 'template').map((token) => token.text);
+    assert.deepEqual(made, [source.slice(source.indexOf('`'), source.lastIndexOf('`') + 1)], `${source} is one template`);
+    assert.deepEqual(sitesOf(text).filter((site) => site.line === source.split('\n').length + 1).map(say), ['compare: > becomes >='], `${source}: the line after it is still code`);
   }
+  assert.deepEqual(tokenize('k = `a $` + `b`;').filter((token) => token.type === 'template').map((token) => token.text), ['`a $`', '`b`'], 'a $ with no { after it is text');
+
+  assert.deepEqual(parts("k = '\\'' + \"\\\"\" > b;"), ['ident:k', 'punct:=', "string:'\\''", 'punct:+', 'string:"\\""', 'punct:>', 'ident:b', 'punct:;'], 'a string that ends in an escaped quote');
+  assert.deepEqual(parts('k = a /**/> .5;'), ['ident:k', 'punct:=', 'ident:a', 'punct:>', 'number:.5', 'punct:;'], 'an empty comment is no token, and .5 is one number');
+
+  // Code that is cut short must end the loop. A loop that does not end cannot be seen from inside the process, so it is run in another one that is stopped after a while.
+  const cut = ["k = 'abc", 'k = "abc', 'k = /abc', 'k = `abc', 'k = `${ /abc', 'k = `${ a /* }', "k = `${ 'abc"];
+  const ended = spawnSync(process.execPath, ['--input-type=module', '-e', `import { tokenize } from './lib/mutate.mjs'; for (const source of ${JSON.stringify(cut)}) console.log(tokenize(source).map((token) => token.type).join(' '));`], { cwd: ROOT, encoding: 'utf8', timeout: 20000 });
+  assert.equal(ended.status, 0, 'it ended: ' + ended.signal + ended.stderr);
+  assert.deepEqual(ended.stdout.trim().split('\n'), ['ident punct string', 'ident punct string', 'ident punct punct ident', 'ident punct template', 'ident punct template', 'ident punct template', 'ident punct template']);
 });
 
 test('every kind of edit is a defect a person makes by hand, and what is not code is not edited', () => {

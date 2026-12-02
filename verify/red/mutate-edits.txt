@@ -1,43 +1,48 @@
 # made by 100x verify mutate
 # command: X100_FAST=1 node --test --test-name-pattern="the tokenizer leaves|every kind of edit is a defect|a line of code that an edit changes|apply replaces one span|edits are found at the edges|a comment that never ends" test/mutate.test.mjs
-# defect: lib/mutate.mjs:65 operand: delete j < source.length &&
+# defect: lib/mutate.mjs:75 edit: a ${} reader that looks for the end of a comment one character late
 # exit: 1
-# digest: 5f02539b48989678
-FAIL  mutate-edits. a planted defect made the check fail at lib/mutate.mjs:65: operand: delete j < source.length && (exit 1)
-✔ the tokenizer leaves strings, comments, regular expressions and template text alone (1.666084ms)
-✔ every kind of edit is a defect a person makes by hand, and what is not code is not edited (0.888541ms)
-✔ edits are found at the edges of the language: in quotes of both kinds, booleans, numbers of every spelling, indexes, and the first parameter of every kind of function (9.723333ms)
-✖ a comment that never ends inside a ${} of a template does not stop the tokenizer, and a comment inside it that holds a brace does not close it (20019.7225ms)
-✔ a line of code that an edit changes is shown whole up to 100 characters, and a longer one is cut at a space, never inside a word (0.372083ms)
-✔ apply replaces one span, and sample picks the same defects for the same seed, in the order they appear (0.389583ms)
-ℹ tests 6
+# digest: 8e17ff84fa1f6b6c
+FAIL  mutate-edits. a planted defect made the check fail at lib/mutate.mjs:75: edit: a ${} reader that looks for the end of a comment one character late (exit 1)
+✔ the tokenizer leaves strings, comments, regular expressions and template text alone (16.417333ms)
+✖ the tokenizer leaves a regular expression alone after the head of an if, while, for or with and after every operator, and a template whole around a ${} that holds a brace, a backtick, a string or a comment, and ends on code that is cut short (21.263958ms)
+✔ every kind of edit is a defect a person makes by hand, and what is not code is not edited (0.688541ms)
+✔ edits are found at the edges of the language: in quotes of both kinds, booleans, numbers of every spelling, indexes, and the first parameter of every kind of function (29.164625ms)
+✔ a comment that never ends inside a ${} of a template does not stop the tokenizer, and a comment inside it that holds a brace does not close it (772.635375ms)
+✔ a line of code that an edit changes is shown whole up to 100 characters, and a longer one is cut at a space, never inside a word (0.619416ms)
+✔ apply replaces one span, and sample picks the same defects for the same seed, in the order they appear (0.414291ms)
+ℹ tests 7
 ℹ suites 0
-ℹ pass 5
+ℹ pass 6
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 22886.503167
+ℹ duration_ms 3325.006584
 
 ✖ failing tests:
 
-test at test/mutate.test.mjs:120:1
-✖ a comment that never ends inside a ${} of a template does not stop the tokenizer, and a comment inside it that holds a brace does not close it (20019.7225ms)
-  AssertionError [ERR_ASSERTION]: it ended: SIGTERM
+test at test/mutate.test.mjs:31:1
+✖ the tokenizer leaves a regular expression alone after the head of an if, while, for or with and after every operator, and a template whole around a ${} that holds a brace, a backtick, a string or a comment, and ends on code that is cut short (21.263958ms)
+  AssertionError [ERR_ASSERTION]: k = `x ${a /**/ + `y`} z`; is one template
+  + actual - expected
   
-  null !== 0
+    [
+  +   '`x ${a /**/ + `y`} z`;\nconst tail = alpha > beta;\n'
+  -   '`x ${a /**/ + `y`} z`'
+    ]
   
-      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:127:10)
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:78:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
       at Test.postRun (node:internal/test_runner/test:1542:19)
       at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: null,
-    expected: 0,
-    operator: 'strictEqual',
+    actual: [ '`x ${a /**/ + `y`} z`;\nconst tail = alpha > beta;\n' ],
+    expected: [ '`x ${a /**/ + `y`} z`' ],
+    operator: 'deepStrictEqual',
     diff: 'simple'
   }
