@@ -29,13 +29,13 @@ Run it again any time. It reports `unchanged` for what is already right. It neve
 Each release has one file, `100x-engineer-skill-<version>.tgz`. This page names the SHA-256 of the current one, so you can check it before npm runs anything from it. No clone is needed.
 
 - Version: `0.1.5`
-- SHA-256: `e92187bbeeb22ff83476c79952767d793d09a6a6fc4c7ef8484075f82d733c07`
+- SHA-256: `94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45`
 
 On macOS and Linux:
 
 ```bash
 curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.5/100x-engineer-skill-0.1.5.tgz &&
-echo "e92187bbeeb22ff83476c79952767d793d09a6a6fc4c7ef8484075f82d733c07  100x-engineer-skill-0.1.5.tgz" | shasum -a 256 -c - &&
+echo "94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45  100x-engineer-skill-0.1.5.tgz" | shasum -a 256 -c - &&
 npm install -g ./100x-engineer-skill-0.1.5.tgz &&
 100x install
 ```
@@ -46,7 +46,7 @@ On Windows, in PowerShell:
 
 ```powershell
 curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.5/100x-engineer-skill-0.1.5.tgz
-if ((Get-FileHash .\100x-engineer-skill-0.1.5.tgz -Algorithm SHA256).Hash -eq 'e92187bbeeb22ff83476c79952767d793d09a6a6fc4c7ef8484075f82d733c07') { npm install -g .\100x-engineer-skill-0.1.5.tgz; if ($LASTEXITCODE -eq 0) { 100x install } } else { Write-Error 'The checksum does not match. Nothing was installed.' }
+if ((Get-FileHash .\100x-engineer-skill-0.1.5.tgz -Algorithm SHA256).Hash -eq '94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45') { npm install -g .\100x-engineer-skill-0.1.5.tgz; if ($LASTEXITCODE -eq 0) { 100x install } } else { Write-Error 'The checksum does not match. Nothing was installed.' }
 ```
 
 The install line puts the tool on your PATH, with the skills inside the package. `100x install` does what the installer above does, from there. To update, install the newer release the same way, with the checksum this page names for it, then run `100x install` again. `npm update -g` does not look for releases, because the package came from a file.
