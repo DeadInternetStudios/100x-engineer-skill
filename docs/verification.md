@@ -122,6 +122,8 @@ It writes three things in the project, and only these.
 
 A failing run that someone typed stays in place unless you pass `--replace-red`.
 
+The output in `verify/red/<id>.txt` is the end of the run: 200 lines at most, 20 KB at most. The tool writes the places it puts in a check's way as words before it cuts. The copy and the project that its `node_modules` links to are `<project>`, the folder above the copy and the system's temp folder are `<tmp>`, and the home folder is `~`. The file then reads the same on every machine and names none of those folders. Whatever else a check prints, such as the name of the machine or the folder of the node binary, is kept as printed.
+
 `100x verify mutate --all` measures every row of the ledger and writes one more report, `verify/mutation/_all.txt`. The report holds:
 
 - a table from the weakest check to the strongest

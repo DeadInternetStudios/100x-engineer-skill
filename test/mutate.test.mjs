@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { apply, measure, progressWriter, readEdits, readOptions, report, sample, say, sitesOf, tokenize, underFloor } from '../lib/mutate.mjs';
 import { bodyDigest, checkLedger, readLedger, readRedRun, redProof, redRun, verdictOf } from '../lib/verify.mjs';
-import { BIN, cli, ROOT, sandbox, write } from './helpers.mjs';
+import { BIN, cli, ROOT, sandbox, symlink, write } from './helpers.mjs';
 import { CHECK, RED_BY_HAND, toy, tree } from './fixtures/toy-pay.mjs';
 
 // 100x verify mutate: plant one small defect at a time in a copy of what a row covers, run the row's command, and count what the check noticed.
@@ -384,6 +384,133 @@ test('a failing run that names the temp folder or the home folder of this machin
   for (const spelling of [spaced, path.basename(spaced), encodeURIComponent(path.basename(spaced))]) assert.ok(!apart.red.includes(spelling), `${spelling} is not written into a file that goes into git`);
   apart.box.cleanup();
   fs.rmSync(spaced, { recursive: true, force: true });
+
+  // A home folder that is not a full path names nothing either. Writing it as ~ would put a ~ in place of every word that is the same.
+  const relative = kept({ HOME: 'home', USERPROFILE: 'home' });
+  assert.match(relative.red, /and home[/\\]notes[/\\]edits\.json \(the root is \/\)/, 'a home folder that is not a full path is left as it is');
+  assert.ok(!relative.red.includes('~'), 'no word is put in place of a home folder that is not a full path');
+  relative.box.cleanup();
+});
+
+// A check that fails through a dependency, which the copy reaches by a link to the node_modules of the project, and that names the folder above its
+// copy, a home folder written with a slash at its end, folders whose names only start like the home folder does, and the home folder where a sentence ends.
+const CHECK_THROUGH_A_DEPENDENCY = [
+  "import os from 'node:os';",
+  "import path from 'node:path';",
+  "import { pathToFileURL } from 'node:url';",
+  "import { createRequire } from 'node:module';",
+  "import { pay } from '../lib/pay.mjs';",
+  "const got = pay({ total: 3, status: 'open', paid: 0 }, 1);",
+  'if (got.paid !== 1) {',
+  "  const frame = createRequire(import.meta.url)('dep')().split('\\n')[1].trim();",
+  "  const home = os.homedir().replace(/[/\\\\]+$/, '');",
+  "  console.log(`FAIL  pay-rules. got ${got.paid}. ${frame}`);",
+  "  console.log(`Above the copy: ${path.resolve(process.cwd(), '..')}.`);",
+  "  console.log(`Home: ${os.homedir()}notes.`);",
+  "  console.log(`Started in: ${process.env.INIT_CWD}.`);",
+  "  console.log(`Neighbours: ${['2', '-old', '_old', '.d', 'é'].map((end) => `${home}${end}/x`).join(' ')} ${pathToFileURL(`${home} copy`).href}`);",
+  "  console.log(`Ends: ${home}. ${home}, (${home}) ${home}: '${home}' ${home}/y`);",
+  '  process.exit(1);',
+  '}',
+  "console.log('pass  pay-rules');",
+  '',
+].join('\n');
+
+test('a failing run is kept without the project its copy links node_modules from or the folder above the copy, and a folder that only starts like the home folder stays as it was', () => {
+  const env = {};
+  const { box, verify, run } = toy({ check: CHECK_THROUGH_A_DEPENDENCY, env });
+  // A home folder written with a slash at its end, as HOME often is, and the folders that begin with its name.
+  env.HOME = box.home + path.sep;
+  env.USERPROFILE = env.HOME;
+  // The folder the tool was started in is the project: npm says so in the environment of a script it starts, and a shell passes that on.
+  env.INIT_CWD = box.project;
+  const dependency = path.join(box.project, 'node_modules', 'dep');
+  write(path.join(dependency, 'package.json'), '{ "name": "dep", "main": "index.js" }\n');
+  write(path.join(dependency, 'index.js'), "module.exports = () => new Error('where').stack;\n");
+  assert.equal(run().code, 0);
+  const kept = (...root) => {
+    const result = cli(['verify', '--root', ...(root.length ? root : [box.project]), 'mutate', 'pay-rules', '--lines', '5-6', '--jobs', '2', '--timeout', '60'], { cwd: box.project, env: { ...box.env, ...env } });
+    assert.equal(result.code, 0, result.err + result.out);
+    return fs.readFileSync(path.join(box.project, 'verify', 'red', 'pay-rules.txt'), 'utf8');
+  };
+  const red = kept();
+  const line = (start) => red.split('\n').find((text) => text.startsWith(start))?.replaceAll('\\', '/') ?? `(no line starts with ${start})`;
+
+  assert.match(red, /at module\.exports \(<project>[/\\]node_modules[/\\]dep[/\\]index\.js:1:\d+\)/, 'a frame inside the linked dependency names the project as <project>, as a frame of the copy does');
+  assert.ok(!red.includes(box.project), 'the folder of the project is not written into a file that goes into git');
+  assert.equal(line('Above the copy:'), 'Above the copy: <tmp>.', 'the folder above the copy, which has a random name, is written as the temp folder');
+  assert.ok(!red.includes('verify-mutate-'), 'the random name of the folder the copies live in is not kept');
+  assert.equal(line('Started in:'), 'Started in: <project>.', 'the folder the tool was started in is the project, and is written as it is');
+  assert.equal(line('Home:'), 'Home: ~/notes.', 'a home folder written with a slash at its end still leaves the slash of the path that follows it');
+  assert.equal(line('Ends:'), "Ends: ~. ~, (~) ~: '~' ~/y", 'the home folder is a word wherever a sentence, a list, a bracket or a quote ends it');
+
+  // A folder whose name goes on after the home folder's is another folder, however the name goes on, and is left as it is.
+  const neighbours = line('Neighbours:');
+  for (const end of ['2', '-old', '_old', '.d', 'é']) {
+    assert.ok(neighbours.includes(`/home${end}/x`), `a folder whose name goes on with ${end} is left as it is`);
+    assert.ok(!neighbours.includes(`~${end}`), `no word is put in the middle of a name that goes on with ${end}`);
+  }
+  assert.match(neighbours, / file:\/\/<tmp>\/100x-test-[^/\s]+\/home%20copy$/, 'a file address whose name goes on with %20 is left as it is, after its temp folder');
+  assert.ok(!neighbours.includes('file://~'), 'no word is put in the middle of a file address either');
+
+  // A project reached through a link, as /tmp is on a Mac. Node names the folder the link leads to, and the tool was told the link.
+  const link = path.join(box.dir, 'link-to-project');
+  symlink(box.project, link);
+  env.INIT_CWD = link;
+  const through = kept(link);
+  assert.match(through, /^Started in: <project>\.$/m, 'the link the tool was given is the project too');
+  assert.match(through, /at module\.exports \(<project>[/\\]node_modules[/\\]dep[/\\]index\.js:1:\d+\)/, 'a project given by a link is written as <project> where node names the folder behind the link');
+  assert.ok(!through.includes(box.project) && !through.includes(link), 'neither the link nor the folder behind it is written into a file that goes into git');
+  box.cleanup();
+});
+
+// A check that fails with more output than is kept, whatever the lines in `printing` write, and that ends on the other stream with words that look like places but are not.
+const checkPrinting = (printing) => [
+  "import os from 'node:os';",
+  "import { pay } from '../lib/pay.mjs';",
+  "const got = pay({ total: 3, status: 'open', paid: 0 }, 1);",
+  'if (got.paid !== 1) {',
+  "  const there = [os.tmpdir(), os.homedir(), process.cwd()].join(' ');",
+  ...printing.map((line) => `  ${line}`),
+  "  console.error(`Seen on the other stream: ${there}`);",
+  "  console.error('Plain: a-b_c 12:3 (x) [y] \"q\" ~ <tmp> <project> file://<tmp> ~2');",
+  "  console.log(`FAIL  pay-rules. got ${got.paid}.`);",
+  // The exit code is set and not exited with, so that a pipe is emptied of a very long line before the process ends.
+  '  process.exitCode = 1;',
+  "} else console.log('pass  pay-rules');",
+  '',
+].join('\n');
+
+test('a long failing run is written without its places first and cut to its end after, and what is not a place is kept word for word', () => {
+  const kept = (printing) => {
+    const { box, verify, run } = toy({ check: checkPrinting(printing) });
+    assert.equal(run().code, 0);
+    const result = verify('mutate', 'pay-rules', '--lines', '5-6', '--jobs', '2', '--timeout', '60');
+    assert.equal(result.code, 0, result.err + result.out);
+    return { box, red: fs.readFileSync(path.join(box.project, 'verify', 'red', 'pay-rules.txt'), 'utf8') };
+  };
+  const named = (box) => [os.tmpdir(), fs.realpathSync.native(os.tmpdir()), box.home, box.project];
+
+  // What is kept of the run: the lines after the one that names the defect.
+  const output = (red) => red.split('\n').slice(6, -1);
+
+  // More lines than are kept: the last 200 are, and each place in them is a word.
+  const many = kept(['for (let n = 0; n < 300; n += 1) console.log(`line ${n} ${there}`);']);
+  assert.equal(output(many.red).length, 200, 'the last 200 lines of a longer run are kept');
+  assert.ok(output(many.red).includes('line 299 <tmp> ~ <project>'), 'it is the end of the run that is kept, and each place in it is a word');
+  assert.ok(!many.red.includes('line 0 '), 'the start of a run longer than 200 lines is cut');
+  assert.match(many.red, /^Seen on the other stream: <tmp> ~ <project>$/m, 'the other output stream is written the same way');
+  assert.match(many.red, /^Plain: a-b_c 12:3 \(x\) \[y\] "q" ~ <tmp> <project> file:\/\/<tmp> ~2$/m, 'words that are not places, and the words that stand for places, are kept as they were, so writing a run again changes nothing');
+  for (const folder of named(many.box)) assert.ok(!many.red.includes(folder), `${folder} is not written into a file that goes into git`);
+  many.box.cleanup();
+
+  // More characters than are kept, in one line: the cut falls in the middle of the line, after the places in it are words, so no place is left half written.
+  const wide = kept(["console.log(('x' + there + ' ').repeat(4000));"]);
+  assert.equal(output(wide.red).join('\n').length, 20 * 1024, 'the last 20 KB of a longer run are kept');
+  assert.ok(output(wide.red).some((text) => /^FAIL {2}pay-rules\. got -?\d+\.$/.test(text)), 'it is the end of the run that is kept, with the line that came after the long one');
+  assert.match(wide.red, /x<tmp> ~ <project> x<tmp> ~ <project> /, 'a place that follows a word with no space between is still written as a word');
+  for (const folder of named(wide.box)) assert.ok(!wide.red.includes(folder), `${folder} is not written into a file that goes into git`);
+  wide.box.cleanup();
 });
 
 test('the same seed picks the same defects, parallel copies agree with one, and --lines and --max narrow the plan', () => {
