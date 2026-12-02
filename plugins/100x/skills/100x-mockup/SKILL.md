@@ -33,7 +33,7 @@ Messages to the owner follow `100x ref voice`: the answer first, one idea per li
 
 ## Reply
 
-Six lines at most. The verdict first, then the run command, then the screenshot path, then `MOCKUP.md`. No questions.
+Six lines at most. The verdict first, then the run command, then the screenshot path, then `MOCKUP.md`. Then the closing line that `100x finish` prints, which does not count against the six, as the last line. No questions.
 
 ## Rules
 

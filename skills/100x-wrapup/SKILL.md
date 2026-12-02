@@ -35,7 +35,7 @@ Messages to the owner follow `100x ref voice`: the answer first, one idea per li
 
 ## Reply
 
-Eight lines at most. Works or not first. The run command. What was cut. Known problems. No questions.
+Eight lines at most. Works or not first. The run command. What was cut. Known problems. Then the closing line that `100x finish` prints, which does not count against the eight, as the last line. No questions.
 
 ## Rules
 

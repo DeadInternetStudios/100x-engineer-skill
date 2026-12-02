@@ -304,6 +304,7 @@ test('finish closes a solo run whose challenges, rounds and loops hold up, and t
   const report = fs.readFileSync(dot(box, 'REPORT.md'), 'utf8');
   assert.match(report, /claude-sonnet-5-5, the same model that built it\. A solo run, so no other model looked/);
   assert.match(done.out, /Review \(claude-sonnet-5-5\): [^\n]*\nJudged by: the same model that built it\. A solo run, so no other model looked\n/);
+  assert.match(done.out, /\n100x-solo: single agent enforced; all work by claude-sonnet-5-5\. green light, self-judged\n?$/, 'the last line says one agent, and that it judged itself');
   const trust = trustLine(entry);
   assert.equal(trust.tone, 'warn', 'the card is not painted as a run a judge cleared');
   assert.match(trust.text, /A solo run: the model that built it judged it and no other model looked/);
