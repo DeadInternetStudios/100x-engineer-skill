@@ -452,8 +452,12 @@ test('a failing run that names the temp folder or the home folder of this machin
   box.cleanup();
 
   // A home folder that is only a root names nothing. Writing it as ~ would put a ~ in place of every slash of every path.
-  const rooted = kept({ HOME: '/', USERPROFILE: '/' });
-  assert.match(rooted.red, /See <tmp>.notes.edits\.json and <tmp>.notes.edits\.json and [/\\]notes[/\\]edits\.json/, 'the temp folder is still written <tmp>, and the root is left as it is');
+  // Windows cannot be given a lone slash as its home: on the runner os.homedir() threw ENOENT inside the check (uv_os_homedir), so the root
+  // of a drive is the home that is only a root there.
+  const rootHome = process.platform === 'win32' ? path.parse(os.tmpdir()).root : '/';
+  const rootPlace = path.join(rootHome, 'notes', 'edits.json').replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  const rooted = kept({ HOME: rootHome, USERPROFILE: rootHome });
+  assert.match(rooted.red, new RegExp(`See <tmp>.notes.edits\\.json and <tmp>.notes.edits\\.json and ${rootPlace}`), 'the temp folder is still written <tmp>, and the root is left as it is');
   assert.match(rooted.red, /\(the root is \/\)/, 'a lone slash is still a slash');
   assert.ok(!rooted.red.includes('~'), 'a home folder that is only a root is left alone');
   rooted.box.cleanup();
@@ -694,6 +698,10 @@ test('--min turns a score under the percent into exit 1, and --json says every d
 test('a floor is missed when the score without the defects that only ran out of time is under it, and a run that scored nothing misses no floor', () => {
   const run = (killed, survived, timedOut) => ({ score: killed + survived ? killed / (killed + survived) : null, scoreWithoutTimeouts: killed + survived ? (killed - timedOut) / (killed + survived) : null });
   assert.equal(underFloor(run(8, 2, 0), 80), false, 'a score that meets the floor exactly meets it');
+  assert.equal(underFloor(run(29, 21, 0), 58), false, '29 of 50 is 58 percent, which 29 / 50 * 100 writes as 57.99999999999999, and it meets a floor of 58');
+  assert.equal(underFloor(run(29, 21, 0), 59), true, 'and it still misses a floor of 59');
+  assert.equal(underFloor(run(7, 3, 0), 70), false, '7 of 10 meets 70');
+  assert.equal(underFloor(run(6999, 3001, 0), 70), true, 'one defect short of 70 percent of ten thousand is short');
   assert.equal(underFloor(run(8, 2, 0), 81), true);
   assert.equal(underFloor(run(8, 2, 3), 80), true, 'three of the eight only ran out of time, so 5 of 10 is what counts');
   assert.equal(underFloor(run(8, 2, 3), 50), false);

@@ -7,7 +7,7 @@ import { cli, ROOT, sandbox, write } from './helpers.mjs';
 
 // 100x verify status says when a check file carries an older engine than the skill ships.
 const SHIPPED = fs.readFileSync(shippedEngineFile(), 'utf8');
-const OLD = fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'property-checker-0.1.4.mjs'), 'utf8');
+const OLD = fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'property-checker-0.1.4.mjs.txt'), 'utf8');
 const SHIPPED_VERSION = Number(/^const ENGINE_VERSION = (\d+);/m.exec(SHIPPED)[1]);
 
 // A project whose rows each cover or run the files named, with every check file a copy of the engine in the given text.

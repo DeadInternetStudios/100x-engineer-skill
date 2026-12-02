@@ -447,7 +447,7 @@ function checkValues(action) {
   const missing = [];
   const deadOnly = [];
   for (const [kind, is] of [['zero', (value) => value === 0], ['a negative', (value) => value < 0], ['a fraction', (value) => Number.isFinite(value) && !Number.isInteger(value)]]) {
-    if (values.some(is)) continue;
+    if (values.some((value) => is(value))) continue;
     missing.push(kind);
     if (rows.some((row) => !row.live && typeof row.value === 'number' && is(row.value))) deadOnly.push(kind);
   }
