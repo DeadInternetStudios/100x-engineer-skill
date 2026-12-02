@@ -18,7 +18,7 @@ You need Claude Code, Node.js 22 or newer, and git. The skills also load in Clau
    100x install
    ```
 
-   The check prints `100x-engineer-skill-0.1.5.tgz: OK`. If it prints anything else, the chain stops and nothing is installed. Windows commands are in [docs/install.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/install.md#install-a-pinned-release).
+   The check prints `100x-engineer-skill-0.1.5.tgz: OK`. If it prints anything else, the chain stops and nothing is installed. Delete the file and download it again. If it fails a second time, do not run it, and open an issue. Windows commands are in [docs/install.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/install.md#install-a-pinned-release).
 
 3. In Claude Code, run `/100x-engineer:100x-setup`. It asks which plan you are on and picks which model builds and which one judges.
 4. Give it a job:

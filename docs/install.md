@@ -1,6 +1,6 @@
 # Install, in full
 
-The short version is in the [README](../README.md#install). This page has every option and every file the installer touches.
+The short version is in the [README](../README.md#install). To install one file with a checksum you can read first, go to [Install a pinned release](#install-a-pinned-release). This page has every option and every file the installer touches.
 
 100x is two parts. The skills are folders an agent reads. They call one command line tool, `100x`, for what a prompt cannot do: the clock, the screenshots, the judge, the checks and the report. Both parts are in this repo. You need Node 22 or newer. Playwright is found in the project or in `~/.100x`. If neither has it, `100x browsers` installs it into `~/.100x`.
 
@@ -40,7 +40,7 @@ npm install -g ./100x-engineer-skill-0.1.5.tgz &&
 100x install
 ```
 
-The check prints `100x-engineer-skill-0.1.5.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed.
+The check prints `100x-engineer-skill-0.1.5.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
 
 On Windows, in PowerShell:
 
