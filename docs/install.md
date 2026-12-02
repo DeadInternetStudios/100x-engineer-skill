@@ -1,6 +1,6 @@
 # Install, in full
 
-The short version is in the [README](../README.md#install). This page has every option and every file the installer touches.
+The short version is in the [README](../README.md#install). To install one file with a checksum you can read first, go to [Install a pinned release](#install-a-pinned-release). This page has every option and every file the installer touches.
 
 100x is two parts. The skills are folders an agent reads. They call one command line tool, `100x`, for what a prompt cannot do: the clock, the screenshots, the judge, the checks and the report. Both parts are in this repo. You need Node 22 or newer. Playwright is found in the project or in `~/.100x`. If neither has it, `100x browsers` installs it into `~/.100x`.
 
@@ -28,25 +28,25 @@ Run it again any time. It reports `unchanged` for what is already right. It neve
 
 Each release has one file, `100x-engineer-skill-<version>.tgz`. This page names the SHA-256 of the current one, so you can check it before npm runs anything from it. No clone is needed.
 
-- Version: `0.1.4`
-- SHA-256: `0872d58759c8a35a2f662f22a5b429270147b00e92e0f84fbf7ac285fbb424ef`
+- Version: `0.1.5`
+- SHA-256: `94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45`
 
 On macOS and Linux:
 
 ```bash
-curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.4/100x-engineer-skill-0.1.4.tgz &&
-echo "0872d58759c8a35a2f662f22a5b429270147b00e92e0f84fbf7ac285fbb424ef  100x-engineer-skill-0.1.4.tgz" | shasum -a 256 -c - &&
-npm install -g ./100x-engineer-skill-0.1.4.tgz &&
+curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.5/100x-engineer-skill-0.1.5.tgz &&
+echo "94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45  100x-engineer-skill-0.1.5.tgz" | shasum -a 256 -c - &&
+npm install -g ./100x-engineer-skill-0.1.5.tgz &&
 100x install
 ```
 
-The check prints `100x-engineer-skill-0.1.4.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed.
+The check prints `100x-engineer-skill-0.1.5.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
 
 On Windows, in PowerShell:
 
 ```powershell
-curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.4/100x-engineer-skill-0.1.4.tgz
-if ((Get-FileHash .\100x-engineer-skill-0.1.4.tgz -Algorithm SHA256).Hash -eq '0872d58759c8a35a2f662f22a5b429270147b00e92e0f84fbf7ac285fbb424ef') { npm install -g .\100x-engineer-skill-0.1.4.tgz; if ($LASTEXITCODE -eq 0) { 100x install } } else { Write-Error 'The checksum does not match. Nothing was installed.' }
+curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.5/100x-engineer-skill-0.1.5.tgz
+if ((Get-FileHash .\100x-engineer-skill-0.1.5.tgz -Algorithm SHA256).Hash -eq '94dcea793f2ad99b04c74bb62d2427b8c007a3f321e978975c89695528066c45') { npm install -g .\100x-engineer-skill-0.1.5.tgz; if ($LASTEXITCODE -eq 0) { 100x install } } else { Write-Error 'The checksum does not match. Nothing was installed.' }
 ```
 
 The install line puts the tool on your PATH, with the skills inside the package. `100x install` does what the installer above does, from there. To update, install the newer release the same way, with the checksum this page names for it, then run `100x install` again. `npm update -g` does not look for releases, because the package came from a file.

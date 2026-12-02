@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { checkLedger, hashCovers, readLedger } from '../lib/verify.mjs';
+import { addRow, amendRow, checkLedger, checkRow, hashCovers, readHistory, readLedger, rowState, runRow, syncRow, verdictOf, waive } from '../lib/verify.mjs';
 import { cli, ROOT, sandbox, write } from './helpers.mjs';
 
 const CHECKER = path.join(ROOT, 'skills', '100x', 'assets', 'property-checker.mjs');
@@ -104,6 +104,86 @@ test('amend needs evidence, keeps the old wording in the log and leaves the prop
   assert.equal(readLedger(box.project).length, 0);
   assert.match(fs.readFileSync(path.join(box.project, 'verify', 'history.tsv'), 'utf8'), /retire.*orders moved/);
   box.cleanup();
+});
+
+test('a row that is wrong is refused in a sentence that says what to do, and a run, a sync and a waiver leave the record they should', () => {
+  const box = sandbox();
+  const root = box.project;
+  write(path.join(root, 'src', 'pay.mjs'), 'export const pay = 1;\n');
+  write(path.join(root, 'src', 'pass.mjs'), 'process.exit(0);\n');
+  write(path.join(root, 'src', 'fail.mjs'), 'process.exit(3);\n');
+  const good = { id: 'pay-rule', kind: 'invariant', property: 'A payment never exceeds what is owed on the order', covers: 'src/pay.mjs', command: 'node src/pass.mjs', level: 'exhaustive' };
+
+  const faults = (fields) => checkRow(root, { ...good, ...fields });
+  assert.deepEqual(faults({}), []);
+  assert.deepEqual(faults({ id: 'Pay Rule' }), ['id must be lowercase words joined by hyphens']);
+  assert.deepEqual(faults({ kind: 'idea' }), ['kind must be one of state, transition, precondition, postcondition, invariant, liveness']);
+  assert.deepEqual(faults({ property: 'always' }), ['property must be one plain sentence that says what always holds']);
+  assert.deepEqual(faults({ level: 'proved' }), ['level must be one of exhaustive, bounded, sampled. Say what the check really does: exhaustive visits every state of the model, bounded stopped at a limit, sampled is random cases']);
+  assert.deepEqual(faults({ command: '  ' }), ['command is missing. It runs from the project root and exits 0 when the property holds']);
+  assert.deepEqual(faults({ covers: '' }), ['covers is missing. List the files or folders whose code the property is about']);
+  assert.deepEqual(faults({ covers: 'src/pay.mjs,src/gone.mjs' }), ['covers names paths that do not exist: src/gone.mjs']);
+  assert.deepEqual(faults({ covers: '../outside' }), ['covers names paths that do not exist: ../outside', 'covers must stay inside the project']);
+
+  // A new row has not run, and the log says so. The same id twice is refused.
+  assert.deepEqual(addRow(root, good).errors, []);
+  assert.deepEqual(addRow(root, good).errors, ['the id pay-rule is already in the ledger. Amend it, or pick another id']);
+  const row = readLedger(root)[0];
+  assert.equal(row.status, 'unchecked');
+  assert.equal(row.red, 'verify/red/pay-rule.txt');
+  assert.deepEqual(rowState(root, row), { state: 'unchecked', why: 'never run' });
+
+  // A sync is refused until the last run is green, and is refused again when the code moved after that run, or is gone.
+  const note = 'read the change, only a comment moved';
+  assert.deepEqual(syncRow(root, row, 'short').errors, ['--note must say what you read and why the property still describes the code']);
+  assert.deepEqual(syncRow(root, row, note).errors, ['the last run of pay-rule is unchecked. Run it and get green before moving the sync forward']);
+  assert.equal(runRow(root, row).ok, true);
+  assert.equal(row.status, 'holds');
+  const pay = path.join(root, 'src', 'pay.mjs');
+  fs.appendFileSync(pay, '// a later edit\n');
+  assert.deepEqual(syncRow(root, row, note).errors, ['the covered code changed after the last green run of pay-rule. Run it again on the code as it is now, then sync']);
+  assert.equal(rowState(root, row).state, 'stale');
+  assert.equal(runRow(root, row).ok, true);
+  assert.deepEqual(syncRow(root, row, note).errors, []);
+  assert.equal(row.covers_hash, hashCovers(root, ['src/pay.mjs']).hash, 'the sync moved to the code as it is');
+  assert.equal(rowState(root, row).state, 'unproven', 'green and current, but it has never failed on a defect');
+  fs.rmSync(pay);
+  assert.deepEqual(syncRow(root, row, note).errors, ['covered path is gone: src/pay.mjs. Amend the covers first']);
+  assert.deepEqual(rowState(root, row), { state: 'stale', why: 'covered path is gone: src/pay.mjs' });
+  fs.writeFileSync(pay, 'export const pay = 1;\n');
+
+  // A run that fails is broken, and says how it failed.
+  assert.deepEqual(amendRow(root, row, { command: 'node src/fail.mjs' }, 'short').errors, ['--evidence must cite why the promise changed on purpose: a commit, a test, a doc line']);
+  assert.match(amendRow(root, row, { level: 'proved' }, 'a test shows what the check does').errors.join(' '), /^level must be one of exhaustive, bounded, sampled\./, 'a change that would make the row wrong is refused with the reason');
+  assert.deepEqual(amendRow(root, row, { command: 'node src/fail.mjs' }, 'the check now fails on purpose, for this test').errors, []);
+  assert.equal(row.status, 'unchecked');
+  const failed = runRow(root, row);
+  assert.deepEqual([failed.ok, failed.note, row.status], [false, 'exit 3', 'broken']);
+  assert.match(rowState(root, row).why, /^the last run failed at /);
+  assert.deepEqual(readHistory(root).map((line) => [line.event, line.result]), [['add', 'unchecked'], ['run', 'holds'], ['run', 'holds'], ['sync', 'holds'], ['amend', 'unchecked'], ['run', 'broken']]);
+
+  // A waiver is a decision, not a property, so it has nothing to sync and is its own state.
+  assert.deepEqual(waive(root, ['src/pay.mjs'], 'short').errors, ['--why must say, in a sentence, why no property can be written for this code']);
+  assert.deepEqual(waive(root, ['src/none.mjs'], 'nothing to state about the layout of this file').errors, ['no such path: src/none.mjs']);
+  const waived = waive(root, ['src/pay.mjs'], 'nothing to state about the layout of this file');
+  assert.deepEqual(waived.added, ['waived-src-pay-mjs']);
+  const waiver = readLedger(root).find((one) => one.id === 'waived-src-pay-mjs');
+  assert.deepEqual(rowState(root, waiver), { state: 'waived', why: 'nothing to state about the layout of this file' });
+  assert.deepEqual(syncRow(root, waiver, note).errors, ['a waiver has nothing to sync']);
+  assert.equal(readHistory(root).at(-1).result, 'waived');
+  box.cleanup();
+});
+
+test('what a run means is the same everywhere: exit 0, no timeout, no FAIL line, and a claim of exhaustive is not met by a bounded run', () => {
+  const exhaustive = { level: 'exhaustive' };
+  assert.deepEqual(verdictOf(exhaustive, { status: 0, output: 'ok\n' }), { ok: true, note: 'exit 0' });
+  assert.deepEqual(verdictOf(exhaustive, { status: 2 }), { ok: false, note: 'exit 2' });
+  assert.deepEqual(verdictOf(exhaustive, { status: null, timedOut: true, seconds: 12.6 }), { ok: false, note: 'timed out after 13 s' }, 'the seconds are rounded, not cut');
+  assert.deepEqual(verdictOf(exhaustive, { status: 0, timedOut: true, seconds: 3 }), { ok: false, note: 'timed out after 3 s' }, 'a run that was cut short did not pass whatever status it left');
+  assert.deepEqual(verdictOf(exhaustive, { status: 0, output: 'BOUNDED. stopped at a limit\n' }), { ok: false, note: 'the ledger says exhaustive but the checker reported BOUNDED. Raise its limits, or change the level to bounded' });
+  assert.deepEqual(verdictOf({ level: 'bounded' }, { status: 0, output: 'BOUNDED. stopped at a limit\n' }), { ok: true, note: 'exit 0' }, 'only an exhaustive claim is held to it');
+  assert.deepEqual(verdictOf({ level: 'sampled' }, { status: 0, output: 'one\nFAIL  guard:pay. the model forbids pay(3)\n' }), { ok: false, note: 'exit 0 but the output has a FAIL line' });
+  assert.deepEqual(verdictOf({ level: 'sampled' }, { status: 0, output: 'this is not a FAIL line\n' }), { ok: true, note: 'exit 0' }, 'the word has to start the line');
 });
 
 test('code with no rule starts the procedure, and a waiver or a property ends the question', () => {

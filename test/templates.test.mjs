@@ -301,8 +301,11 @@ test('the property checker proves the example workflow exhaustively, and says wh
   assert.match(ok.stdout, /Exhaustive\. Every reachable state was visited/);
   const json = JSON.parse(node([CHECKER, '--json']).stdout);
   assert.equal(json.exhaustive, true);
-  assert.deepEqual(json.checks.map((c) => c.name), ['inv:money-in-bounds', 'inv:shipped-means-paid', 'inv:refund-only-after-cancel', 'guard:pay', 'post:pay', 'guard:ship', 'post:ship', 'guard:deliver', 'post:deliver', 'guard:cancel', 'post:cancel', 'guard:refund', 'post:refund', 'pure', 'deadlock', 'coverage', 'live:every-started-order-settles', 'live:a-cancelled-order-is-refunded']);
-  assert.ok(json.checks.every((c) => c.ok && c.level === 'exhaustive'));
+  assert.equal(json.engine, 2);
+  assert.deepEqual(json.checks.map((c) => c.name), ['inv:money-in-bounds', 'inv:shipped-means-paid', 'inv:refund-only-after-cancel', 'guard:pay', 'post:pay', 'pinned:pay', 'values:pay', 'guard:ship', 'post:ship', 'pinned:ship', 'guard:deliver', 'post:deliver', 'pinned:deliver', 'guard:cancel', 'post:cancel', 'pinned:cancel', 'guard:refund', 'post:refund', 'pinned:refund', 'pure', 'deadlock', 'coverage', 'live:every-started-order-settles', 'live:a-cancelled-order-is-refunded']);
+  assert.ok(json.checks.every((c) => c.ok));
+  // pinned asks about a sample of values, so it is sampled although every state was visited. Every other check is exhaustive.
+  assert.deepEqual(json.checks.filter((c) => c.level !== 'exhaustive').map((c) => `${c.name} ${c.level}`), ['pinned:pay sampled', 'pinned:ship sampled', 'pinned:deliver sampled', 'pinned:cancel sampled', 'pinned:refund sampled']);
   assert.ok(json.assumptions.length >= 3);
 });
 
@@ -315,6 +318,15 @@ test('the property checker goes red on a missing guard, naming the property and 
   assert.ok(names.includes('inv:money-in-bounds'), red.stdout);
   assert.match(red.stdout, /FAIL {2}guard:pay\. the model forbids pay\(\d\) but the implementation accepted it/);
   assert.match(red.stdout, /Steps: .*pay\(\d\)/);
+  box.cleanup();
+});
+
+test('the property checker goes red when pay accepts an amount that is not a whole number', () => {
+  const box = sandbox();
+  const red = node([mutate(box, 'if (!Number.isInteger(amount) || amount < 1)', 'if (amount < 1)')]);
+  assert.equal(red.status, 1);
+  assert.deepEqual(failing(red), ['guard:pay'], red.stdout);
+  assert.match(red.stdout, /FAIL {2}guard:pay\. the model forbids pay\(1\.5\) but the implementation accepted it/);
   box.cleanup();
 });
 
@@ -342,7 +354,7 @@ test('the property checker finds a deadlock and a state the run can never leave'
 test('the property checker decides liveness under fairness, and a loop that could be left only fails without it', () => {
   const box = sandbox();
   // A retry step that goes back to open. With strong fairness the way out is eventually taken, so settling still holds.
-  const retry = "      name: 'retry',\n      pre: (s) => s.status === 'paid',\n      apply: (s) => { if (s.status !== 'paid') throw new Error('only a paid order is retried'); return { ...s, status: 'open', paid: 1 }; },\n      post: () => true,\n    },\n    {\n      name: 'ship',";
+  const retry = "      name: 'retry',\n      pre: (s) => s.status === 'paid',\n      apply: (s) => { if (s.status !== 'paid') throw new Error('only a paid order is retried'); return { ...s, status: 'open', paid: 1 }; },\n      post: [(before, after) => after.status === 'open' || 'a retry goes back to open', (before, after) => after.paid === 1 || 'a retry keeps one unit paid'],\n    },\n    {\n      name: 'ship',";
   const withRetry = mutate(box, "      name: 'ship',", retry, 'retry.mjs');
   const strong = node([withRetry]);
   assert.equal(strong.status, 0, strong.stdout);

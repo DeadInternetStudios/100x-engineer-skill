@@ -19,6 +19,31 @@ const entry = (risk, extra = {}) => ({ risk, analyzedAt: FRESH, ...extra });
 const skills = (list) => list.map((slug) => ({ slug, changedAt: T0 }));
 const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: ROOT });
 
+// The command reads the date of the last commit of each skill from git. Run on this repository, the answer is the date of whatever was committed
+// last, so a skill changed after the day a test pins would lie in its future, and the test would fail on every machine with a full clone from then on.
+// So the commands below read a repository that holds only the skill folders: every skill was committed on 1 November, and 100x again on 30 November,
+// after one of its audits ran, which is the state the checks were written for.
+function skillHistory() {
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'audit-history-'));
+  const git = (when, ...args) => {
+    const env = { ...process.env, GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@example.invalid', GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when };
+    for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[name];
+    const result = spawnSync('git', ['-c', 'commit.gpgsign=false', ...args], { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  for (const slug of listSkills()) {
+    fs.mkdirSync(path.join(dir, 'skills', slug), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'skills', slug, 'SKILL.md'), `${slug}\n`);
+  }
+  git('2026-11-01T00:00:00Z', 'init', '-q');
+  git('2026-11-01T00:00:00Z', 'add', '.');
+  git('2026-11-01T00:00:00Z', 'commit', '-q', '-m', 'the skills');
+  fs.appendFileSync(path.join(dir, 'skills', '100x', 'SKILL.md'), 'changed\n');
+  git('2026-11-30T12:00:00Z', 'commit', '-q', '-am', 'the 100x skill again');
+  return dir;
+}
+const runOn = (history, ...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: ROOT, env: { ...process.env, GIT_DIR: path.join(history, '.git') } });
+
 test('skills.sh risks map the way the site shows them, and anything else is unknown', () => {
   assert.deepEqual(['safe', 'low', 'medium', 'high', 'critical'].map(verdictOf), ['pass', 'pass', 'warn', 'fail', 'fail']);
   assert.equal(verdictOf(' Safe '), 'pass');
@@ -155,17 +180,23 @@ test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and th
   const gone = run('--fixture', fixture('does-not-exist.json'));
   assert.equal(gone.status, 2);
   assert.match(gone.stderr, /The audits could not be read/);
-  const out = run('--fixture', fixture('audits-live.json'), '--now', '2026-12-01T00:00:00Z');
-  assert.equal(out.status, 0, out.stdout);
-  assert.match(out.stdout.split('\n')[0], /^NOT VERIFIED: [12] of 2 required audits/);
-  const planted = run('--fixture', fixture('audits-live.json'), '--now', '2027-06-01T00:00:00Z');
-  if (planted.stdout.includes('has been pending for')) assert.equal(planted.status, 1, 'a full clone judges a long pending run as a problem');
+  const history = skillHistory();
+  try {
+    const out = runOn(history, '--fixture', fixture('audits-live.json'), '--now', '2026-12-01T00:00:00Z');
+    assert.equal(out.status, 0, out.stdout);
+    assert.match(out.stdout.split('\n')[0], /^NOT VERIFIED: [12] of 2 required audits/);
+    const planted = runOn(history, '--fixture', fixture('audits-live.json'), '--now', '2027-06-01T00:00:00Z');
+    if (planted.stdout.includes('has been pending for')) assert.equal(planted.status, 1, 'a full clone judges a long pending run as a problem');
+  } finally {
+    fs.rmSync(history, { recursive: true, force: true });
+  }
 });
 
 test('the command writes three badge files only when the audits could be read', () => {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'badges-'));
+  const history = skillHistory();
   try {
-    const read = run('--fixture', fixture('audits-live.json'), '--badges', path.join(dir, 'ok'), '--now', '2026-12-01T00:00:00Z');
+    const read = runOn(history, '--fixture', fixture('audits-live.json'), '--badges', path.join(dir, 'ok'), '--now', '2026-12-01T00:00:00Z');
     assert.equal(read.status, 0);
     assert.deepEqual(fs.readdirSync(path.join(dir, 'ok')).sort(), ['ath.json', 'snyk.json', 'socket.json']);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'ok', 'ath.json'), 'utf8')).schemaVersion, 1);
@@ -174,6 +205,7 @@ test('the command writes three badge files only when the audits could be read', 
     assert.equal(fs.existsSync(path.join(dir, 'none')), false, 'nothing is written when the audits could not be read');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(history, { recursive: true, force: true });
   }
 });
 
