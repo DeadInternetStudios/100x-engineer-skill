@@ -71,6 +71,9 @@ test('the tokenizer leaves a regular expression alone after the head of an if, w
     'k = `x ${f(() => { return 1; }, `y`)} z`;',
     'k = `a \\` b`;',
     'k = `a \\${ b`;',
+    // The last two are lines of lib/gallery.mjs and of vendor/unslop-text/scripts/lib/report.mjs that the tokenizer read wrongly: it took the rest of the file for template text, or the HTML of a template for code.
+    "k = `<p>${esc(next).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>`;",
+    "k = `'${path.replace(/'/g, `'\\\\''`)}'`;",
   ];
   for (const source of templates) {
     const text = `${source}\n${tail}`;
