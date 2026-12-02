@@ -321,6 +321,15 @@ test('the property checker goes red on a missing guard, naming the property and 
   box.cleanup();
 });
 
+test('the property checker goes red when pay accepts an amount that is not a whole number', () => {
+  const box = sandbox();
+  const red = node([mutate(box, 'if (!Number.isInteger(amount) || amount < 1)', 'if (amount < 1)')]);
+  assert.equal(red.status, 1);
+  assert.deepEqual(failing(red), ['guard:pay'], red.stdout);
+  assert.match(red.stdout, /FAIL {2}guard:pay\. the model forbids pay\(1\.5\) but the implementation accepted it/);
+  box.cleanup();
+});
+
 test('the property checker catches a postcondition that does not hold and a step that changes its input', () => {
   const box = sandbox();
   const post = node([mutate(box, 'return { ...state, refunded: state.paid };', 'return { ...state, refunded: state.paid + 1 };')]);
