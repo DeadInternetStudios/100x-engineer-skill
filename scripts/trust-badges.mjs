@@ -4,7 +4,7 @@
 //
 // Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds nothing today. The `security` row is a
 // paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds the
-// gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and the three audits skills.sh published for the `100x` skill.
+// gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
 //
 //   node scripts/trust-badges.mjs            write the badges into every copy
 //   node scripts/trust-badges.mjs --check    say which copies differ, and exit 1 when one does
@@ -37,12 +37,16 @@ export const ROWS = ['main', 'security'];
 // A badge here shows that file, so its words and its date are the ones the workflow wrote, and its link is the report of skills.sh.
 export const BADGES_RAW = `https://raw.githubusercontent.com/${SLUG}/badges`;
 export const REPORTS = `https://www.skills.sh/${SLUG.toLowerCase()}/100x/security`;
-export const REPORT_PAGES = { ath: 'agent-trust-hub', socket: 'socket', snyk: 'snyk' };
-export const AUDITS = Object.entries(PARTNERS).map(([key, name]) => ({
-  alt: name,
+export const REPORT_PAGES = { ath: 'agent-trust-hub', socket: 'socket' };
+export const AUDITS = Object.entries(REPORT_PAGES).map(([key, page]) => ({
+  alt: PARTNERS[key],
   row: 'security',
-  markdown: `[![${name}](https://img.shields.io/endpoint?url=${encodeURIComponent(`${BADGES_RAW}/${key}.json`)})](${REPORTS}/${REPORT_PAGES[key]})`,
+  markdown: `[![${PARTNERS[key]}](https://img.shields.io/endpoint?url=${encodeURIComponent(`${BADGES_RAW}/${key}.json`)})](${REPORTS}/${page})`,
 }));
+
+// Badges that used to be shown and are still recognised, so `withBadges` removes them from every copy instead of leaving them behind.
+// Snyk stays in the audit-status policy and keeps being published to the badges branch; it is only no longer shown in the README.
+export const RETIRED_BADGES = [{ alt: 'Snyk' }];
 
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.
 // `row` says where it goes: `main` is under the ci badge, `security` is the paragraph of its own.
@@ -79,10 +83,11 @@ const isBadge = (line, badge) => line.startsWith(`[![${badge.alt}](`);
 // right after the line of badges that the ci badge starts, which ends at the first blank line. A badge that is somewhere else in the text moves
 // there, and the blank line that held the old paragraph goes with it, so running it twice changes nothing. Throws when the text has no ci badge. Pure.
 export function withBadges(text, badges = BADGES) {
+  const known = [...badges, ...RETIRED_BADGES.filter((retired) => !badges.some((badge) => badge.alt === retired.alt))];
   const kept = [];
   let afterDrop = false;
   for (const line of text.split('\n')) {
-    if (badges.some((badge) => isBadge(line, badge))) {
+    if (known.some((badge) => isBadge(line, badge))) {
       afterDrop = true;
       continue;
     }
