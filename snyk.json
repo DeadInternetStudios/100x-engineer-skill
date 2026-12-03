@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "Snyk",
-  "message": "pending",
   "color": "blue",
-  "cacheSeconds": 3600
+  "cacheSeconds": 3600,
+  "message": "Warn on Dec 1, 2026 · rescan due"
 }

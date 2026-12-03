@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "Gen Agent Trust Hub",
-  "message": "pending",
   "color": "blue",
-  "cacheSeconds": 3600
+  "cacheSeconds": 3600,
+  "message": "Pass on Dec 2, 2026 · rescan due"
 }

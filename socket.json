@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "label": "Socket",
-  "message": "pending",
+  "label": "Socket Security",
   "color": "blue",
-  "cacheSeconds": 3600
+  "cacheSeconds": 3600,
+  "message": "Pass on Nov 24, 2026 · rescan due"
 }
