@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x হলো Cursor-এর একজন প্রাক্তন ইঞ্জিনিয়ারের একটি স্কিল, যা প্রম্পটকে ফর্মালি যাচাই করা, প্রোডাকশন-রেডি কোডে বদলে দেয়।<br>আমি এটি দিয়ে প্রতি মাসে 1,000-এর বেশি PR প্রোডাকশনে পাঠাই, রোলব্যাকের হার 2%-এর নিচে।*
+*100x হলো Cursor-এর একজন প্রাক্তন ইঞ্জিনিয়ারের একটি স্কিল, যা প্রম্পটকে ফর্মালি যাচাই করা, প্রোডাকশন-রেডি কোডে বদলে দেয়।*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/bn/sponsors.png" width="760" alt="জরুরি ভিত্তিতে স্পনসর খুঁজছি. আমার সব skill-এ আপনার কোম্পানির ব্যানার."></a>
@@ -53,12 +53,6 @@
 **100x আপনার কোডিং এজেন্টকে দিয়ে ডেভেলপমেন্টের শেষ 10% শেষ করায়।**
 
 **এটি কাজকে ছোট ব্লকে ভাগ করে, প্রতিটি ব্লককে ফর্মালি যাচাই করে, তারপর দেখে ব্লকগুলো একসঙ্গে কাজ করছে কি না।**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30 দিনে 136B টোকেন · 1 জন ইঞ্জিনিয়ার · গুরুতর প্রজেক্ট · 1,000-এর বেশি PR · $250k ক্যাশ সাশ্রয়">
-</p>
-
-<p align="center"><b>30 দিনে 136B টোকেন · 1 জন ইঞ্জিনিয়ার · গুরুতর প্রজেক্ট · 1,000-এর বেশি PR · $250k ক্যাশ সাশ্রয়</b></p>
 
 এটি Claude Code, Cursor আর Codex-এর জন্য একটি ওপেন-সোর্স স্কিল। এটিকে একটা কাজ দিন, যেমন আপনার অ্যাপে একটা ফিচার যোগ করা বা শুরু থেকে একটা ছোট অ্যাপ বানানো। এটি কাজের পরিকল্পনা করে, বানায়, ঘষেমেজে ঠিক করে আর সবচেয়ে জরুরি অংশটা টেস্ট করে। একটা দ্বিতীয় AI মডেল সেটা রিভিউ করে। আপনি একটা রিপোর্ট পান, যাতে থাকে স্ক্রিনশট, টেস্টের ফল আর যা কিছু এখনো বাকি।
 

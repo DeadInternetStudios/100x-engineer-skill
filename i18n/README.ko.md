@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x는 Cursor의 전직 엔지니어가 만든 스킬로, 프롬프트를 형식 검증을 거친 프로덕션용 코드로 바꿔 줍니다.<br>저는 이것으로 매달 1,000개가 넘는 PR을 프로덕션에 배포하고 있으며, 롤백 비율은 2% 미만입니다.*
+*100x는 Cursor의 전직 엔지니어가 만든 스킬로, 프롬프트를 형식 검증을 거친 프로덕션용 코드로 바꿔 줍니다.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/ko/sponsors.png" width="760" alt="스폰서를 긴급 모집합니다. 내 모든 skill에 귀사의 배너를 게시합니다."></a>
@@ -53,12 +53,6 @@
 **100x는 코딩 에이전트가 개발의 마지막 10%를 해결하게 만듭니다.**
 
 **작업을 작은 블록으로 나누고, 각 블록을 형식 검증한 다음, 블록들이 함께 동작하는지 확인합니다.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30일간 136B 토큰 · 엔지니어 1명 · 본격적인 프로젝트 · PR 1,000개 이상 · 캐시로 $250k 절감">
-</p>
-
-<p align="center"><b>30일간 136B 토큰 · 엔지니어 1명 · 본격적인 프로젝트 · PR 1,000개 이상 · 캐시로 $250k 절감</b></p>
 
 Claude Code, Cursor, Codex용 오픈소스 스킬입니다. 앱에 기능을 추가하거나 작은 앱을 처음부터 만드는 것처럼 일을 하나 맡기세요. 작업을 계획하고, 만들고, 다듬고, 가장 중요한 부분을 테스트합니다. 그다음 두 번째 AI 모델이 검토합니다. 마지막에는 스크린샷, 테스트 결과, 아직 남은 문제가 담긴 보고서를 받습니다.
 

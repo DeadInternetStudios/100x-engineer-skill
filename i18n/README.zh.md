@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x 是一位前 Cursor 工程师创建的技能，能把提示词变成经过形式化验证、可用于生产的代码。<br>我用它每月向生产环境交付 1,000 多个 PR，回滚率低于 2%。*
+*100x 是一位前 Cursor 工程师创建的技能，能把提示词变成经过形式化验证、可用于生产的代码。*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/zh/sponsors.png" width="760" alt="紧急寻找赞助商。您公司的横幅将出现在我所有 skill 上。"></a>
@@ -53,12 +53,6 @@
 **100x 让你的编程智能体搞定开发的最后 10%。**
 
 **它把工作拆成小模块，对每个模块做形式化验证，再检查这些模块能否一起工作。**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30 天 136B tokens · 1 名工程师 · 严肃项目 · 超过 1,000 个 PR · 节省 $250k 缓存成本">
-</p>
-
-<p align="center"><b>30 天 136B tokens · 1 名工程师 · 严肃项目 · 超过 1,000 个 PR · 节省 $250k 缓存成本</b></p>
 
 它是一个开源技能（skill），支持 Claude Code、Cursor 和 Codex。交给它一件事，比如给你的应用加一个功能，或者从零做一个小应用。它会规划、构建、打磨，并测试最关键的部分。再由第二个 AI 模型来审查。最后你会拿到一份报告，里面有截图、测试结果和所有还没解决的问题。
 

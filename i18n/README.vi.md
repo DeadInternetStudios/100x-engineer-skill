@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x là một skill của một cựu kỹ sư Cursor, biến prompt thành code sẵn sàng cho production và đã được xác minh hình thức.<br>Tôi dùng nó để đưa hơn 1.000 PR lên production mỗi tháng, với tỷ lệ rollback dưới 2%.*
+*100x là một skill của một cựu kỹ sư Cursor, biến prompt thành code sẵn sàng cho production và đã được xác minh hình thức.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/vi/sponsors.png" width="760" alt="Cần gấp nhà tài trợ. Banner công ty bạn trên mọi skill của tôi."></a>
@@ -53,12 +53,6 @@ Agent của bạn báo đã xong. Bạn mở ra thì nó *cũng tạm* chạy đ
 **100x giúp agent lập trình của bạn giải quyết nốt 10% cuối cùng của quá trình phát triển.**
 
 **Nó chia việc thành các khối nhỏ, xác minh hình thức từng khối, rồi kiểm tra các khối có chạy cùng nhau được không.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B token trong 30 ngày · 1 kỹ sư · Dự án nghiêm túc · Hơn 1.000 PR · Tiết kiệm $250k nhờ cache">
-</p>
-
-<p align="center"><b>136B token trong 30 ngày · 1 kỹ sư · Dự án nghiêm túc · Hơn 1.000 PR · Tiết kiệm $250k nhờ cache</b></p>
 
 Đây là một skill mã nguồn mở cho Claude Code, Cursor và Codex. Hãy giao cho nó một việc, chẳng hạn thêm một tính năng vào ứng dụng của bạn hoặc làm một ứng dụng nhỏ từ đầu. Nó lên kế hoạch, xây dựng, trau chuốt và test phần quan trọng nhất. Một mô hình AI thứ hai sẽ review. Bạn nhận được một báo cáo có ảnh chụp màn hình, kết quả test và mọi thứ còn dang dở.
 

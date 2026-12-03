@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x to skill od byłego inżyniera Cursora, który zamienia prompty w formalnie zweryfikowany, gotowy na produkcję kod.<br>Używam go, żeby co miesiąc wypuszczać na produkcję ponad 1000 PR-ów, przy odsetku rollbacków poniżej 2%.*
+*100x to skill od byłego inżyniera Cursora, który zamienia prompty w formalnie zweryfikowany, gotowy na produkcję kod.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/pl/sponsors.png" width="760" alt="Pilnie szukamy sponsorów. Baner Twojej firmy na wszystkich skillach."></a>
@@ -53,12 +53,6 @@ Agent mówi, że skończył. Otwierasz i *jakoś* działa. Zawsze wygląda dobrz
 **100x sprawia, że twój agent kodujący domyka ostatnie 10% pracy.**
 
 **Dzieli pracę na małe bloki, formalnie weryfikuje każdy z nich, a potem sprawdza, czy bloki działają razem.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B tokenów w 30 dni · 1 inżynier · Poważne projekty · Ponad 1000 PR-ów · $250k oszczędności na cache">
-</p>
-
-<p align="center"><b>136B tokenów w 30 dni · 1 inżynier · Poważne projekty · Ponad 1000 PR-ów · $250k oszczędności na cache</b></p>
 
 To skill open source dla Claude Code, Cursor i Codex. Daj mu jedno zadanie, na przykład dodanie funkcji do aplikacji albo zbudowanie małej aplikacji od zera. Planuje pracę, buduje, dopracowuje i testuje to, co jest najważniejsze. Drugi model AI robi przegląd. Dostajesz raport ze zrzutami ekranu, wynikami testów i wszystkim, co jeszcze zostało otwarte.
 

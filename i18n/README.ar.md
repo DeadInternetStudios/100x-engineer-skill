@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x مهارة من مهندس سابق في Cursor تحوّل الأوامر النصية إلى كود جاهز للإنتاج ومتحقَّق منه تحققًا رسميًا.<br>أستخدمها لإطلاق أكثر من 1,000 PR إلى الإنتاج كل شهر، مع معدل تراجع (rollback) أقل من 2%.*
+*100x مهارة من مهندس سابق في Cursor تحوّل الأوامر النصية إلى كود جاهز للإنتاج ومتحقَّق منه تحققًا رسميًا.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/ar/sponsors.png" width="760" alt="نبحث عن رعاة بشكل عاجل. بانر شركتك على جميع skills الخاصة بي."></a>
@@ -55,12 +55,6 @@
 **100x يجعل وكيل البرمجة لديك يُنهي آخر 10% من التطوير.**
 
 **تقسّم العمل إلى كتل صغيرة، وتتحقق من كل كتلة تحققًا رسميًا، ثم تفحص أن الكتل تعمل معًا.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B توكن خلال 30 يومًا · مهندس واحد · مشاريع جادة · أكثر من 1,000 PR · توفير $250k من الكاش">
-</p>
-
-<p align="center"><b>136B توكن خلال 30 يومًا · مهندس واحد · مشاريع جادة · أكثر من 1,000 PR · توفير $250k من الكاش</b></p>
 
 إنه مهارة مفتوحة المصدر لـ Claude Code وCursor وCodex. أعطه مهمة واحدة، مثل إضافة ميزة إلى تطبيقك أو بناء تطبيق صغير من الصفر. يخطط للعمل ويبنيه ويصقله ويختبر الجزء الأهم فيه. ويراجعه نموذج ذكاء اصطناعي ثانٍ. وتحصل في النهاية على تقرير فيه لقطات شاشة ونتائج الاختبارات وكل ما بقي مفتوحًا.
 

@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x, Cursor'ın eski bir mühendisinin yaptığı ve prompt'ları biçimsel olarak doğrulanmış, üretime hazır koda dönüştüren bir skill'dir.<br>Onu her ay üretime 1.000'den fazla PR göndermek için kullanıyorum, geri alma oranım %2'nin altında.*
+*100x, Cursor'ın eski bir mühendisinin yaptığı ve prompt'ları biçimsel olarak doğrulanmış, üretime hazır koda dönüştüren bir skill'dir.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/tr/sponsors.png" width="760" alt="Acilen sponsor arıyoruz. Şirketinizin banner'ı tüm skill'lerimde."></a>
@@ -53,12 +53,6 @@ Ajanınız işin bittiğini söylüyor. Açıyorsunuz, *bir şekilde* çalışı
 **100x, kodlama ajanınıza geliştirmenin son %10'unu bitirtir.**
 
 **İşi küçük bloklara böler, her bloğu biçimsel olarak doğrular, sonra blokların birlikte çalıştığını kontrol eder.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30 günde 136B token · 1 mühendis · Ciddi projeler · 1.000'den fazla PR · $250k önbellek tasarrufu">
-</p>
-
-<p align="center"><b>30 günde 136B token · 1 mühendis · Ciddi projeler · 1.000'den fazla PR · $250k önbellek tasarrufu</b></p>
 
 Claude Code, Cursor ve Codex için açık kaynaklı bir skill. Ona tek bir iş verin; uygulamanıza bir özellik eklemek ya da sıfırdan küçük bir uygulama yazmak gibi. İşi planlar, yapar, cilalar ve en önemli kısmı test eder. İkinci bir yapay zekâ modeli işi inceler. Sonunda ekran görüntüleri, test sonuçları ve hâlâ açık kalan her şeyin yer aldığı bir rapor alırsınız.
 

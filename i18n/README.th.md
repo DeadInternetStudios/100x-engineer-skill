@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x คือสกิลจากอดีตวิศวกรของ Cursor ที่เปลี่ยนพรอมต์ให้เป็นโค้ดพร้อมใช้งานจริงที่ผ่านการตรวจสอบเชิงรูปนัย<br>ใช้ส่ง PR ขึ้นโปรดักชันมากกว่า 1,000 รายการทุกเดือน โดยมีอัตรา rollback ต่ำกว่า 2%*
+*100x คือสกิลจากอดีตวิศวกรของ Cursor ที่เปลี่ยนพรอมต์ให้เป็นโค้ดพร้อมใช้งานจริงที่ผ่านการตรวจสอบเชิงรูปนัย*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/th/sponsors.png" width="760" alt="ต้องการผู้สนับสนุนด่วน. แบนเนอร์บริษัทของคุณบน skill ทั้งหมดของฉัน."></a>
@@ -53,12 +53,6 @@
 **100x ทำให้เอเจนต์เขียนโค้ดของคุณจัดการ 10% สุดท้ายของงานพัฒนาได้**
 
 **แบ่งงานเป็นบล็อกเล็กๆ ตรวจสอบเชิงรูปนัยทีละบล็อก แล้วเช็กว่าบล็อกทั้งหมดทำงานร่วมกันได้**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B โทเคนใน 30 วัน · วิศวกร 1 คน · โปรเจกต์จริงจัง · มากกว่า 1,000 PR · ประหยัดแคช $250k">
-</p>
-
-<p align="center"><b>136B โทเคนใน 30 วัน · วิศวกร 1 คน · โปรเจกต์จริงจัง · มากกว่า 1,000 PR · ประหยัดแคช $250k</b></p>
 
 เป็นสกิลโอเพนซอร์สสำหรับ Claude Code, Cursor และ Codex มอบงานให้มันหนึ่งอย่าง เช่น เพิ่มฟีเจอร์ในแอปของคุณ หรือสร้างแอปเล็กๆ ขึ้นมาใหม่ตั้งแต่ต้น มันจะวางแผน ลงมือสร้าง เก็บรายละเอียด และทดสอบส่วนที่สำคัญที่สุด จากนั้นโมเดล AI ตัวที่สองจะรีวิวงาน คุณจะได้รายงานที่มีภาพหน้าจอ ผลเทสต์ และทุกเรื่องที่ยังค้างอยู่
 

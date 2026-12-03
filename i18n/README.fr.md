@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x est un skill d'un ancien ingénieur de Cursor qui transforme des prompts en code vérifié formellement et prêt pour la production.<br>Je m'en sers pour livrer plus de 1 000 PR en production chaque mois, avec un taux de rollback inférieur à 2 %.*
+*100x est un skill d'un ancien ingénieur de Cursor qui transforme des prompts en code vérifié formellement et prêt pour la production.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/fr/sponsors.png" width="760" alt="Nous cherchons d'urgence des sponsors. Votre bannière sur toutes mes skills."></a>
@@ -53,12 +53,6 @@ Votre agent dit qu'il a terminé. Vous ouvrez le résultat et ça marche *à peu
 **100x fait résoudre à votre agent de code les derniers 10 % du développement.**
 
 **Il découpe le travail en petits blocs, vérifie formellement chacun d'eux, puis contrôle que les blocs fonctionnent ensemble.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B de tokens en 30 jours · 1 ingénieur · Des projets sérieux · Plus de 1 000 PR · $250k d'économies de cache">
-</p>
-
-<p align="center"><b>136B de tokens en 30 jours · 1 ingénieur · Des projets sérieux · Plus de 1 000 PR · $250k d'économies de cache</b></p>
 
 C'est un skill open source pour Claude Code, Cursor et Codex. Donnez-lui une tâche, comme ajouter une fonctionnalité à votre app ou créer une petite app de zéro. Il planifie le travail, le réalise, le peaufine et teste la partie qui compte le plus. Un second modèle d'IA le relit. Vous recevez un rapport avec des captures d'écran, les résultats des tests et tout ce qui reste en suspens.
 

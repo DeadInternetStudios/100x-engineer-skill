@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x adalah skill dari mantan engineer Cursor yang mengubah prompt menjadi kode siap produksi yang diverifikasi secara formal.<br>Saya memakainya untuk merilis lebih dari 1.000 PR ke produksi setiap bulan, dengan tingkat rollback di bawah 2%.*
+*100x adalah skill dari mantan engineer Cursor yang mengubah prompt menjadi kode siap produksi yang diverifikasi secara formal.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/id/sponsors.png" width="760" alt="Segera mencari sponsor. Banner perusahaan Anda di semua skill saya."></a>
@@ -53,12 +53,6 @@ Agen Anda bilang sudah selesai. Anda buka, dan hasilnya *lumayan* jalan. Selalu 
 **100x membuat agen coding Anda menuntaskan 10% terakhir pengembangan.**
 
 **Ia memecah pekerjaan menjadi blok-blok kecil, memverifikasi tiap blok secara formal, lalu memeriksa bahwa blok-blok itu bekerja bersama.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B token dalam 30 hari · 1 engineer · Proyek serius · Lebih dari 1.000 PR · Hemat cache $250k">
-</p>
-
-<p align="center"><b>136B token dalam 30 hari · 1 engineer · Proyek serius · Lebih dari 1.000 PR · Hemat cache $250k</b></p>
 
 Ini skill open source untuk Claude Code, Cursor, dan Codex. Beri satu tugas, misalnya menambahkan fitur ke aplikasi Anda atau membuat aplikasi kecil dari nol. Skill ini merencanakan pekerjaannya, membangunnya, memolesnya, dan menguji bagian yang paling penting. Model AI kedua meninjaunya. Anda mendapat laporan berisi screenshot, hasil tes, dan semua yang masih terbuka.
 

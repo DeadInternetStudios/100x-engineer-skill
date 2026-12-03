@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x — это скилл от бывшего инженера Cursor, который превращает промпты в формально верифицированный, готовый к продакшену код.<br>С его помощью я отправляю в продакшен больше 1 000 PR каждый месяц, а доля откатов не превышает 2%.*
+*100x — это скилл от бывшего инженера Cursor, который превращает промпты в формально верифицированный, готовый к продакшену код.*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/ru/sponsors.png" width="760" alt="Срочно ищем спонсоров. Баннер вашей компании на всех моих skills."></a>
@@ -53,12 +53,6 @@
 **100x заставляет вашего агента довести до конца последние 10% разработки.**
 
 **Он делит работу на небольшие блоки, формально верифицирует каждый и проверяет, что блоки работают вместе.**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B токенов за 30 дней · 1 инженер · Серьёзные проекты · Более 1 000 PR · $250k экономии на кэше">
-</p>
-
-<p align="center"><b>136B токенов за 30 дней · 1 инженер · Серьёзные проекты · Более 1 000 PR · $250k экономии на кэше</b></p>
 
 Это скилл с открытым исходным кодом для Claude Code, Cursor и Codex. Дайте ему одну задачу, например добавить фичу в приложение или собрать небольшое приложение с нуля. Он планирует работу, делает её, доводит до ума и тестирует то, что важнее всего. Вторая ИИ-модель проверяет результат. Вы получаете отчёт со скриншотами, результатами тестов и всем, что ещё осталось открытым.
 

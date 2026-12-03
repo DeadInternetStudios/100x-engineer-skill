@@ -32,7 +32,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
-*100x は Cursor の元エンジニアが作ったスキルで、プロンプトを形式検証済みの本番投入できるコードに変えます。<br>私はこれで毎月 1,000 件を超える PR を本番に出荷しており、ロールバック率は 2% 未満です。*
+*100x は Cursor の元エンジニアが作ったスキルで、プロンプトを形式検証済みの本番投入できるコードに変えます。*
 
 <p align="center">
   <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/ja/sponsors.png" width="760" alt="スポンサーを緊急募集。御社のバナーを、私のすべての skill に掲載。"></a>
@@ -53,12 +53,6 @@
 **100x は、開発の最後の 10% をコーディングエージェントに片付けさせます。**
 
 **作業を小さなブロックに分け、それぞれを形式検証し、ブロック同士が一緒に動くことまで確かめます。**
-
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30 日で 136B トークン · エンジニア 1 人 · 本格的なプロジェクト · 1,000 件超の PR · キャッシュで $250k 節約">
-</p>
-
-<p align="center"><b>30 日で 136B トークン · エンジニア 1 人 · 本格的なプロジェクト · 1,000 件超の PR · キャッシュで $250k 節約</b></p>
 
 Claude Code、Cursor、Codex 向けのオープンソースのスキルです。アプリへの機能追加や、小さなアプリのゼロからの作成など、仕事をひとつ任せてください。作業を計画し、作り、仕上げ、いちばん大事な部分をテストします。それを別の AI モデルがレビューします。最後に、スクリーンショット、テスト結果、未解決の点をまとめたレポートが届きます。
 
