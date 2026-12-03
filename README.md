@@ -34,6 +34,10 @@
 
 *100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code.<br>I use it to ship over 1,000 PRs to production every month, with a rollback rate below 2%.*
 
+<p align="center">
+  <a href="#sponsors-wanted"><img src="docs/img/banners/sponsors.png" width="760" alt="Sponsors: urgently looking for sponsors. Your company's banner on all my skills. Click for details."></a>
+</p>
+
 <sub><b>English</b> · <a href="i18n/README.es.md">Español</a> · <a href="i18n/README.zh.md">中文</a> · <a href="i18n/README.pt.md">Português</a> · <a href="i18n/README.ru.md">Русский</a> · <a href="i18n/README.ja.md">日本語</a> · <a href="i18n/README.fr.md">Français</a> · <a href="i18n/README.de.md">Deutsch</a> · <a href="i18n/README.ar.md">العربية</a> · <a href="i18n/README.hi.md">हिन्दी</a> · <a href="i18n/README.ko.md">한국어</a> · <a href="i18n/README.id.md">Bahasa Indonesia</a> · <a href="i18n/README.tr.md">Türkçe</a> · <a href="i18n/README.vi.md">Tiếng Việt</a> · <a href="i18n/README.bn.md">বাংলা</a> · <a href="i18n/README.it.md">Italiano</a> · <a href="i18n/README.pl.md">Polski</a> · <a href="i18n/README.th.md">ไทย</a> · <a href="i18n/README.uk.md">Українська</a> · <a href="i18n/README.nl.md">Nederlands</a></sub>
 
 </div>
@@ -452,6 +456,27 @@ Bug reports, fixes and ideas are welcome. Small fixes can go straight to a pull 
 <p align="center">
   <a href="CONTRIBUTING.md"><img src="docs/img/banners/contribute.png" width="760" alt="Contributing: help make 100x better. Fixes, checks, docs, translations."></a>
 </p>
+
+## Sponsors wanted
+
+100x is free, open source and built by one person. It is not free to run, and I am urgently looking for sponsors to help pay for it.
+
+The costs come from keeping the skills honest:
+
+- **Inference.** Every judge round calls a second frontier model, and so does every bake-off, the blind test of the skill against the same agent without it.
+- **Testing.** Every pull request runs on macOS, Linux and Windows and on two versions of Node, and the parsers are fuzzed every week.
+- **CI/CD.** The pipelines that scan, build and release it, so a release can be traced to the commit it came from.
+- **The rest.** Everything else it takes to keep up with each new model and each new agent app.
+
+### What sponsors get
+
+Your company's banner, on the README of every skill I publish, translations included, for a reasonable monthly fee.
+
+### Get in touch
+
+Email me at [numbers@deadinternet.com](mailto:numbers@deadinternet.com?subject=Sponsoring%20the%20100x%20skills) and I will send you the details.
+
+If 100x has saved you time, this is a direct way to keep it going. Thank you.
 
 ## Credits
 
