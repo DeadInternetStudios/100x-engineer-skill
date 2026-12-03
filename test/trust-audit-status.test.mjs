@@ -173,7 +173,7 @@ test('the table prints every skill and marks the required ones', () => {
   assert.match(table, /\* required to pass$/);
 });
 
-test('a badge names the day skills.sh audited the skill, and a pending one still says what the old audit found', () => {
+test('a badge names the day skills.sh audited the skill and the verdict it gave, and a pending one says the same in the colour of that verdict', () => {
   assert.equal(dateOf('2026-12-02T20:15:31.232Z'), 'Dec 2, 2026');
   assert.equal(dateOf('2026-11-30T23:59:59+00:00'), 'Nov 30, 2026', 'the day is the UTC day');
   assert.equal(dateOf('not a time'), null);
@@ -181,8 +181,10 @@ test('a badge names the day skills.sh audited the skill, and a pending one still
   const pass = { verdict: 'pass', analyzedAt: '2026-12-02T20:15:31.232Z' };
   assert.deepEqual(badgeOf('ath', 'pass', pass), { schemaVersion: 1, label: 'Gen Agent Trust Hub', message: 'Pass · Dec 2, 2026', color: 'brightgreen', cacheSeconds: 3600 });
   assert.deepEqual(badgeOf('snyk', 'warn', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Snyk', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
-  assert.deepEqual(badgeOf('socket', 'pending', pass), { schemaVersion: 1, label: 'Socket Security', message: 'Pass on Dec 2, 2026 · rescan due', color: 'blue', cacheSeconds: 3600 });
-  assert.equal(badgeOf('socket', 'pending', { verdict: 'unknown', analyzedAt: pass.analyzedAt }).message, 'pending · Dec 2, 2026', 'a verdict that is not known is not repeated');
+  assert.deepEqual(badgeOf('socket', 'pending', pass), { schemaVersion: 1, label: 'Socket Security', message: 'Pass · Dec 2, 2026', color: 'brightgreen', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('snyk', 'pending', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Snyk', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
+  assert.ok(!JSON.stringify(badgeOf('ath', 'pending', pass)).includes('rescan'), 'no badge says rescan');
+  assert.deepEqual(badgeOf('socket', 'pending', { verdict: 'unknown', analyzedAt: pass.analyzedAt }), { schemaVersion: 1, label: 'Socket Security', message: 'pending · Dec 2, 2026', color: 'blue', cacheSeconds: 3600 });
   assert.equal(badgeOf('ath', 'unknown', { verdict: 'unknown', analyzedAt: null }).message, 'unknown', 'with no date there is nothing to add');
   assert.equal(badgeOf('ath', 'pass').message, 'Pass');
   const rows = [
