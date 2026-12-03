@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *sostantivo*
->
-> Ingegnere del software a cui si attribuisce la produttività di cento ingegneri normali, senza le riunioni, le domande o i test che falliscono.
-
 Il tuo agente dice di aver finito. Lo apri e *più o meno* funziona. Sembra sempre a posto, ma non è mai davvero pronto da rilasciare.
 
 **100x fa risolvere al tuo coding agent l'ultimo 10% dello sviluppo.**

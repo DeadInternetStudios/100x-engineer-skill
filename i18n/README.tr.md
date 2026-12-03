@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *isim*
->
-> Toplantısız, sorusuz ve kırmızı testsiz, tek başına yüz sıradan mühendis kadar iş çıkardığı söylenen yazılım mühendisi.
-
 Ajanınız işin bittiğini söylüyor. Açıyorsunuz, *bir şekilde* çalışıyor. Hep iyi görünüyor ama bir türlü yayına hazır olmuyor.
 
 **100x, kodlama ajanınıza geliştirmenin son %10'unu bitirtir.**

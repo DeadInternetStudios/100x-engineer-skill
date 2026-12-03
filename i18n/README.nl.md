@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *zelfstandig naamwoord*
->
-> Een software-engineer van wie gezegd wordt dat hij evenveel levert als honderd gewone engineers, zonder de meetings, de vragen of de falende tests.
-
 Je agent zegt dat hij klaar is. Je opent het en het werkt *zo'n beetje*. Het ziet er altijd goed uit, maar het is nooit helemaal klaar om te shippen.
 
 **100x zorgt dat je coding agent ook de laatste 10% van de ontwikkeling oplost.**

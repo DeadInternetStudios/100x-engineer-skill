@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *danh từ*
->
-> Một kỹ sư phần mềm được cho là làm ra khối lượng công việc của một trăm kỹ sư bình thường, mà không cần họp, không hỏi han và không có test nào fail.
-
 Agent của bạn báo đã xong. Bạn mở ra thì nó *cũng tạm* chạy được. Lúc nào trông cũng ổn, nhưng chưa bao giờ thật sự sẵn sàng phát hành.
 
 **100x giúp agent lập trình của bạn giải quyết nốt 10% cuối cùng của quá trình phát triển.**

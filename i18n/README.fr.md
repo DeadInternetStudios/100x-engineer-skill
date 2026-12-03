@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *nom*
->
-> Ingénieur logiciel réputé produire autant que cent ingénieurs ordinaires, sans les réunions, les questions ni les tests qui échouent.
-
 Votre agent dit qu'il a terminé. Vous ouvrez le résultat et ça marche *à peu près*. Tout a l'air correct, mais ce n'est jamais vraiment prêt à livrer.
 
 **100x fait résoudre à votre agent de code les derniers 10 % du développement.**

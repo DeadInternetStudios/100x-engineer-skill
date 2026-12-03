@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *Substantiv*
->
-> Ein Softwareentwickler, dem nachgesagt wird, so viel zu schaffen wie hundert gewöhnliche Entwickler, ohne die Meetings, die Rückfragen und die fehlschlagenden Tests.
-
 Dein Agent sagt, er ist fertig. Du machst es auf, und es funktioniert *so halbwegs*. Es sieht immer gut aus, ist aber nie ganz bereit zum Ausliefern.
 
 **100x sorgt dafür, dass dein Coding-Agent auch die letzten 10 % der Entwicklung schafft.**

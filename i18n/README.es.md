@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *sustantivo*
->
-> Ingeniero de software al que se le atribuye el rendimiento de cien ingenieros normales, sin las reuniones, las preguntas ni los tests que fallan.
-
 Tu agente dice que ha terminado. Lo abres y *más o menos* funciona. Siempre parece que está bien, pero nunca está del todo listo para publicar.
 
 **100x hace que tu agente de programación resuelva el último 10% del desarrollo.**

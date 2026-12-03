@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *nomina*
->
-> Insinyur perangkat lunak yang konon hasil kerjanya setara seratus insinyur biasa, tanpa rapat, tanpa pertanyaan, dan tanpa tes yang gagal.
-
 Agen Anda bilang sudah selesai. Anda buka, dan hasilnya *lumayan* jalan. Selalu kelihatan beres, tapi tidak pernah benar-benar siap rilis.
 
 **100x membuat agen coding Anda menuntaskan 10% terakhir pengembangan.**

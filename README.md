@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *noun*
->
-> A software engineer said to possess the output of one hundred ordinary engineers, without the meetings, questions, or failing tests.
-
 Your agent says it's done. You open it and it *kinda* works. It always looks fine, but it's never quite ready to ship.
 
 **100x makes your coding agent solve the last 10% of development.**

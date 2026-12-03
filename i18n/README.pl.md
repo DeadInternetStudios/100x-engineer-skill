@@ -42,12 +42,6 @@
 
 </div>
 
-> **100x engineer**<br>
-> /ˈwən ˈhən-drəd eks ˌen-jə-ˈnir/<br>
-> *rzeczownik*
->
-> Inżynier oprogramowania, o którym mówi się, że wykonuje pracę stu zwykłych inżynierów, bez spotkań, pytań i nieprzechodzących testów.
-
 Agent mówi, że skończył. Otwierasz i *jakoś* działa. Zawsze wygląda dobrze, ale nigdy nie jest do końca gotowe do wydania.
 
 **100x sprawia, że twój agent kodujący domyka ostatnie 10% pracy.**

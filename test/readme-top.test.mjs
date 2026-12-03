@@ -48,3 +48,12 @@ test('the claims about token use and monthly PRs are not in the README, nor in a
   }
   assert.ok(!fs.existsSync(path.join(ROOT, 'docs', 'img', 'proof', 'tokens-30-days.jpg')), 'the picture is deleted');
 });
+
+test('the README and each translation open with the argument, with no dictionary entry for "100x engineer" in front of it', () => {
+  for (const file of FILES) {
+    const text = read(file);
+    assert.ok(!/hən-drəd|hundred ordinary engineers/.test(text), `${file}: the dictionary entry is gone`);
+    const after = text.slice(text.indexOf('</div>'));
+    assert.ok(!/^> /m.test(after.slice(0, 800)), `${file}: no block quote between the top block and the first paragraph`);
+  }
+});
