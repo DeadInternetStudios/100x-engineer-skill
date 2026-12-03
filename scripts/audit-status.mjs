@@ -23,7 +23,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUDIT_URL = 'https://add-skill.vercel.sh/audit';
 const DAY = 24 * 60 * 60 * 1000;
 
-export const PARTNERS = { ath: 'Gen Agent Trust Hub', socket: 'Socket', snyk: 'Snyk' };
+export const PARTNERS = { ath: 'Gen Agent Trust Hub', socket: 'Socket Security', snyk: 'Snyk' };
 const POLICY_KEYS = ['source', 'maxPendingDays', 'required', 'ceiling'];
 const VERDICT_RANK = { pass: 0, warn: 1, fail: 2, unknown: 3 };
 const STATUS_RANK = { pass: 0, pending: 1, warn: 2, fail: 3, unknown: 4 };
@@ -99,7 +99,7 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
       const name = `${slug} / ${PARTNERS[partner]}`;
       const risk = typeof entry?.risk === 'string' ? entry.risk : null;
       const detail = partner === 'socket' && Number.isInteger(entry?.alerts) ? `${entry.alerts} alert${entry.alerts === 1 ? '' : 's'}` : risk ? `risk ${risk}` : null;
-      const row = { skill: slug, partner, risk, detail, status: seen.status, analyzedAt: entry?.analyzedAt ?? null, required: must, ceiling: allowed };
+      const row = { skill: slug, partner, risk, detail, status: seen.status, verdict: seen.verdict, analyzedAt: entry?.analyzedAt ?? null, required: must, ceiling: allowed };
       rows.push(row);
       if (seen.status === 'pending') {
         const key = `${slug}: ${seen.why}`;
@@ -127,16 +127,50 @@ export function evaluate({ audits, skills, policy, now = Date.now() }) {
   return { ok: problems.length === 0, rows, problems, notices, maxPendingDays: policy.maxPendingDays ?? 7 };
 }
 
-// The status a badge shows for one partner: the worst over the skills the policy requires, or over all skills when it requires none.
-export function badgeStatus(rows, partner, policy) {
+// The rows a badge speaks for: the skills the policy requires, or all skills when it requires none.
+const rowsOf = (rows, partner, policy) => {
   const named = Object.keys(policy.required ?? {});
-  const mine = rows.filter((row) => row.partner === partner && (named.length ? named.includes(row.skill) : true));
+  return rows.filter((row) => row.partner === partner && (named.length ? named.includes(row.skill) : true));
+};
+
+// The status a badge shows for one partner: the worst over those rows.
+export function badgeStatus(rows, partner, policy) {
+  const mine = rowsOf(rows, partner, policy);
   return mine.length ? worst(mine.map((row) => row.status)) : 'unknown';
 }
 
-// The JSON that shields.io reads as an endpoint badge (https://shields.io/badges/endpoint-badge).
-export function badgeOf(partner, status) {
-  return { schemaVersion: 1, label: PARTNERS[partner], message: WORDS[status] ?? 'unknown', color: COLORS[status] ?? 'lightgrey', cacheSeconds: 3600 };
+// The row the badge's date and verdict come from: of the rows with the worst status, the one audited longest ago. Null when there is none.
+export function badgeRow(rows, partner, policy) {
+  const mine = rowsOf(rows, partner, policy);
+  if (!mine.length) return null;
+  const status = badgeStatus(rows, partner, policy);
+  const time = (row) => (typeof row.analyzedAt === 'string' ? Date.parse(row.analyzedAt) : Number.POSITIVE_INFINITY);
+  return mine.filter((row) => row.status === status).reduce((a, b) => (time(b) < time(a) ? b : a));
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "Dec 2, 2026" for an ISO time, in UTC, or null when it is not a time.
+export function dateOf(iso) {
+  const ms = typeof iso === 'string' ? Date.parse(iso) : Number.NaN;
+  if (Number.isNaN(ms)) return null;
+  const day = new Date(ms);
+  return `${MONTHS[day.getUTCMonth()]} ${day.getUTCDate()}, ${day.getUTCFullYear()}`;
+}
+
+// The JSON that shields.io reads as an endpoint badge (https://shields.io/badges/endpoint-badge). With `seen` ({ verdict, analyzedAt } of the
+// audit the badge speaks for) the message carries the date skills.sh audited the skill. A pending status keeps the colour of pending and
+// names the verdict the old audit gave, so a reader sees both that skills.sh said it and that it has not looked at the new text.
+export function badgeOf(partner, status, seen = null) {
+  const base = { schemaVersion: 1, label: PARTNERS[partner], color: COLORS[status] ?? 'lightgrey', cacheSeconds: 3600 };
+  const date = dateOf(seen?.analyzedAt);
+  const word = WORDS[status] ?? 'unknown';
+  if (!date) return { schemaVersion: 1, label: base.label, message: word, color: base.color, cacheSeconds: 3600 };
+  if (status === 'pending') {
+    const was = WORDS[seen.verdict];
+    return { ...base, message: was && seen.verdict !== 'unknown' ? `${was} on ${date} · rescan due` : `pending · ${date}` };
+  }
+  return { ...base, message: `${word} · ${date}` };
 }
 
 export async function fetchAudits(source, slugs, { fetchImpl = fetch, timeoutMs = 15000, maxBytes = 1_000_000, retries = 1 } = {}) {
@@ -271,7 +305,7 @@ async function main(args) {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdownOf(result, policy.source)}\n`);
   if (flags.badges) {
     fs.mkdirSync(flags.badges, { recursive: true });
-    for (const partner of Object.keys(PARTNERS)) fs.writeFileSync(path.join(flags.badges, `${partner}.json`), `${JSON.stringify(badgeOf(partner, badgeStatus(result.rows, partner, policy)), null, 2)}\n`);
+    for (const partner of Object.keys(PARTNERS)) fs.writeFileSync(path.join(flags.badges, `${partner}.json`), `${JSON.stringify(badgeOf(partner, badgeStatus(result.rows, partner, policy), badgeRow(result.rows, partner, policy)), null, 2)}\n`);
   }
   return result.ok ? 0 : 1;
 }

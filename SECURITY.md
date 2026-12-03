@@ -172,6 +172,15 @@ We did not change the pipeline, and we did not try to make a scanner say pass. A
 - Not changed: The skill still runs commands and writes the owner's settings, which is what it is for, and a judge command is still written after the owner says yes to its text. The pattern is a rule the agent follows. `100x config role` does not check ids itself.
 - The text scanned on 2026-11-30 held the same judge command step and the same `100x config` lines, and Gen Agent Trust Hub passed it. So the rating moves between scans, and we cannot say which line moved it. The recorded ceiling of `100x-setup` at Gen Agent Trust Hub is Warn until a scan says Pass, and `audit-status` then says the ceiling can drop. This does not claim that the new text passes: that scanner cannot be run here, so what it says about this text is not known until it scans it.
 
+**Snyk on `100x` (the scan of 2026-12-01)**
+
+- Snyk rates `100x` Medium, which skills.sh shows as Warn. [The report](https://skills.sh/deadinternetstudios/100x-engineer-skill/100x/security/snyk) holds two findings, W011 and W013, where the scan of 2026-11-30 found three W-codes and the scan of 2026-11-28 a Critical E004.
+- W011, third-party content. The workflow has the agent open pages and tools that it picks, such as the primary documentation of an API and the tools that already do part of the job, which `skills/100x/references/prompt.md` lists under `Read first`. Snyk's own text gives it a risk of 0.10 and calls the exposure low, because no outsider can push text into a feed the workflow reads.
+- W013, system services. Snyk names the global setting of a judge command (`100x config set review.command ... --global`), armed watchdogs and preview deploys. Its text also gives this a risk of 0.10.
+- Not changed: both findings describe what the skill is for, so we did not change the text or the pipeline to get rid of them. `skills/100x/references/trust.md` says that what is read is data, and which operation starts only on the owner's word.
+- What would change them, and what it costs: a preview deploy is the one operation on that list that starts without a word from the owner, because `deploy.preview` is `auto`. Setting it to `off` by default would end that, at the price of the preview in stage 7. The judge command could be typed by the owner and not by the agent, at the price of a longer setup. Neither is done. Both change what the skill does, so they are the owner's choice, and nobody has run a scan that says either one clears the finding. The scanner cannot be run here, because it needs a Snyk token of the owner's.
+- The recorded ceiling of `100x` at Snyk stays Warn, so a third finding or a Critical one fails `audit-status`. The ceilings of `100x-continue` and `100x-judge` at Snyk dropped from Fail to Warn, because Snyk now rates both Medium.
+
 ## The history of the SVG check
 
 Told in order, because the earlier text read as an attempt to get past a scan.

@@ -2,14 +2,16 @@
 // so a badge is added in the change that shows the gate green, and never before. The copies are written from this list and never by hand,
 // and test/trust-badges.test.mjs fails when one of them differs.
 //
-// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges. The `security` row is a paragraph of its own under
-// that line, so the badges about security stay together and the row does not wrap into the others.
+// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds nothing today. The `security` row is a
+// paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds the
+// gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and the three audits skills.sh published for the `100x` skill.
 //
 //   node scripts/trust-badges.mjs            write the badges into every copy
 //   node scripts/trust-badges.mjs --check    say which copies differ, and exit 1 when one does
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PARTNERS } from './audit-status.mjs';
 import { wantsHelp } from './plain.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,14 +32,21 @@ export const SONAR_KEY = SLUG.replace('/', '_');
 
 export const ROWS = ['main', 'security'];
 
+// The audits skills.sh published for the `100x` skill. The audit-status workflow reads them (`scripts/audit-status.mjs`), judges them against
+// `.github/skills-audit-policy.json` and writes one shields.io endpoint file for each partner to the `badges` branch (`scripts/publish-badges.mjs`).
+// A badge here shows that file, so its words and its date are the ones the workflow wrote, and its link is the report of skills.sh.
+export const BADGES_RAW = `https://raw.githubusercontent.com/${SLUG}/badges`;
+export const REPORTS = `https://www.skills.sh/${SLUG.toLowerCase()}/100x/security`;
+export const REPORT_PAGES = { ath: 'agent-trust-hub', socket: 'socket', snyk: 'snyk' };
+export const AUDITS = Object.entries(PARTNERS).map(([key, name]) => ({
+  alt: name,
+  row: 'security',
+  markdown: `[![${name}](https://img.shields.io/endpoint?url=${encodeURIComponent(`${BADGES_RAW}/${key}.json`)})](${REPORTS}/${REPORT_PAGES[key]})`,
+}));
+
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.
 // `row` says where it goes: `main` is under the ci badge, `security` is the paragraph of its own.
 export const BADGES = [
-  {
-    alt: 'CodeRabbit reviews',
-    row: 'main',
-    markdown: `[![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/${SLUG}?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)`,
-  },
   {
     alt: 'OpenSSF Scorecard',
     row: 'security',
@@ -49,6 +58,12 @@ export const BADGES = [
     row: 'security',
     markdown: `[![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=${SONAR_KEY}&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=${SONAR_KEY})`,
   },
+  {
+    alt: 'CodeRabbit reviews',
+    row: 'security',
+    markdown: `[![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/${SLUG}?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)`,
+  },
+  ...AUDITS,
 ];
 
 export const rowOf = (row, badges = BADGES) => badges.filter((badge) => badge.row === row);

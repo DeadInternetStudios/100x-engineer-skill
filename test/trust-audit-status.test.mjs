@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { badgeOf, badgeStatus, evaluate, fetchAudits, headlineOf, listSkills, parseArgs, statusOf, tableOf, verdictOf, verdictOfEntry } from '../scripts/audit-status.mjs';
+import { badgeOf, badgeRow, badgeStatus, dateOf, evaluate, fetchAudits, headlineOf, listSkills, parseArgs, statusOf, tableOf, verdictOf, verdictOfEntry } from '../scripts/audit-status.mjs';
 import { ROOT } from './helpers.mjs';
 
 const SCRIPT = path.join(ROOT, 'scripts', 'audit-status.mjs');
@@ -168,9 +168,32 @@ test('the policy names every skill in the repository, and its ceilings match the
 test('the table prints every skill and marks the required ones', () => {
   const result = evaluate({ audits: json('audits-live.json'), skills: skills(listSkills()), policy: POLICY, now: NOW });
   const table = tableOf(result.rows);
-  assert.match(table, /^skill +Gen Agent Trust Hub +Socket +Snyk/);
+  assert.match(table, /^skill +Gen Agent Trust Hub +Socket Security +Snyk/);
   assert.match(table, /\n100x +Pass\* +Pass\* +Warn +\n/);
   assert.match(table, /\* required to pass$/);
+});
+
+test('a badge names the day skills.sh audited the skill, and a pending one still says what the old audit found', () => {
+  assert.equal(dateOf('2026-12-02T20:15:31.232Z'), 'Dec 2, 2026');
+  assert.equal(dateOf('2026-11-30T23:59:59+00:00'), 'Nov 30, 2026', 'the day is the UTC day');
+  assert.equal(dateOf('not a time'), null);
+  assert.equal(dateOf(undefined), null);
+  const pass = { verdict: 'pass', analyzedAt: '2026-12-02T20:15:31.232Z' };
+  assert.deepEqual(badgeOf('ath', 'pass', pass), { schemaVersion: 1, label: 'Gen Agent Trust Hub', message: 'Pass · Dec 2, 2026', color: 'brightgreen', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('snyk', 'warn', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Snyk', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('socket', 'pending', pass), { schemaVersion: 1, label: 'Socket Security', message: 'Pass on Dec 2, 2026 · rescan due', color: 'blue', cacheSeconds: 3600 });
+  assert.equal(badgeOf('socket', 'pending', { verdict: 'unknown', analyzedAt: pass.analyzedAt }).message, 'pending · Dec 2, 2026', 'a verdict that is not known is not repeated');
+  assert.equal(badgeOf('ath', 'unknown', { verdict: 'unknown', analyzedAt: null }).message, 'unknown', 'with no date there is nothing to add');
+  assert.equal(badgeOf('ath', 'pass').message, 'Pass');
+  const rows = [
+    { skill: '100x', partner: 'ath', status: 'pass', verdict: 'pass', analyzedAt: '2026-12-02T20:15:31.232Z' },
+    { skill: '100x', partner: 'snyk', status: 'warn', verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' },
+    { skill: 'other', partner: 'snyk', status: 'warn', verdict: 'warn', analyzedAt: '2026-11-20T00:00:00Z' },
+    { skill: 'older', partner: 'ath', status: 'pass', verdict: 'pass', analyzedAt: '2026-11-01T00:00:00Z' },
+  ];
+  assert.equal(badgeRow(rows, 'ath', { required: { '100x': ['ath'] } }).skill, '100x');
+  assert.equal(badgeRow(rows, 'ath', { required: {} }).skill, 'older', 'of equal statuses it is the audit from longest ago');
+  assert.equal(badgeRow(rows, 'socket', { required: {} }), null);
 });
 
 test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and the first line is the headline', () => {
