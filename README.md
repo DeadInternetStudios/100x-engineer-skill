@@ -50,12 +50,6 @@ Your agent says it's done. You open it and it *kinda* works. It always looks fin
 
 **It splits the work into small blocks, formally verifies each one, then checks that the blocks work together.**
 
-<p align="center">
-  <img src="docs/img/proof/tokens-30-days.jpg" width="420" alt="Daily token use from 23 Oct to 20 Nov: 136B tokens in 30 days, 1.6K local agents, 0 cloud agents">
-</p>
-
-<p align="center"><b>136B tokens in 30 days · 1 engineer · Serious projects · Over 1,000 PRs · $250k cache savings</b></p>
-
 It is an open-source skill for Claude Code, Cursor, Codex and Pi. Give it one job, like adding a feature to your app or building a small app from scratch. It plans the work, builds it, polishes it and tests the part that matters most. A second AI model reviews it. You get a report with screenshots, test results and anything still open.
 
 <p align="center">

@@ -50,12 +50,6 @@ Tu agente dice que ha terminado. Lo abres y *más o menos* funciona. Siempre par
 
 **Divide el trabajo en bloques pequeños, verifica formalmente cada uno y comprueba que los bloques funcionan juntos.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B tokens en 30 días · 1 ingeniero · Proyectos serios · Más de 1.000 PRs · $250k de ahorro en caché">
-</p>
-
-<p align="center"><b>136B tokens en 30 días · 1 ingeniero · Proyectos serios · Más de 1.000 PRs · $250k de ahorro en caché</b></p>
-
 Es una skill de código abierto para Claude Code, Cursor y Codex. Dale un trabajo, como añadir una función a tu app o crear una app pequeña desde cero. Planifica el trabajo, lo construye, lo pule y prueba la parte que más importa. Un segundo modelo de IA lo revisa. Recibes un informe con capturas de pantalla, resultados de los tests y todo lo que siga pendiente.
 
 <p align="center">

@@ -50,12 +50,6 @@ Agent của bạn báo đã xong. Bạn mở ra thì nó *cũng tạm* chạy đ
 
 **Nó chia việc thành các khối nhỏ, xác minh hình thức từng khối, rồi kiểm tra các khối có chạy cùng nhau được không.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B token trong 30 ngày · 1 kỹ sư · Dự án nghiêm túc · Hơn 1.000 PR · Tiết kiệm $250k nhờ cache">
-</p>
-
-<p align="center"><b>136B token trong 30 ngày · 1 kỹ sư · Dự án nghiêm túc · Hơn 1.000 PR · Tiết kiệm $250k nhờ cache</b></p>
-
 Đây là một skill mã nguồn mở cho Claude Code, Cursor và Codex. Hãy giao cho nó một việc, chẳng hạn thêm một tính năng vào ứng dụng của bạn hoặc làm một ứng dụng nhỏ từ đầu. Nó lên kế hoạch, xây dựng, trau chuốt và test phần quan trọng nhất. Một mô hình AI thứ hai sẽ review. Bạn nhận được một báo cáo có ảnh chụp màn hình, kết quả test và mọi thứ còn dang dở.
 
 <p align="center">

@@ -50,12 +50,6 @@ Ajanınız işin bittiğini söylüyor. Açıyorsunuz, *bir şekilde* çalışı
 
 **İşi küçük bloklara böler, her bloğu biçimsel olarak doğrular, sonra blokların birlikte çalıştığını kontrol eder.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="30 günde 136B token · 1 mühendis · Ciddi projeler · 1.000'den fazla PR · $250k önbellek tasarrufu">
-</p>
-
-<p align="center"><b>30 günde 136B token · 1 mühendis · Ciddi projeler · 1.000'den fazla PR · $250k önbellek tasarrufu</b></p>
-
 Claude Code, Cursor ve Codex için açık kaynaklı bir skill. Ona tek bir iş verin; uygulamanıza bir özellik eklemek ya da sıfırdan küçük bir uygulama yazmak gibi. İşi planlar, yapar, cilalar ve en önemli kısmı test eder. İkinci bir yapay zekâ modeli işi inceler. Sonunda ekran görüntüleri, test sonuçları ve hâlâ açık kalan her şeyin yer aldığı bir rapor alırsınız.
 
 <p align="center">

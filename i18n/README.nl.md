@@ -50,12 +50,6 @@ Je agent zegt dat hij klaar is. Je opent het en het werkt *zo'n beetje*. Het zie
 
 **Het splitst het werk in kleine blokken, verifieert elk blok formeel en controleert dan of de blokken samenwerken.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B tokens in 30 dagen · 1 engineer · Serieuze projecten · Meer dan 1.000 PR's · $250k cachebesparing">
-</p>
-
-<p align="center"><b>136B tokens in 30 dagen · 1 engineer · Serieuze projecten · Meer dan 1.000 PR's · $250k cachebesparing</b></p>
-
 Het is een open-source skill voor Claude Code, Cursor en Codex. Geef het één taak, zoals een feature toevoegen aan je app of een kleine app vanaf nul bouwen. Het plant het werk, bouwt het, werkt het af en test het onderdeel dat het meest telt. Een tweede AI-model reviewt het. Je krijgt een rapport met screenshots, testresultaten en alles wat nog openstaat.
 
 <p align="center">

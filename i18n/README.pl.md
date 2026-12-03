@@ -50,12 +50,6 @@ Agent mówi, że skończył. Otwierasz i *jakoś* działa. Zawsze wygląda dobrz
 
 **Dzieli pracę na małe bloki, formalnie weryfikuje każdy z nich, a potem sprawdza, czy bloki działają razem.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B tokenów w 30 dni · 1 inżynier · Poważne projekty · Ponad 1000 PR-ów · $250k oszczędności na cache">
-</p>
-
-<p align="center"><b>136B tokenów w 30 dni · 1 inżynier · Poważne projekty · Ponad 1000 PR-ów · $250k oszczędności na cache</b></p>
-
 To skill open source dla Claude Code, Cursor i Codex. Daj mu jedno zadanie, na przykład dodanie funkcji do aplikacji albo zbudowanie małej aplikacji od zera. Planuje pracę, buduje, dopracowuje i testuje to, co jest najważniejsze. Drugi model AI robi przegląd. Dostajesz raport ze zrzutami ekranu, wynikami testów i wszystkim, co jeszcze zostało otwarte.
 
 <p align="center">

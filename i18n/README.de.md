@@ -50,12 +50,6 @@ Dein Agent sagt, er ist fertig. Du machst es auf, und es funktioniert *so halbwe
 
 **Er teilt die Arbeit in kleine Blöcke, verifiziert jeden einzelnen formal und prüft dann, ob die Blöcke zusammenarbeiten.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B Tokens in 30 Tagen · 1 Entwickler · Ernsthafte Projekte · Über 1.000 PRs · $250k Cache-Ersparnis">
-</p>
-
-<p align="center"><b>136B Tokens in 30 Tagen · 1 Entwickler · Ernsthafte Projekte · Über 1.000 PRs · $250k Cache-Ersparnis</b></p>
-
 100x ist ein Open-Source-Skill für Claude Code, Cursor und Codex. Gib ihm eine Aufgabe, etwa ein neues Feature für deine App oder eine kleine App von Grund auf. Er plant die Arbeit, baut sie, poliert sie und testet den Teil, auf den es am meisten ankommt. Ein zweites KI-Modell prüft das Ergebnis. Du bekommst einen Bericht mit Screenshots, Testergebnissen und allem, was noch offen ist.
 
 <p align="center">

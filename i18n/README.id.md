@@ -50,12 +50,6 @@ Agen Anda bilang sudah selesai. Anda buka, dan hasilnya *lumayan* jalan. Selalu 
 
 **Ia memecah pekerjaan menjadi blok-blok kecil, memverifikasi tiap blok secara formal, lalu memeriksa bahwa blok-blok itu bekerja bersama.**
 
-<p align="center">
-  <img src="../docs/img/proof/tokens-30-days.jpg" width="420" alt="136B token dalam 30 hari · 1 engineer · Proyek serius · Lebih dari 1.000 PR · Hemat cache $250k">
-</p>
-
-<p align="center"><b>136B token dalam 30 hari · 1 engineer · Proyek serius · Lebih dari 1.000 PR · Hemat cache $250k</b></p>
-
 Ini skill open source untuk Claude Code, Cursor, dan Codex. Beri satu tugas, misalnya menambahkan fitur ke aplikasi Anda atau membuat aplikasi kecil dari nol. Skill ini merencanakan pekerjaannya, membangunnya, memolesnya, dan menguji bagian yang paling penting. Model AI kedua meninjaunya. Anda mendapat laporan berisi screenshot, hasil tes, dan semua yang masih terbuka.
 
 <p align="center">
