@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { PARTNERS } from '../scripts/audit-status.mjs';
-import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, REPORTS, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
+import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, REPORT_PAGES, REPORTS, RETIRED_BADGES, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
 const CI = `${ANCHOR}https://github.com/${SLUG}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/${SLUG}/actions/workflows/ci.yml)`;
@@ -27,11 +26,13 @@ test('the README and each of its 19 translations carry the main badges right und
     assert.deepEqual(lines.slice(end + 1, end + 1 + security.length), security, `${file} lacks the security row. Run node scripts/trust-badges.mjs`);
     assert.equal(lines[end + 1 + security.length], '', `${file}: the security row is a paragraph of its own, with a blank line after it`);
     assert.ok(!lines.slice(at, end).some((line) => security.includes(line)), `${file}: no security badge sits in the line of the other badges`);
+    assert.ok(!lines.some((line) => line.startsWith('[![Snyk](')), `${file}: the Snyk badge is not in the README`);
   }
 });
 
-test('the security row holds the gates that watch the code and the three skills.sh audits, and each badge has a row that is known', () => {
-  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Scorecard', 'SonarCloud quality gate', 'CodeRabbit reviews', 'Gen Agent Trust Hub', 'Socket Security', 'Snyk']);
+test('the security row holds the gates that watch the code and two skills.sh audits, and each badge has a row that is known', () => {
+  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Scorecard', 'SonarCloud quality gate', 'CodeRabbit reviews', 'Gen Agent Trust Hub', 'Socket Security']);
+  assert.ok(!BADGES.some((badge) => badge.alt === 'Snyk'), 'the Snyk badge is not shown in the README');
   for (const badge of BADGES) assert.ok(ROWS.includes(badge.row), `${badge.alt} is in a known row`);
   assert.equal(rowOf('main').length + rowOf('security').length, BADGES.length, 'every badge is in one row');
   assert.ok(!rowOf('main').some((badge) => /coderabbit/i.test(badge.alt)), 'the CodeRabbit badge is a security badge, as the owner asked');
@@ -43,8 +44,9 @@ test('each skills.sh audit badge shows the file that audit-status writes for tha
   assert.match(workflow, /badges branch/, 'the workflow publishes to the badges branch');
   assert.match(publisher, /branch = 'badges'/, 'and that is the branch the publisher writes to');
   assert.ok(BADGES_RAW.endsWith('/badges'));
-  assert.deepEqual(AUDITS.map((badge) => badge.alt), Object.values(PARTNERS), 'one badge for each partner, named as audit-status names it');
-  for (const [key, name] of Object.entries(PARTNERS)) {
+  assert.deepEqual(Object.keys(REPORT_PAGES), ['ath', 'socket'], 'the README shows the Gen Agent Trust Hub and Socket Security audits');
+  assert.deepEqual(AUDITS.map((badge) => badge.alt), ['Gen Agent Trust Hub', 'Socket Security']);
+  for (const [key, name] of Object.entries({ ath: 'Gen Agent Trust Hub', socket: 'Socket Security' })) {
     const badge = AUDITS.find((candidate) => candidate.alt === name);
     assert.ok(badge.markdown.includes(`https://img.shields.io/endpoint?url=${encodeURIComponent(`${BADGES_RAW}/${key}.json`)})`), `${name} reads ${key}.json`);
     assert.ok(badge.markdown.includes(`](${REPORTS}/`), `${name} links to the report of the 100x skill`);
@@ -98,10 +100,12 @@ test('withBadges puts the main badges under the ci badge and the security row af
   assert.equal(holds(withBadges(PAGE)), true, 'the live list, with an empty main row, holds after one run too');
 });
 
-test('withBadges replaces an old copy of a badge wherever it is, and keeps every other line', () => {
-  const stale = ['# title', '', '[![CodeRabbit reviews](https://old.example/badge)](https://old.example)', CI, 'text', '[![OpenSSF Scorecard](https://old.example/s)](https://old.example)'].join('\n');
+test('withBadges replaces an old copy of a badge wherever it is, removes a retired badge, and keeps every other line', () => {
+  const stale = ['# title', '', '[![CodeRabbit reviews](https://old.example/badge)](https://old.example)', CI, 'text', '[![OpenSSF Scorecard](https://old.example/s)](https://old.example)', '[![Snyk](https://old.example/snyk)](https://old.example)'].join('\n');
   const fixed = withBadges(stale);
   assert.equal(holds(fixed), true);
+  assert.deepEqual(RETIRED_BADGES, [{ alt: 'Snyk' }]);
+  assert.ok(!fixed.includes('Snyk'), 'the retired Snyk badge is removed');
   assert.ok(!fixed.includes('old.example'), 'the old lines are gone');
   assert.ok(fixed.includes('\ntext'), 'the other lines stay');
   assert.equal(fixed.split('\n').filter((line) => line.startsWith('[![CodeRabbit reviews](')).length, 1);
