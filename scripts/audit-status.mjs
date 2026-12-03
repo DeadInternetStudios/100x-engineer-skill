@@ -159,18 +159,16 @@ export function dateOf(iso) {
 }
 
 // The JSON that shields.io reads as an endpoint badge (https://shields.io/badges/endpoint-badge). With `seen` ({ verdict, analyzedAt } of the
-// audit the badge speaks for) the message carries the date skills.sh audited the skill. A pending status keeps the colour of pending and
-// names the verdict the old audit gave, so a reader sees both that skills.sh said it and that it has not looked at the new text.
+// audit the badge speaks for) the message is the verdict of that audit and the day skills.sh gave it, in the colour of the verdict. That holds
+// for a pending status too: the badge says what skills.sh found and when, and the date is what tells a reader how old it is. Only the
+// headline and the exit code of this script treat such an audit as pending. A verdict that is not known shows as pending, in blue.
 export function badgeOf(partner, status, seen = null) {
-  const base = { schemaVersion: 1, label: PARTNERS[partner], color: COLORS[status] ?? 'lightgrey', cacheSeconds: 3600 };
   const date = dateOf(seen?.analyzedAt);
-  const word = WORDS[status] ?? 'unknown';
-  if (!date) return { schemaVersion: 1, label: base.label, message: word, color: base.color, cacheSeconds: 3600 };
-  if (status === 'pending') {
-    const was = WORDS[seen.verdict];
-    return { ...base, message: was && seen.verdict !== 'unknown' ? `${was} on ${date} · rescan due` : `pending · ${date}` };
-  }
-  return { ...base, message: `${word} · ${date}` };
+  const verdict = status === 'pending' ? seen?.verdict : status;
+  const known = typeof verdict === 'string' && verdict !== 'unknown' && Object.hasOwn(WORDS, verdict);
+  const shown = known ? verdict : status;
+  const word = WORDS[shown] ?? 'unknown';
+  return { schemaVersion: 1, label: PARTNERS[partner], message: date ? `${word} · ${date}` : word, color: COLORS[shown] ?? 'lightgrey', cacheSeconds: 3600 };
 }
 
 export async function fetchAudits(source, slugs, { fetchImpl = fetch, timeoutMs = 15000, maxBytes = 1_000_000, retries = 1 } = {}) {
