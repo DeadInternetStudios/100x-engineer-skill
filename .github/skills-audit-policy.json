@@ -52,7 +52,7 @@
       "snyk": "warn"
     },
     "100x-setup": {
-      "ath": "pass",
+      "ath": "warn",
       "socket": "pass",
       "snyk": "fail"
     },
