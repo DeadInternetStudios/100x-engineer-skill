@@ -19,6 +19,11 @@
       "label": "CONTRIBUIR",
       "title": "Ayuda a mejorar 100x",
       "line": "Arreglos, comprobaciones, docs, traducciones"
+    },
+    "sponsors": {
+      "label": "PATROCINADORES",
+      "title": "Urgente: buscamos patrocinadores",
+      "line": "El banner de tu empresa en todas mis skills"
     }
   },
   "zh": {
@@ -41,6 +46,11 @@
       "label": "参与贡献",
       "title": "让 100x 变得更好",
       "line": "修复、检查、文档、翻译"
+    },
+    "sponsors": {
+      "label": "赞助",
+      "title": "紧急寻找赞助商",
+      "line": "您公司的横幅将出现在我所有 skill 上"
     }
   },
   "pt": {
@@ -63,6 +73,11 @@
       "label": "CONTRIBUIR",
       "title": "Ajude a melhorar o 100x",
       "line": "Correções, verificações, docs, traduções"
+    },
+    "sponsors": {
+      "label": "PATROCINADORES",
+      "title": "Urgente: procuramos patrocinadores",
+      "line": "O banner da sua empresa em todas as skills"
     }
   },
   "ru": {
@@ -85,6 +100,11 @@
       "label": "УЧАСТИЕ",
       "title": "Помогите улучшить 100x",
       "line": "Исправления, проверки, документация, переводы"
+    },
+    "sponsors": {
+      "label": "СПОНСОРЫ",
+      "title": "Срочно ищем спонсоров",
+      "line": "Баннер вашей компании на всех моих skills"
     }
   },
   "ja": {
@@ -107,6 +127,11 @@
       "label": "コントリビュート",
       "title": "100x をもっと良くしよう",
       "line": "修正、チェック、ドキュメント、翻訳"
+    },
+    "sponsors": {
+      "label": "スポンサー",
+      "title": "スポンサーを緊急募集",
+      "line": "御社のバナーを、私のすべての skill に掲載"
     }
   },
   "fr": {
@@ -129,6 +154,11 @@
       "label": "CONTRIBUER",
       "title": "Aidez à améliorer 100x",
       "line": "Corrections, vérifications, docs, traductions"
+    },
+    "sponsors": {
+      "label": "SPONSORS",
+      "title": "Nous cherchons d'urgence des sponsors",
+      "line": "Votre bannière sur toutes mes skills"
     }
   },
   "de": {
@@ -151,6 +181,11 @@
       "label": "MITWIRKEN",
       "title": "Hilf, 100x besser zu machen",
       "line": "Fixes, Prüfungen, Doku, Übersetzungen"
+    },
+    "sponsors": {
+      "label": "SPONSOREN",
+      "title": "Dringend Sponsoren gesucht",
+      "line": "Ihr Firmenbanner auf allen meinen Skills"
     }
   },
   "ar": {
@@ -173,6 +208,11 @@
       "label": "المساهمة",
       "title": "ساعدنا في تحسين 100x",
       "line": "إصلاحات، فحوص، توثيق، ترجمات"
+    },
+    "sponsors": {
+      "label": "الرعاة",
+      "title": "نبحث عن رعاة بشكل عاجل",
+      "line": "بانر شركتك على جميع skills الخاصة بي"
     }
   },
   "hi": {
@@ -195,6 +235,11 @@
       "label": "योगदान",
       "title": "100x को बेहतर बनाएँ",
       "line": "फ़िक्स, जाँचें, डॉक्स, अनुवाद"
+    },
+    "sponsors": {
+      "label": "प्रायोजक",
+      "title": "प्रायोजकों की तत्काल तलाश",
+      "line": "मेरी सभी skills पर आपकी कंपनी का बैनर"
     }
   },
   "ko": {
@@ -217,6 +262,11 @@
       "label": "기여하기",
       "title": "100x를 더 좋게",
       "line": "수정, 검사, 문서, 번역"
+    },
+    "sponsors": {
+      "label": "스폰서",
+      "title": "스폰서를 긴급 모집합니다",
+      "line": "내 모든 skill에 귀사의 배너를 게시합니다"
     }
   },
   "id": {
@@ -239,6 +289,11 @@
       "label": "KONTRIBUSI",
       "title": "Bantu buat 100x lebih baik",
       "line": "Perbaikan, cek, dokumentasi, terjemahan"
+    },
+    "sponsors": {
+      "label": "SPONSOR",
+      "title": "Segera mencari sponsor",
+      "line": "Banner perusahaan Anda di semua skill saya"
     }
   },
   "tr": {
@@ -261,6 +316,11 @@
       "label": "KATKI",
       "title": "100x'i geliştirmeye yardım edin",
       "line": "Düzeltmeler, kontroller, belgeler, çeviriler"
+    },
+    "sponsors": {
+      "label": "SPONSORLAR",
+      "title": "Acilen sponsor arıyoruz",
+      "line": "Şirketinizin banner'ı tüm skill'lerimde"
     }
   },
   "vi": {
@@ -283,6 +343,11 @@
       "label": "ĐÓNG GÓP",
       "title": "Giúp 100x tốt hơn",
       "line": "Bản sửa, kiểm tra, tài liệu, bản dịch"
+    },
+    "sponsors": {
+      "label": "NHÀ TÀI TRỢ",
+      "title": "Cần gấp nhà tài trợ",
+      "line": "Banner công ty bạn trên mọi skill của tôi"
     }
   },
   "bn": {
@@ -305,6 +370,11 @@
       "label": "অবদান",
       "title": "100x-কে আরও ভালো করুন",
       "line": "ফিক্স, যাচাই, ডকস, অনুবাদ"
+    },
+    "sponsors": {
+      "label": "স্পনসর",
+      "title": "জরুরি ভিত্তিতে স্পনসর খুঁজছি",
+      "line": "আমার সব skill-এ আপনার কোম্পানির ব্যানার"
     }
   },
   "it": {
@@ -327,6 +397,11 @@
       "label": "CONTRIBUIRE",
       "title": "Aiutaci a migliorare 100x",
       "line": "Correzioni, controlli, docs, traduzioni"
+    },
+    "sponsors": {
+      "label": "SPONSOR",
+      "title": "Cerchiamo urgentemente sponsor",
+      "line": "Il tuo banner su tutte le mie skill"
     }
   },
   "pl": {
@@ -349,6 +424,11 @@
       "label": "WSPÓŁTWORZENIE",
       "title": "Pomóż ulepszyć 100x",
       "line": "Poprawki, kontrole, dokumentacja, tłumaczenia"
+    },
+    "sponsors": {
+      "label": "SPONSORZY",
+      "title": "Pilnie szukamy sponsorów",
+      "line": "Baner Twojej firmy na wszystkich skillach"
     }
   },
   "th": {
@@ -371,6 +451,11 @@
       "label": "ร่วมพัฒนา",
       "title": "ช่วยให้ 100x ดีขึ้น",
       "line": "แก้ไข ตรวจสอบ เอกสาร คำแปล"
+    },
+    "sponsors": {
+      "label": "ผู้สนับสนุน",
+      "title": "ต้องการผู้สนับสนุนด่วน",
+      "line": "แบนเนอร์บริษัทของคุณบน skill ทั้งหมดของฉัน"
     }
   },
   "uk": {
@@ -393,6 +478,11 @@
       "label": "ДОЛУЧИТИСЯ",
       "title": "Допоможи покращити 100x",
       "line": "Правки, перевірки, документація, переклади"
+    },
+    "sponsors": {
+      "label": "СПОНСОРИ",
+      "title": "Терміново шукаємо спонсорів",
+      "line": "Банер вашої компанії на всіх моїх skills"
     }
   },
   "nl": {
@@ -415,6 +505,11 @@
       "label": "BIJDRAGEN",
       "title": "Help 100x beter te maken",
       "line": "Fixes, controles, documentatie, vertalingen"
+    },
+    "sponsors": {
+      "label": "SPONSORS",
+      "title": "Dringend op zoek naar sponsors",
+      "line": "De banner van je bedrijf op al mijn skills"
     }
   }
 }
