@@ -22,13 +22,15 @@
 ### Selamat tinggal agentic coding yang "hampir jalan"
 
 [![ci](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
 [![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/DeadInternetStudios/100x-engineer-skill?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)
 [![release: 0.1.0](../docs/img/badges/release.svg)](https://github.com/DeadInternetStudios/100x-engineer-skill/releases)
 [![node: ≥ 22](../docs/img/badges/node.svg)](https://nodejs.org/)
 [![license: MIT](../docs/img/badges/license.svg)](../LICENSE)
 ![status: beta](../docs/img/badges/status.svg)
 [![Stars](https://img.shields.io/github/stars/DeadInternetStudios/100x-engineer-skill?style=social)](https://github.com/DeadInternetStudios/100x-engineer-skill/stargazers)
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
+[![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
 
 *100x adalah skill dari mantan engineer Cursor yang mengubah prompt menjadi kode siap produksi yang diverifikasi secara formal.<br>Saya memakainya untuk merilis lebih dari 1.000 PR ke produksi setiap bulan, dengan tingkat rollback di bawah 2%.*
 
