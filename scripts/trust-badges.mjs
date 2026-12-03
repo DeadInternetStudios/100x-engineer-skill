@@ -1,6 +1,9 @@
-// The trust badges under the `ci` badge of the README and of its 19 translations. Each badge here stands for a gate somebody has seen green
-// on this repository, so a badge is added in the change that shows the gate green, and never before. The copies are written from this list
-// and never by hand, and test/trust-badges.test.mjs fails when one of them differs.
+// The trust badges of the README and of its 19 translations. Each badge here stands for a gate somebody has seen green on this repository,
+// so a badge is added in the change that shows the gate green, and never before. The copies are written from this list and never by hand,
+// and test/trust-badges.test.mjs fails when one of them differs.
+//
+// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges. The `security` row is a paragraph of its own under
+// that line, so the badges about security stay together and the row does not wrap into the others.
 //
 //   node scripts/trust-badges.mjs            write the badges into every copy
 //   node scripts/trust-badges.mjs --check    say which copies differ, and exit 1 when one does
@@ -14,24 +17,41 @@ export const SLUG = 'DeadInternetStudios/100x-engineer-skill';
 
 export const USAGE = `Usage: node scripts/trust-badges.mjs [--check]
 
-Writes the trust badges under the ci badge of README.md and of every translation in i18n/.
+Writes the trust badges of README.md and of every translation in i18n/: the main ones under the ci badge, and the security row as a
+paragraph of its own under the line of badges.
 With --check it changes nothing and prints the files that differ.
 Exit 0: every copy has the badges, or they were just written. Exit 1: --check found a copy without them.`;
 
 // The line the badges go under, the same line in every copy. A copy without it is a README this script does not know.
 export const ANCHOR = '[![ci](';
 
+// SonarCloud names an imported project <owner>_<repository>.
+export const SONAR_KEY = SLUG.replace('/', '_');
+
+export const ROWS = ['main', 'security'];
+
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.
+// `row` says where it goes: `main` is under the ci badge, `security` is the paragraph of its own.
 export const BADGES = [
   {
+    alt: 'CodeRabbit reviews',
+    row: 'main',
+    markdown: `[![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/${SLUG}?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)`,
+  },
+  {
     alt: 'OpenSSF Scorecard',
+    row: 'security',
     markdown: `[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/${SLUG}/badge)](https://scorecard.dev/viewer/?uri=github.com/${SLUG})`,
   },
   {
-    alt: 'CodeRabbit reviews',
-    markdown: `[![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/${SLUG}?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)`,
+    // The quality gate of SonarCloud's analysis of main, which judges new code. The overall security rating of the project is on the page the badge links to.
+    alt: 'SonarCloud quality gate',
+    row: 'security',
+    markdown: `[![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=${SONAR_KEY}&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=${SONAR_KEY})`,
   },
 ];
+
+export const rowOf = (row, badges = BADGES) => badges.filter((badge) => badge.row === row);
 
 export const COPIES = [
   'README.md',
@@ -40,13 +60,35 @@ export const COPIES = [
 
 const isBadge = (line, badge) => line.startsWith(`[![${badge.alt}](`);
 
-// The text with exactly these badges, in this order, as the lines right under the ci badge. A badge that is somewhere else in the text
-// moves there, so running it twice changes nothing. Throws when the text has no ci badge. Pure.
+// The text with exactly these badges: the `main` ones as the lines right under the ci badge, and the `security` ones as a paragraph of their own
+// right after the line of badges that the ci badge starts, which ends at the first blank line. A badge that is somewhere else in the text moves
+// there, and the blank line that held the old paragraph goes with it, so running it twice changes nothing. Throws when the text has no ci badge. Pure.
 export function withBadges(text, badges = BADGES) {
-  const kept = text.split('\n').filter((line) => !badges.some((badge) => isBadge(line, badge)));
+  const kept = [];
+  let afterDrop = false;
+  for (const line of text.split('\n')) {
+    if (badges.some((badge) => isBadge(line, badge))) {
+      afterDrop = true;
+      continue;
+    }
+    if (afterDrop && line === '' && kept.at(-1) === '') {
+      afterDrop = false;
+      continue;
+    }
+    afterDrop = false;
+    kept.push(line);
+  }
+  if (afterDrop && kept.at(-1) === '') kept.pop();
   const at = kept.findIndex((line) => line.startsWith(ANCHOR));
   if (at < 0) throw new Error(`there is no line that starts with ${ANCHOR}, so there is nothing to put the badges under`);
-  kept.splice(at + 1, 0, ...badges.map((badge) => badge.markdown));
+  const main = rowOf('main', badges);
+  kept.splice(at + 1, 0, ...main.map((badge) => badge.markdown));
+  const security = rowOf('security', badges);
+  if (security.length) {
+    let end = at + 1 + main.length;
+    while (end < kept.length && kept[end] !== '') end += 1;
+    kept.splice(end, 0, '', ...security.map((badge) => badge.markdown));
+  }
   return kept.join('\n');
 }
 
