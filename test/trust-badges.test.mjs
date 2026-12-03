@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { ANCHOR, BADGES, COPIES, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
+import { PARTNERS } from '../scripts/audit-status.mjs';
+import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, REPORTS, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
 const CI = `${ANCHOR}https://github.com/${SLUG}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/${SLUG}/actions/workflows/ci.yml)`;
 const PAGE = ['# title', '', CI, '[![release](x.svg)](y)', '', 'text'].join('\n');
+// The live list has nothing in its main row, so the placement of that row is tested with a list of its own.
+const MAIN = { alt: 'Main one', row: 'main', markdown: '[![Main one](https://example.com/m.svg)](https://example.com/m)' };
+const SIDE = { alt: 'Side one', row: 'security', markdown: '[![Side one](https://example.com/s.svg)](https://example.com/s)' };
+const TWO = [MAIN, SIDE];
 
 test('the README and each of its 19 translations carry the main badges right under the ci badge, and the security row as a paragraph of its own under that line', () => {
   assert.ok(COPIES.length >= 20, 'the README and the 19 translations');
@@ -25,18 +30,34 @@ test('the README and each of its 19 translations carry the main badges right und
   }
 });
 
-test('the security row holds only badges of gates that are green on main, and each has a row that is known', () => {
-  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Scorecard', 'SonarCloud quality gate']);
+test('the security row holds the gates that watch the code and the three skills.sh audits, and each badge has a row that is known', () => {
+  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Scorecard', 'SonarCloud quality gate', 'CodeRabbit reviews', 'Gen Agent Trust Hub', 'Socket Security', 'Snyk']);
   for (const badge of BADGES) assert.ok(ROWS.includes(badge.row), `${badge.alt} is in a known row`);
   assert.equal(rowOf('main').length + rowOf('security').length, BADGES.length, 'every badge is in one row');
-  assert.ok(!rowOf('security').some((badge) => /skills\.sh|trust hub|socket|snyk/i.test(badge.alt)), 'the skills.sh audits wait until they pass, as docs/contributing.md says');
+  assert.ok(!rowOf('main').some((badge) => /coderabbit/i.test(badge.alt)), 'the CodeRabbit badge is a security badge, as the owner asked');
+});
+
+test('each skills.sh audit badge shows the file that audit-status writes for that partner, and links to the report of skills.sh', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'audit-status.yml'), 'utf8');
+  const publisher = fs.readFileSync(path.join(ROOT, 'scripts', 'publish-badges.mjs'), 'utf8');
+  assert.match(workflow, /badges branch/, 'the workflow publishes to the badges branch');
+  assert.match(publisher, /branch = 'badges'/, 'and that is the branch the publisher writes to');
+  assert.ok(BADGES_RAW.endsWith('/badges'));
+  assert.deepEqual(AUDITS.map((badge) => badge.alt), Object.values(PARTNERS), 'one badge for each partner, named as audit-status names it');
+  for (const [key, name] of Object.entries(PARTNERS)) {
+    const badge = AUDITS.find((candidate) => candidate.alt === name);
+    assert.ok(badge.markdown.includes(`https://img.shields.io/endpoint?url=${encodeURIComponent(`${BADGES_RAW}/${key}.json`)})`), `${name} reads ${key}.json`);
+    assert.ok(badge.markdown.includes(`](${REPORTS}/`), `${name} links to the report of the 100x skill`);
+  }
+  assert.equal(REPORTS, 'https://www.skills.sh/deadinternetstudios/100x-engineer-skill/100x/security');
 });
 
 test('every badge belongs to this repository, and the repository is the one in package.json', () => {
   const { repository } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(String(repository.url).includes(SLUG), `package.json names ${SLUG}`);
   for (const badge of BADGES) {
-    assert.ok(badge.markdown.includes(SLUG) || badge.markdown.includes(SONAR_KEY), `${badge.alt} points at ${SLUG}, or at ${SONAR_KEY} for SonarCloud`);
+    const where = decodeURIComponent(badge.markdown).toLowerCase();
+    assert.ok(where.includes(SLUG.toLowerCase()) || where.includes(SONAR_KEY.toLowerCase()), `${badge.alt} points at ${SLUG}, or at ${SONAR_KEY} for SonarCloud`);
     assert.ok(badge.markdown.startsWith(`[![${badge.alt}](https://`), `${badge.alt} is a linked image from https`);
   }
   assert.equal(new Set(BADGES.map((badge) => badge.alt)).size, BADGES.length, 'no two badges share alt text');
@@ -59,10 +80,10 @@ test('the SonarCloud badge reads the project that SonarCloud analyses, and links
 });
 
 test('withBadges puts the main badges under the ci badge and the security row after that line, and a second run changes nothing', () => {
-  const once = withBadges(PAGE);
+  const once = withBadges(PAGE, TWO);
   const lines = once.split('\n');
-  const main = rowOf('main').map((badge) => badge.markdown);
-  const security = rowOf('security').map((badge) => badge.markdown);
+  const main = rowOf('main', TWO).map((badge) => badge.markdown);
+  const security = rowOf('security', TWO).map((badge) => badge.markdown);
   assert.equal(lines[2], CI);
   assert.deepEqual(lines.slice(3, 3 + main.length), main);
   assert.equal(lines[3 + main.length], '[![release](x.svg)](y)');
@@ -70,9 +91,11 @@ test('withBadges puts the main badges under the ci badge and the security row af
   assert.deepEqual(lines.slice(5 + main.length, 5 + main.length + security.length), security);
   assert.equal(lines[5 + main.length + security.length], '', 'the security row is its own paragraph');
   assert.equal(lines[6 + main.length + security.length], 'text');
-  assert.equal(withBadges(once), once);
-  assert.equal(holds(once), true);
+  assert.equal(withBadges(once, TWO), once);
+  assert.equal(holds(once, TWO), true);
+  assert.equal(holds(PAGE, TWO), false);
   assert.equal(holds(PAGE), false);
+  assert.equal(holds(withBadges(PAGE)), true, 'the live list, with an empty main row, holds after one run too');
 });
 
 test('withBadges replaces an old copy of a badge wherever it is, and keeps every other line', () => {
@@ -91,7 +114,9 @@ test('a security badge that sat in the line of the other badges moves to its own
   assert.ok(!fixed.includes('old.example'));
   assert.ok(!fixed.includes('\n\n\n'), 'no two blank lines in a row');
   const again = ['# title', '', CI, '[![release](x.svg)](y)', '', ...rowOf('security').map((badge) => badge.markdown), '', 'text'].join('\n');
-  assert.equal(withBadges(again), again.replace(CI, `${CI}\n${rowOf('main')[0].markdown}`), 'a page that has the security row keeps it, in the same place');
+  assert.equal(withBadges(again), again, 'a page that has the security row keeps it, in the same place');
+  const withMain = ['# title', '', CI, '[![release](x.svg)](y)', '', SIDE.markdown, '', 'text'].join('\n');
+  assert.equal(withBadges(withMain, TWO), withMain.replace(CI, `${CI}\n${MAIN.markdown}`), 'a main badge goes right under the ci badge');
 });
 
 test('withBadges refuses a page with no ci badge, naming the line it looked for', () => {

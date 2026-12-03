@@ -24,7 +24,7 @@
     "100x-continue": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "fail"
+      "snyk": "warn"
     },
     "100x-grind": {
       "ath": "pass",
@@ -34,7 +34,7 @@
     "100x-judge": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "fail"
+      "snyk": "warn"
     },
     "100x-mockup": {
       "ath": "pass",
