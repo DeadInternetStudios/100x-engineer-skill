@@ -64,3 +64,11 @@ Set each fact with `100x run`, never by editing the file.
 7. Send the finish output as the final message. Anything of your own, such as the UNREVIEWED reason, goes above it. If it has a `Look first.` line, keep it where it is, right after the verdict: a failed check, a broken screen size, no judge, or a judge who said not ready to ship. The last line of the output is the closing line, `<mode>: <how staffed>; <lineup>. <light>`, for a self-judged solo run `100x-solo: single agent enforced; <lineup>. green light, self-judged`. Send it as it is and add nothing after it. Stop. Do not ask what to do next.
 
 `100x report` rebuilds both reports from the run facts if you edit them later.
+
+## 4. After the run is closed
+
+The final message goes out once, and a run is closed when `100x status` says FINISHED. What reaches you after that is not a new request: your app asking you to continue after a reply it counted as cut off, a job you started that ends late and wakes you with its result, a question about the run. Do not open the run again, and do not send the final message again, except in the first case below. `100x ref apps` says what Cursor sends and why.
+
+- **The app says your reply was interrupted and you cannot tell whether the owner saw it.** Run `100x finish --show`. It prints the same message again from the saved run and writes nothing, so send that once. Never run `100x finish` a second time for this, because it checks and writes the whole run again, and never rebuild the message from the tool's own code.
+- **Anything else, and every ask after the one resend.** One plain line: what arrived, that it changes nothing, and the commit the run closed at. No closing line, no list, no new work, and no look into the app's logs or settings. A late result that contradicts the run, such as a check you started that now fails, is the one exception. Say so in one line, name the check and point to `100x-continue`.
+- **The app keeps asking.** Give the same one line each time. Say once that the app asks again after a closed run, and leave its settings to the owner.

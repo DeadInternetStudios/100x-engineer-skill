@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -310,6 +311,100 @@ test('finish --check validates without writing anything', () => {
   const bad = finish(box, '--check');
   assert.equal(bad.code, 1);
   assert.match(bad.out, /error moment is missing/);
+  box.cleanup();
+});
+
+// Every file of a folder, with when it was last written and what it holds, so a test can say that a command left the folder as it was.
+function snapshot(dir) {
+  const seen = {};
+  const walk = (folder) => {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const file = path.join(folder, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else seen[path.relative(dir, file)] = `${fs.statSync(file).mtimeMs} ${createHash('sha1').update(fs.readFileSync(file)).digest('hex')}`;
+    }
+  };
+  walk(dir);
+  return seen;
+}
+
+test('finish --show says the final message again, line for line, and writes nothing', () => {
+  const box = sandbox();
+  makeProject(box);
+  const first = finish(box);
+  assert.equal(first.code, 0, first.err + first.out);
+  const before = { project: snapshot(path.join(box.project, '.100x')), home: snapshot(box.home) };
+  const again = finish(box, '--show');
+  assert.equal(again.code, 0, again.err + again.out);
+  assert.equal(again.out, first.out, 'the same summary, warnings, pointer and closing line the finish printed');
+  assert.match(again.out, /\nIt is on the report page with every finished run\. Call `100x-report` to open that page\.\n100x: no helpers; judge muse-wonder-1\.0\. green light\n?$/, 'the closing line is still the last line');
+  assert.deepEqual({ project: snapshot(path.join(box.project, '.100x')), home: snapshot(box.home) }, before, 'no file of the run, the report or the registry was written again');
+  box.cleanup();
+});
+
+test('finish --show leaves out the reminders, which were for the agent that finished and are no news the second time', () => {
+  const box = sandbox();
+  makeProject(box);
+  fs.writeFileSync(path.join(box.project, '.100x', 'watchdog.json'), JSON.stringify({ scheduledTaskId: 'x' }));
+  const first = finish(box);
+  assert.match(first.out, /\nnote {2}A watchdog is armed as x\./);
+  const again = finish(box, '--show');
+  assert.equal(again.code, 0, again.err + again.out);
+  assert.doesNotMatch(again.out, /watchdog/i);
+  assert.equal(again.out, first.out.split('\n').filter((line) => !line.startsWith('note')).join('\n'));
+  box.cleanup();
+});
+
+test('finish --show has nothing to say about a run that is not finished, and takes no other flag', () => {
+  const box = sandbox();
+  makeProject(box);
+  for (const flags of [['--show'], ['--show', '--check'], ['--show', '--json']]) {
+    const refused = finish(box, ...flags);
+    assert.equal(refused.code, 1, flags.join(' '));
+    assert.equal(refused.out, '', 'nothing a reader could take for the final message is printed');
+  }
+  assert.match(finish(box, '--show').err, /This run is not finished, so there is no final message to show\. `100x finish --check` says what is left\./);
+  assert.equal(fs.existsSync(path.join(box.project, '.100x', 'finished.json')), false, 'asking to show does not close the run');
+  assert.equal(finish(box).code, 0);
+  for (const flags of [['--show', '--check'], ['--show', '--json']]) {
+    const refused = finish(box, ...flags);
+    assert.equal(refused.code, 1, flags.join(' '));
+    assert.equal(refused.out, '');
+    assert.match(refused.err, /takes no other flag/);
+  }
+  fs.writeFileSync(path.join(box.project, '.100x', 'finished.json'), JSON.stringify({ runId: 'another-run', finishedAt: new Date().toISOString(), verdict: 'ship' }));
+  const strange = finish(box, '--show');
+  assert.equal(strange.code, 1, 'a finished.json that names another run is not this run closing');
+  assert.equal(strange.out, '');
+  // A run with an id and no marker, and a marker and a run that both have no id, are not a closed run either.
+  const finishedFile = path.join(box.project, '.100x', 'finished.json');
+  const runFile = path.join(box.project, '.100x', 'run.json');
+  const runJson = JSON.parse(fs.readFileSync(runFile, 'utf8'));
+  assert.ok(runJson.id, 'the run has an id once it has been finished');
+  fs.rmSync(finishedFile);
+  const unmarked = finish(box, '--show');
+  assert.equal(unmarked.code, 1);
+  assert.equal(unmarked.out, '');
+  assert.match(unmarked.err, /This run is not finished, so there is no final message to show/);
+  delete runJson.id;
+  fs.writeFileSync(runFile, JSON.stringify(runJson));
+  fs.writeFileSync(finishedFile, JSON.stringify({ finishedAt: new Date().toISOString(), verdict: 'ship' }));
+  const nameless = finish(box, '--show');
+  assert.equal(nameless.code, 1, 'two ids that are both missing are not the same id');
+  assert.equal(nameless.out, '');
+  box.cleanup();
+});
+
+test('finish --show points at the report of the folder the run is in now', () => {
+  const box = sandbox();
+  makeProject(box);
+  assert.equal(finish(box).code, 0);
+  const moved = path.join(box.dir, 'moved');
+  fs.renameSync(box.project, moved);
+  const again = cli(['finish', '--show'], { cwd: moved, env: box.env });
+  assert.equal(again.code, 0, again.err + again.out);
+  assert.match(again.out, /\nReport: file:\/\/[^\n]*\/moved\/\.100x\/REPORT\.html\n/);
+  assert.doesNotMatch(again.out, /\/project\/\.100x/);
   box.cleanup();
 });
 
