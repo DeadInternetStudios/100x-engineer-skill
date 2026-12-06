@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { cli, sandbox } from './helpers.mjs';
+import { startRow } from '../lib/decisions.mjs';
 import { makeProject, PROJECT_MD, runJson } from './projects.mjs';
 
 const finish = (box, ...args) => cli(['finish', ...args], { cwd: box.project, env: box.env });
@@ -483,5 +484,46 @@ test('report words a check whose kind and status are not text, instead of failin
   assert.equal(check.code, 1);
   assert.match(check.out, /error the must-not-break check\. The kind must be one lowercase word/);
   assert.doesNotMatch(check.out, /\[object Object\]/);
+  box.cleanup();
+});
+
+const statusOf = (box, cwd = box.project) => cli(['status'], { cwd, env: box.env }).out;
+
+test('a second finish that stops partway drops the first marker, so --show cannot pair the new run with the old reports', () => {
+  const box = sandbox();
+  makeProject(box);
+  assert.equal(finish(box).code, 0);
+  const report = path.join(box.project, '.100x', 'REPORT.md');
+  fs.rmSync(report);
+  fs.mkdirSync(report);
+  assert.notEqual(finish(box).code, 0, 'the report could not be written the second time');
+  assert.equal(fs.existsSync(path.join(box.project, '.100x', 'finished.json')), false, 'the marker of the first finish is gone');
+  assert.match(finish(box, '--show').err, /This run is not finished, so there is no final message to show/);
+  box.cleanup();
+});
+
+test('status names a finish that stopped after the registry and before the marker, and a full finish sets it straight', () => {
+  const box = sandbox();
+  makeProject(box);
+  assert.equal(finish(box).code, 0);
+  fs.rmSync(path.join(box.project, '.100x', 'finished.json'));
+  assert.match(statusOf(box), /NOT FINISHED\. A finish stopped partway: the report page lists this run, and it has no finished marker\. Run `100x finish` again\./);
+  assert.equal(finish(box).code, 0);
+  assert.match(statusOf(box), /FINISHED .*Verdict/);
+  assert.doesNotMatch(statusOf(box), /NOT FINISHED/);
+  box.cleanup();
+});
+
+test('a finished run stays finished in status after its folder moves, and a new run in the folder is not finished', () => {
+  const box = sandbox();
+  makeProject(box);
+  assert.equal(finish(box).code, 0);
+  const moved = path.join(box.dir, 'moved');
+  fs.renameSync(box.project, moved);
+  assert.match(statusOf(box, moved), /FINISHED .*Verdict/);
+  assert.doesNotMatch(statusOf(box, moved), /NOT FINISHED/);
+  startRow(path.join(moved, '.100x', 'decisions.tsv'), 'next-run');
+  assert.match(statusOf(box, moved), /\nRun +NOT FINISHED\n/, 'a run that began after the finish is open, and was never half finished');
+  assert.equal(cli(['finish', '--show'], { cwd: moved, env: box.env }).code, 1);
   box.cleanup();
 });

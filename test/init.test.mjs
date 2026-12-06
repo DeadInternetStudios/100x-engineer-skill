@@ -152,7 +152,12 @@ test('a second run in the same folder is not finished because the first one was'
   fs.writeFileSync(trail, fs.readFileSync(trail, 'utf8').replace(/^\S+\tstart/m, '2026-11-01T10:00:00Z\tstart'));
   const first = JSON.parse(cli(['status', '--json'], { cwd: box.project, env: box.env }).out);
   assert.equal(first.startedAt, '2026-11-01T10:00:00Z');
-  write(path.join(box.project, '.100x', 'finished.json'), JSON.stringify({ runId: createHash('sha1').update(`${fs.realpathSync(box.project)}\n${first.startedAt}`).digest('hex').slice(0, 10), finishedAt: new Date().toISOString(), verdict: 'fine' }));
+  // What a finish writes: run.json with the run's id and start, and the marker that names the same id.
+  const id = createHash('sha1').update(`${fs.realpathSync(box.project)}\n${first.startedAt}`).digest('hex').slice(0, 10);
+  const runFile = path.join(box.project, '.100x', 'run.json');
+  const run = fs.existsSync(runFile) ? JSON.parse(fs.readFileSync(runFile, 'utf8')) : {};
+  write(runFile, JSON.stringify({ ...run, id, startedAt: first.startedAt }));
+  write(path.join(box.project, '.100x', 'finished.json'), JSON.stringify({ runId: id, finishedAt: new Date().toISOString(), verdict: 'fine' }));
   assert.equal(JSON.parse(cli(['status', '--json'], { cwd: box.project, env: box.env }).out).finished, true, 'the first run is finished');
   cli(['log', '--start', 'second-2'], { cwd: box.project, env: box.env });
   const second = JSON.parse(cli(['status', '--json'], { cwd: box.project, env: box.env }).out);
