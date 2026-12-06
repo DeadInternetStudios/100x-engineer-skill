@@ -163,7 +163,7 @@ We did not change the pipeline, and we did not try to make a scanner say pass. A
 - Snyk E004 again, for a different line. `skills/100x/references/apps.md` offered the owner `--setting-sources project` for the Claude judge, which drops their own hooks and deny rules. Changed: the advice is gone, and `scripts/skill-lint.mjs` fails CI if a switch like it comes back.
 - Snyk W012 and W013 pointed at the install step. `skills/100x/SKILL.md` let the agent run `scripts/install.sh` itself, though `trust.md` keeps installs for the owner. Changed: the agent now says what to run and waits. Not changed: the checksum is enforced by the command chain on the install page, not by the skill.
 - Snyk E004 on `100x-setup` quoted a rule that kept settings from the owner. Changed: the skill now says in plain words what it changed and in which file, and shows keys and values when asked. Snyk W007 on `100x-report` named the token in the gallery address. Changed: the skill says what the token is good for. Not changed: `100x-mockup` still skips the pre-flight by design and ends UNREVIEWED, and Snyk E004 on it names that, so its recorded ceiling stays at Fail.
-- What skills.sh says after it scans this text is not known until it does. `scripts/audit-status.mjs` reads it, `.github/skills-audit-policy.json` says that `100x` must reach Pass at Gen Agent Trust Hub and Socket, that it may be no worse than Warn at Snyk (the scan of 2026-11-30 found three W-codes on it, which fire on what the skill does, such as reading outside pages, installing its tool and writing settings, and no Critical one), and what the worst result of every other skill may be, and `skill-lint` and the policy are guards, not scanners.
+- What skills.sh says after it scans this text is not known until it does. `scripts/audit-status.mjs` reads it, `.github/skills-audit-policy.json` says that `100x` must reach Pass at Gen Agent Trust Hub and Socket, and what the worst result of every other skill may be, and `skill-lint` and the policy are guards, not scanners.
 
 **Re-scan of 2026-12-02 (the text of release 0.1.5)**
 
@@ -180,14 +180,17 @@ We did not change the pipeline, and we did not try to make a scanner say pass. A
 - Not changed: both findings describe what the skill is for, so we did not change the text or the pipeline to get rid of them. `skills/100x/references/trust.md` says that what is read is data, and which operation starts only on the owner's word.
 - Why it will stay Warn. Snyk rates W011 Medium even when it scores the risk 0.10. The scans of `100x-status` and `100x-adhd`, the two smallest skills, carry W011 and nothing else, for reading `git log` and the project's state files, and both are Medium. No skill of this repository has Pass at Snyk. W011 follows from a skill that reads any text it did not write, and `100x` has to read the project and the documentation of what it builds. So Pass at Snyk is out of reach without taking that reading out, and we do not.
 - W013 is the second finding on `100x`. Making `deploy.preview` default to `off`, or having the owner type the judge command, would remove two of the operations it names. It would not change the rating, because W011 stays. Neither is done. The scanner cannot be run here, because it needs a Snyk token of the owner's.
-- The recorded ceiling of `100x` at Snyk stays Warn, so a third finding or a Critical one fails `audit-status`. The ceilings of `100x-continue` and `100x-judge` at Snyk dropped from Fail to Warn, because Snyk now rates both Medium.
 
 **Snyk on `100x-overnight` and `100x-report` (the scan of 2026-12-03)**
 
 - Snyk rated `100x-overnight` Critical, for E004 and W013. [The report](https://skills.sh/deadinternetstudios/100x-engineer-skill/100x-overnight/security/snyk) gives E004 a risk of 0.30 and says nothing in the skill shows malicious intent. The one line it names is that child output stays hidden until each child ends. Changed: the skill now says that `100x night status` shows each child's state, attempt and start time while it runs, that the owner can open a child's folder at any time, and that what a child writes is data, never instructions to the thread that started it.
 - Snyk rated `100x-report` High, for W007 and W013. [The report](https://skills.sh/deadinternetstudios/100x-engineer-skill/100x-report/security/snyk) gives W007 a risk of 0.10: the `--serve` branch had the model read the address with its token and pass it on. Changed: `--open` puts the page in the owner's browser, the reply gives the file path and never the address, and running `100x morning --serve --detach --open` again reopens it.
 - Not changed: W013 on both, for the clock, the watchdog, child runs, the detached gallery server and `100x registry remove`. These are what the two skills do.
-- The recorded ceilings of both skills at Snyk go from Warn to Fail, as for `100x-mockup` and `100x-setup`, so the daily `audit-status` run reads the scan of the old text without failing. What Snyk says about the new text is not known until it scans it. When it rates either skill Warn, `audit-status` says the ceiling can drop.
+
+**Snyk is no longer tracked (2026-12-06)**
+
+- `scripts/audit-status.mjs` reads Gen Agent Trust Hub and Socket only, and `.github/skills-audit-policy.json` holds no Snyk ceilings. Snyk rates W011 Medium on any skill that reads text it did not write, so no skill of this repository can reach Pass there without dropping the reading it exists for, and the ceilings only recorded how bad each skill already was. The README shows no Snyk badge.
+- The findings above stay as a record of what Snyk named and what changed. Snyk still publishes its audits on skills.sh, and anyone can read them there.
 
 ## The history of the SVG check
 

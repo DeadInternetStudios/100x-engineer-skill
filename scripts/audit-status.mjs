@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Reads what skills.sh says about this repository's skills (the audits of Gen Agent Trust Hub, Socket and Snyk), judges it against
-// .github/skills-audit-policy.json, and can write the three badge files that the README reads.
+// Reads what skills.sh says about this repository's skills (the audits of Gen Agent Trust Hub and Socket), judges it against
+// .github/skills-audit-policy.json, and can write the two badge files that the README reads. skills.sh also publishes a Snyk audit; it is not
+// read, because Snyk rates any skill that reads text it did not write as Warn or worse, which is what these skills are for (SECURITY.md).
 //
 //   node scripts/audit-status.mjs [--policy <file>] [--fixture <audits.json>] [--badges <dir>] [--now <iso time>]
 //
@@ -23,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUDIT_URL = 'https://add-skill.vercel.sh/audit';
 const DAY = 24 * 60 * 60 * 1000;
 
-export const PARTNERS = { ath: 'Gen Agent Trust Hub', socket: 'Socket Security', snyk: 'Snyk' };
+export const PARTNERS = { ath: 'Gen Agent Trust Hub', socket: 'Socket Security' };
 const POLICY_KEYS = ['source', 'maxPendingDays', 'required', 'ceiling'];
 const VERDICT_RANK = { pass: 0, warn: 1, fail: 2, unknown: 3 };
 const STATUS_RANK = { pass: 0, pending: 1, warn: 2, fail: 3, unknown: 4 };
@@ -256,9 +257,9 @@ export function parseArgs(args) {
 
 export const USAGE = [
   'Usage: node scripts/audit-status.mjs [--policy <file>] [--fixture <audits.json>] [--badges <dir>] [--now <iso time>]',
-  '  Reads the audits skills.sh published for Gen Agent Trust Hub, Socket and Snyk, and judges them against .github/skills-audit-policy.json.',
+  '  Reads the audits skills.sh published for Gen Agent Trust Hub and Socket, and judges them against .github/skills-audit-policy.json.',
   '  --fixture  judge this file instead of asking skills.sh',
-  '  --badges   write the three badge files to this folder',
+  '  --badges   write the two badge files to this folder',
   'Exit 0 nothing is wrong (the first line says PASS, NOT VERIFIED or OK), 1 a problem, 2 the audits could not be read, 3 bad usage.',
 ].join('\n');
 

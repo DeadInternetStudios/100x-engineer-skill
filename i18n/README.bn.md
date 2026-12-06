@@ -34,7 +34,7 @@
 *100x হলো Cursor-এর একজন প্রাক্তন ইঞ্জিনিয়ারের একটি স্কিল, যা প্রম্পটকে ফর্মালি যাচাই করা, প্রোডাকশন-রেডি কোডে বদলে দেয়।*
 
 <p align="center">
-  <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/bn/sponsors.png" width="760" alt="জরুরি ভিত্তিতে স্পনসর খুঁজছি. আমার সব skill-এ আপনার কোম্পানির ব্যানার."></a>
+  <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/bn/sponsors.png" width="760" alt="স্পনসর খুঁজছি. আমার সব skill-এ আপনার কোম্পানির ব্যানার."></a>
 </p>
 
 <sub><a href="../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.zh.md">中文</a> · <a href="README.pt.md">Português</a> · <a href="README.ru.md">Русский</a> · <a href="README.ja.md">日本語</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ar.md">العربية</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <b>বাংলা</b> · <a href="README.it.md">Italiano</a> · <a href="README.pl.md">Polski</a> · <a href="README.th.md">ไทย</a> · <a href="README.uk.md">Українська</a> · <a href="README.nl.md">Nederlands</a></sub>

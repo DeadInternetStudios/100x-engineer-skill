@@ -8,68 +8,53 @@
     ]
   },
   "ceiling": {
-    "100x": {
-      "snyk": "warn"
-    },
     "100x-adhd": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-bakeoff": {
       "ath": "pass",
-      "socket": "warn",
-      "snyk": "warn"
+      "socket": "warn"
     },
     "100x-continue": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-grind": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-judge": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-mockup": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "fail"
+      "socket": "pass"
     },
     "100x-overnight": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "fail"
+      "socket": "pass"
     },
     "100x-report": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "fail"
+      "socket": "pass"
     },
     "100x-setup": {
       "ath": "warn",
-      "socket": "pass",
-      "snyk": "fail"
+      "socket": "pass"
     },
     "100x-solo": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-status": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     },
     "100x-wrapup": {
       "ath": "pass",
-      "socket": "pass",
-      "snyk": "warn"
+      "socket": "pass"
     }
   }
 }

@@ -41,7 +41,7 @@ test('the section the banner jumps to says what the money pays for, what a spons
   for (const word of ['Inference', 'Testing', 'CI/CD']) assert.ok(section.includes(`**${word}.**`), `${word} is a cost it names`);
   assert.match(section, /banner, on the README of every skill I publish, translations included, for a reasonable monthly fee/);
   assert.ok(section.includes(`[${EMAIL}](mailto:${EMAIL}`), 'the address is a mailto link with the address as its text');
-  assert.match(section, /urgently looking for sponsors/);
+  assert.match(section, /looking for sponsors/);
   assert.equal(readme.split(EMAIL).length - 1, 2, 'the address is there once as text and once in the link, and nowhere else');
 });
 
@@ -64,6 +64,6 @@ test('every language has the words for the sponsor card, and the English card is
   for (const [code, cards] of Object.entries(CARDS)) {
     for (const part of ['label', 'title', 'line']) assert.ok(typeof cards.sponsors?.[part] === 'string' && cards.sponsors[part].trim(), `${code} has a ${part} for the sponsor card`);
   }
-  assert.deepEqual(SPONSOR.slice(0, 3), ['sponsors', 'SPONSORS', 'Urgently looking for sponsors']);
-  assert.match(read('README.md'), /alt="Sponsors: urgently looking for sponsors\./);
+  assert.deepEqual(SPONSOR.slice(0, 3), ['sponsors', 'SPONSORS', 'Looking for sponsors']);
+  assert.match(read('README.md'), /alt="Sponsors: looking for sponsors\./);
 });

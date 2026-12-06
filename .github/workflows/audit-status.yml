@@ -1,9 +1,9 @@
 name: audit-status
 
-# What skills.sh says today about this repository's skills (Gen Agent Trust Hub, Socket, Snyk), and the Scorecard result published for
+# What skills.sh says today about this repository's skills (Gen Agent Trust Hub, Socket), and the Scorecard result published for
 # main. It is a live status, not a test of the commit: a scan that skills.sh has not run again yet, or that Scorecard has not published, is
 # not a failure of any push. So this workflow never runs on a pull request, and `ci-green` does not wait for it.
-# It writes three badge files to the `badges` branch for the README, and it is the only job in the repository with `contents: write`.
+# It writes two badge files to the `badges` branch for the README, and it is the only job in the repository with `contents: write`.
 on:
   schedule:
     - cron: '17 5 * * *'

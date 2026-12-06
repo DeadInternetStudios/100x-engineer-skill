@@ -34,7 +34,7 @@ export const BANNERS = [
 
 // Drawn on its own: label, title, line and sign. In the English README the sign is ↓ (the section is further down the same page), and in a
 // translation it is → (the section is in the English README).
-export const SPONSOR = ['sponsors', 'SPONSORS', 'Urgently looking for sponsors', "Your company's banner on all my skills", '↓'];
+export const SPONSOR = ['sponsors', 'SPONSORS', 'Looking for sponsors', "Your company's banner on all my skills", '↓'];
 
 const C = { bg: '#0b0e14', edge: '#262e3d', text: '#eef1f6', muted: '#a3acbb', amber: '#ffb000', ink: '#0b0e14' };
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";

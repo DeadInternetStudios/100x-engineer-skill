@@ -1448,3 +1448,23 @@ ts	id	event	commit	hash	note	result
 2026-12-06T12:16:57Z	audit-pass-needs-fresh-known-green	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
 2026-12-06T12:16:57Z	audit-headline-pass-only-when-every-required-audit-passes	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
 2026-12-06T12:16:57Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
+2026-12-06T17:25:54Z	audit-pass-needs-fresh-known-green	run	f2fba0d	820025ae553d3fad	exit 0, 0.1 s	holds
+2026-12-06T17:25:55Z	audit-pass-needs-fresh-known-green	sync	f2fba0d	820025ae553d3fad	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:55Z	audit-headline-pass-only-when-every-required-audit-passes	run	f2fba0d	820025ae553d3fad	exit 0, 0.3 s	holds
+2026-12-06T17:25:55Z	audit-headline-pass-only-when-every-required-audit-passes	sync	f2fba0d	820025ae553d3fad	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:55Z	scorecard-no-pass-below-a-floor	run	f2fba0d	2362a30d3bc77396	exit 0, 0.1 s	holds
+2026-12-06T17:25:56Z	scorecard-no-pass-below-a-floor	sync	f2fba0d	2362a30d3bc77396	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:56Z	coderabbit-pass-needs-a-finished-review-by-the-app	run	f2fba0d	dd042a968390d4a8	exit 0, 0.1 s	holds
+2026-12-06T17:25:56Z	coderabbit-pass-needs-a-finished-review-by-the-app	sync	f2fba0d	dd042a968390d4a8	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:56Z	ci-green-all-jobs-or-nothing	run	f2fba0d	7726141fdf7c95b2	exit 0, 0.1 s	holds
+2026-12-06T17:25:56Z	ci-green-all-jobs-or-nothing	sync	f2fba0d	7726141fdf7c95b2	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:57Z	trust-command-never-says-pass-with-an-open-check	run	f2fba0d	f19401c88537819a	exit 0, 0.1 s	holds
+2026-12-06T17:25:57Z	trust-command-never-says-pass-with-an-open-check	sync	f2fba0d	f19401c88537819a	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:57Z	printed-text-from-outside-has-no-line-break	run	f2fba0d	2c7ee0528183dd95	exit 0, 0.1 s	holds
+2026-12-06T17:25:57Z	printed-text-from-outside-has-no-line-break	sync	f2fba0d	2c7ee0528183dd95	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:57Z	badge-files-must-be-shields-endpoint-json	run	f2fba0d	93c770a349cc4677	exit 0, 0.2 s	holds
+2026-12-06T17:25:58Z	badge-files-must-be-shields-endpoint-json	sync	f2fba0d	93c770a349cc4677	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:58Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	run	f2fba0d	756400dbcc0e5658	exit 0, 0.1 s	holds
+2026-12-06T17:25:58Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	sync	f2fba0d	756400dbcc0e5658	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T17:25:58Z	audit-evaluate-covers-every-pair-and-changes-nothing	run	f2fba0d	820025ae553d3fad	exit 0, 0.1 s	holds
+2026-12-06T17:25:59Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	f2fba0d	820025ae553d3fad	Snyk no longer read: two partners in audit-status	holds
