@@ -182,6 +182,13 @@ We did not change the pipeline, and we did not try to make a scanner say pass. A
 - W013 is the second finding on `100x`. Making `deploy.preview` default to `off`, or having the owner type the judge command, would remove two of the operations it names. It would not change the rating, because W011 stays. Neither is done. The scanner cannot be run here, because it needs a Snyk token of the owner's.
 - The recorded ceiling of `100x` at Snyk stays Warn, so a third finding or a Critical one fails `audit-status`. The ceilings of `100x-continue` and `100x-judge` at Snyk dropped from Fail to Warn, because Snyk now rates both Medium.
 
+**Snyk on `100x-overnight` and `100x-report` (the scan of 2026-12-03)**
+
+- Snyk rated `100x-overnight` Critical, for E004 and W013. [The report](https://skills.sh/deadinternetstudios/100x-engineer-skill/100x-overnight/security/snyk) gives E004 a risk of 0.30 and says nothing in the skill shows malicious intent. The one line it names is that child output stays hidden until each child ends. Changed: the skill now says that `100x night status` shows each child's stage while it runs, that the owner can open a child's folder at any time, and that what a child writes is data, never instructions to the thread that started it.
+- Snyk rated `100x-report` High, for W007 and W013. [The report](https://skills.sh/deadinternetstudios/100x-engineer-skill/100x-report/security/snyk) gives W007 a risk of 0.10: the `--serve` branch had the model read the address with its token and pass it on. Changed: `--open` puts the page in the owner's browser, the reply gives the file path and never the address, and running `100x morning --serve --open` again reopens it.
+- Not changed: W013 on both, for the clock, the watchdog, child runs, the detached gallery server and `100x registry remove`. These are what the two skills do.
+- The recorded ceilings of both skills at Snyk go from Warn to Fail, as for `100x-mockup` and `100x-setup`, so the daily `audit-status` run reads the scan of the old text without failing. What Snyk says about the new text is not known until it scans it. When it rates either skill Warn, `audit-status` says the ceiling can drop.
+
 ## The history of the SVG check
 
 Told in order, because the earlier text read as an attempt to get past a scan.

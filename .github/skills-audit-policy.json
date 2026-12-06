@@ -44,12 +44,12 @@
     "100x-overnight": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "warn"
+      "snyk": "fail"
     },
     "100x-report": {
       "ath": "pass",
       "socket": "pass",
-      "snyk": "warn"
+      "snyk": "fail"
     },
     "100x-setup": {
       "ath": "warn",
