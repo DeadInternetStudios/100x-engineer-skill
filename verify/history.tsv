@@ -1468,3 +1468,13 @@ ts	id	event	commit	hash	note	result
 2026-12-06T17:25:58Z	skill-lint-flags-each-planted-pattern-and-passes-its-control	sync	f2fba0d	756400dbcc0e5658	Snyk no longer read: two partners in audit-status	holds
 2026-12-06T17:25:58Z	audit-evaluate-covers-every-pair-and-changes-nothing	run	f2fba0d	820025ae553d3fad	exit 0, 0.1 s	holds
 2026-12-06T17:25:59Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	f2fba0d	820025ae553d3fad	Snyk no longer read: two partners in audit-status	holds
+2026-12-06T18:29:03Z	msg-precondition	run	6559c26	be82ac9f183eb7b0	exit 0, 5.1 s	holds
+2026-12-06T18:29:08Z	msg-precondition	sync	6559c26	be82ac9f183eb7b0	finish drops the old marker first; status and --show share finishedMarker	holds
+2026-12-06T18:29:08Z	msg-step-cap	run	6559c26	88a4bc5d8a9a1c58	exit 0, 1.3 s	holds
+2026-12-06T18:29:10Z	msg-step-cap	sync	6559c26	88a4bc5d8a9a1c58	finish drops the old marker first; status and --show share finishedMarker	holds
+2026-12-06T18:29:10Z	closing-last	run	6559c26	998a74878fc46f7b	exit 0, 3.5 s	holds
+2026-12-06T18:29:13Z	closing-last	sync	6559c26	998a74878fc46f7b	finish drops the old marker first; status and --show share finishedMarker	holds
+2026-12-06T18:29:14Z	finish-show-reprints	run	6559c26	83c2f1bf73bcab91	exit 0, 3.9 s	holds
+2026-12-06T18:29:18Z	finish-show-reprints	sync	6559c26	83c2f1bf73bcab91	finish drops the old marker first; status and --show share finishedMarker	holds
+2026-12-06T18:29:18Z	finish-show-refuses	run	6559c26	83c2f1bf73bcab91	exit 0, 2.4 s	holds
+2026-12-06T18:29:20Z	finish-show-refuses	sync	6559c26	83c2f1bf73bcab91	finish drops the old marker first; status and --show share finishedMarker	holds
