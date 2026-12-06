@@ -342,6 +342,17 @@ test('finish --show says the final message again, line for line, and writes noth
   box.cleanup();
 });
 
+test('a finish that fails before its report is written leaves no finished marker, so --show refuses', () => {
+  const box = sandbox();
+  makeProject(box);
+  fs.mkdirSync(path.join(box.project, '.100x', 'REPORT.md'));
+  const first = finish(box);
+  assert.notEqual(first.code, 0, 'the report could not be written');
+  assert.equal(fs.existsSync(path.join(box.project, '.100x', 'finished.json')), false, 'no marker for a half-done finish');
+  assert.match(finish(box, '--show').err, /This run is not finished, so there is no final message to show/);
+  box.cleanup();
+});
+
 test('finish --show leaves out the reminders, which were for the agent that finished and are no news the second time', () => {
   const box = sandbox();
   makeProject(box);

@@ -1426,3 +1426,9 @@ ts	id	event	commit	hash	note	result
 2026-12-04T16:09:48Z	msg-step-cap	sync	b147169	05add23f4e6aaebc	Read the diff of lib/finish.mjs: one warning added in checkRounds, nothing near the try-first step cap. Test file is the same apart from the refusal test of finish --show. The run passed.	holds
 2026-12-04T16:10:11Z	round-one-entry-per-slot	run	b147169	75e0f8c2349a7795	exit 0, 40 s	holds
 2026-12-04T16:10:55Z	round-one-entry-per-slot	sync	b147169	75e0f8c2349a7795	Wrote this row. lib/rounds.mjs: roundStatus treats findings.md as the last closed round's own while no brief has set a new current round, and editedAfterClose compares the archive and the open copy with the recorded hash. The mutation run on lines 120 to 165 caught 13 of 14. The survivor is the guard on triage.summary at pendingEntry, which checkTriage already refuses with an error, so it is an equivalent edit.	holds
+2026-12-06T12:15:28Z	finish-show-refuses	run	40be636	bec2ef14b08c775d	exit 0, 2.3 s	holds
+2026-12-06T12:15:31Z	round-one-entry-per-slot	run	40be636	fc481822a8634505	exit 0, 1.6 s	holds
+2026-12-06T12:15:32Z	finish-show-refuses	sync	40be636	bec2ef14b08c775d	read the diff: finish writes finished.json after REPORT.md, REPORT.html and the registry, so a failed finish leaves no marker and --show refuses it (new test); the usage text says --show builds the message from the run as saved now	holds
+2026-12-06T12:15:32Z	round-one-entry-per-slot	sync	40be636	fc481822a8634505	read the diff: editedAfterClose compares an archived findings.md that exists even when emptied, and the open copy only while it holds text (new test); roundStatus unchanged	holds
+2026-12-06T12:15:39Z	finish-show-reprints	run	40be636	bec2ef14b08c775d	exit 0, 3.8 s	holds
+2026-12-06T12:15:43Z	finish-show-reprints	sync	40be636	bec2ef14b08c775d	read the diff: send() unchanged; finishRun writes finished.json last; usage text says --show builds the message from the run as saved now	holds

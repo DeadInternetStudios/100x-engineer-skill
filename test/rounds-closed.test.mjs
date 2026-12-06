@@ -87,6 +87,16 @@ test('editedAfterClose names the rounds whose findings changed, in the archive o
   box.cleanup();
 });
 
+test('editedAfterClose names a closed round whose archived findings were emptied', () => {
+  const box = sandbox();
+  const root = projectDir(box);
+  holdRound(root, 'one');
+  holdRound(root, 'two');
+  fs.writeFileSync(path.join(roundDir(root, 1), 'findings.md'), '');
+  assert.deepEqual(editedAfterClose(root), [1], 'an emptied archive is a change, while round 2 still holds');
+  box.cleanup();
+});
+
 test('finish counts a round once when its findings were written to after the close, and says so', () => {
   const box = sandbox();
   makeProject(box, { rounds: 1, run: runJson() });
