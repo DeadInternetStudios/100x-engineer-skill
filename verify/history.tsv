@@ -1438,3 +1438,13 @@ ts	id	event	commit	hash	note	result
 2026-12-06T12:16:35Z	msg-precondition	sync	6c4c09c	0fca8ac39dbc6a69	read the #52 diff of lib/finish.mjs: the round warning in checkRounds and finished.json written after the report; validateRun's refusals are unchanged	holds
 2026-12-06T12:16:35Z	msg-step-cap	sync	6c4c09c	e4551c73e8166235	read the #52 diff of lib/finish.mjs and test/finish.test.mjs: new --show tests and the marker order; the try-first cap is unchanged	holds
 2026-12-06T12:16:35Z	closing-last	sync	6c4c09c	5dc0826673afa201	read the #52 diff of lib/commands/finish.mjs: the print block moved into send(), which still prints the closing line last; --show uses the same send()	holds
+2026-12-06T12:16:49Z	release-dispatch	run	18ecdc9	397480778a10e967	exit 0, 0.3 s	holds
+2026-12-06T12:16:50Z	fuzz-image-copies-named-files	run	18ecdc9	3995c6dace3d6382	exit 0, 1 s	holds
+2026-12-06T12:16:51Z	audit-pass-needs-fresh-known-green	run	18ecdc9	dbbddc315b1a584d	exit 0, 0.1 s	holds
+2026-12-06T12:16:51Z	audit-headline-pass-only-when-every-required-audit-passes	run	18ecdc9	dbbddc315b1a584d	exit 0, 0.1 s	holds
+2026-12-06T12:16:51Z	audit-evaluate-covers-every-pair-and-changes-nothing	run	18ecdc9	dbbddc315b1a584d	exit 0, 0.1 s	holds
+2026-12-06T12:16:56Z	release-dispatch	sync	18ecdc9	397480778a10e967	read #51: actions/upload-artifact moved from v4.6.2 to v7.0.2 by commit pin in release.yml; the dispatch and publish conditions are unchanged	holds
+2026-12-06T12:16:57Z	fuzz-image-copies-named-files	sync	18ecdc9	3995c6dace3d6382	read #50: only the base-builder-javascript image digest changed; the COPY lines are unchanged	holds
+2026-12-06T12:16:57Z	audit-pass-needs-fresh-known-green	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
+2026-12-06T12:16:57Z	audit-headline-pass-only-when-every-required-audit-passes	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
+2026-12-06T12:16:57Z	audit-evaluate-covers-every-pair-and-changes-nothing	sync	18ecdc9	dbbddc315b1a584d	read the diff of scripts/audit-status.mjs since the last sync (b20eaab, 21645c1): the Socket partner name, a verdict field on each row, badgeRow and dateOf for the badge text; evaluate's status rules and the headline are unchanged	holds
