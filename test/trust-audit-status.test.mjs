@@ -54,7 +54,7 @@ test('Socket is judged by its alert count, because the page for one MEDIUM alert
   assert.equal(verdictOfEntry('socket', entry('safe', { alerts: 0 })), 'pass');
   assert.equal(verdictOfEntry('socket', entry('critical', { alerts: 1 })), 'warn');
   for (const bad of [entry('safe'), entry('safe', { alerts: -1 }), entry('safe', { alerts: '0' }), entry('safe', { alerts: 0.5 }), entry('critical', { alerts: 0 })]) assert.equal(verdictOfEntry('socket', bad), 'unknown');
-  assert.equal(verdictOfEntry('snyk', entry('critical')), 'fail');
+  assert.equal(verdictOfEntry('ath', entry('critical')), 'fail');
 });
 
 test('an entry that cannot be read is unknown, and an audit older than the skill is pending and never pass', () => {
@@ -67,36 +67,38 @@ test('an entry that cannot be read is unknown, and an audit older than the skill
 });
 
 test('a required audit must pass: warn, fail and unknown are each a problem', () => {
-  const policy = { required: { a: ['ath', 'socket', 'snyk'] }, ceiling: {} };
-  const audits = { a: { ath: entry('medium'), socket: entry('safe', { alerts: 0 }), snyk: entry('critical') } };
+  const policy = { required: { a: ['ath', 'socket'] }, ceiling: {} };
+  const audits = { a: { ath: entry('medium'), socket: entry('safe', { alerts: 2 }) } };
   const result = evaluate({ audits, skills: skills(['a']), policy, now: NOW });
   assert.equal(result.ok, false);
   assert.equal(result.problems.length, 2);
   assert.match(result.problems.join('\n'), /a \/ Gen Agent Trust Hub is required to pass and is warn \(risk medium\)/);
-  assert.match(result.problems.join('\n'), /a \/ Snyk is required to pass and is fail/);
+  assert.match(result.problems.join('\n'), /a \/ Socket Security is required to pass and is warn \(2 alerts\)/);
+  const failed = evaluate({ audits: { a: { ath: entry('critical'), socket: entry('safe', { alerts: 0 }) } }, skills: skills(['a']), policy, now: NOW });
+  assert.match(failed.problems.join('\n'), /a \/ Gen Agent Trust Hub is required to pass and is fail/);
   const missing = evaluate({ audits: {}, skills: skills(['a']), policy, now: NOW });
-  assert.equal(missing.problems.length, 3);
+  assert.equal(missing.problems.length, 2);
   assert.match(missing.problems[0], /is unknown \(no usable audit\)/);
 });
 
 test('a skill that is not required is held to its recorded ceiling, and a missing ceiling is a problem', () => {
-  const audits = { b: { ath: entry('safe'), socket: entry('safe', { alerts: 2 }), snyk: entry('critical') } };
-  const policy = { required: {}, ceiling: { b: { ath: 'pass', socket: 'warn', snyk: 'warn' } } };
+  const audits = { b: { ath: entry('critical'), socket: entry('safe', { alerts: 2 }) } };
+  const policy = { required: {}, ceiling: { b: { ath: 'warn', socket: 'warn' } } };
   const result = evaluate({ audits, skills: skills(['b']), policy, now: NOW });
-  assert.deepEqual(result.problems, ['b / Snyk is fail, worse than its ceiling warn.']);
+  assert.deepEqual(result.problems, ['b / Gen Agent Trust Hub is fail, worse than its ceiling warn.']);
   const none = evaluate({ audits, skills: skills(['c']), policy, now: NOW });
-  assert.equal(none.problems.length, 3);
+  assert.equal(none.problems.length, 2);
   assert.match(none.problems[0], /has no ceiling in the policy/);
-  const wrong = evaluate({ audits, skills: skills(['b']), policy: { ceiling: { b: { ath: 'great', socket: 'warn', snyk: 'fail' } } }, now: NOW });
+  const wrong = evaluate({ audits, skills: skills(['b']), policy: { ceiling: { b: { ath: 'great', socket: 'warn' } } }, now: NOW });
   assert.match(wrong.problems.join('\n'), /the ceiling "great"/);
-  const better = evaluate({ audits: { b: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }), snyk: entry('safe') } }, skills: skills(['b']), policy, now: NOW });
+  const better = evaluate({ audits: { b: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }) } }, skills: skills(['b']), policy, now: NOW });
   assert.equal(better.ok, true);
   assert.match(better.notices.join('\n'), /The ceiling can drop/);
 });
 
 test('pending is a warning for 7 days and then a problem, and the notices are one line per skill', () => {
-  const policy = { maxPendingDays: 7, required: {}, ceiling: { a: { ath: 'pass', socket: 'pass', snyk: 'pass' } } };
-  const audits = { a: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }), snyk: entry('safe') } };
+  const policy = { maxPendingDays: 7, required: {}, ceiling: { a: { ath: 'pass', socket: 'pass' } } };
+  const audits = { a: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }) } };
   const late = [{ slug: 'a', changedAt: Date.parse(FRESH) + 1000 }];
   const soon = evaluate({ audits, skills: late, policy, now: Date.parse(FRESH) + 3 * 86_400_000 });
   assert.equal(soon.ok, true);
@@ -108,13 +110,13 @@ test('pending is a warning for 7 days and then a problem, and the notices are on
 });
 
 test('the headline says PASS only when every required audit passes, and NOT VERIFIED while any is pending', () => {
-  const policy = { required: { a: ['ath', 'socket', 'snyk'] }, ceiling: {} };
-  const good = { a: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }), snyk: entry('safe') } };
-  assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy, now: NOW })), /^PASS: all 3 required audits pass/);
-  assert.match(headlineOf(evaluate({ audits: good, skills: [{ slug: 'a', changedAt: Date.parse(FRESH) + 1 }], policy, now: NOW })), /^NOT VERIFIED: 3 of 3 required audits wait for skills\.sh.*skills\.sh scans again by itself and the audit-status workflow reads the result each day\. After 7 days this turns into a failure\.$/);
+  const policy = { required: { a: ['ath', 'socket'] }, ceiling: {} };
+  const good = { a: { ath: entry('safe'), socket: entry('safe', { alerts: 0 }) } };
+  assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy, now: NOW })), /^PASS: all 2 required audits pass/);
+  assert.match(headlineOf(evaluate({ audits: good, skills: [{ slug: 'a', changedAt: Date.parse(FRESH) + 1 }], policy, now: NOW })), /^NOT VERIFIED: 2 of 2 required audits wait for skills\.sh.*skills\.sh scans again by itself and the audit-status workflow reads the result each day\. After 7 days this turns into a failure\.$/);
   assert.match(headlineOf(evaluate({ audits: good, skills: [{ slug: 'a', changedAt: Date.parse(FRESH) + 1 }], policy: { ...policy, maxPendingDays: 1 }, now: NOW })), /After 1 day this turns into a failure\.$/);
-  assert.match(headlineOf(evaluate({ audits: { a: { ...good.a, snyk: entry('critical') } }, skills: skills(['a']), policy, now: NOW })), /^FAIL: 1 problem\. First: a \/ Snyk/);
-  assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy: { required: {}, ceiling: { a: { ath: 'pass', socket: 'pass', snyk: 'pass' } } }, now: NOW })), /^OK: the policy requires no audit/);
+  assert.match(headlineOf(evaluate({ audits: { a: { ...good.a, ath: entry('critical') } }, skills: skills(['a']), policy, now: NOW })), /^FAIL: 1 problem\. First: a \/ Gen Agent Trust Hub/);
+  assert.match(headlineOf(evaluate({ audits: good, skills: skills(['a']), policy: { required: {}, ceiling: { a: { ath: 'pass', socket: 'pass' } } }, now: NOW })), /^OK: the policy requires no audit/);
 });
 
 test('a badge shows the worst status over the skills the policy requires, as shields.io endpoint JSON', () => {
@@ -125,9 +127,9 @@ test('a badge shows the worst status over the skills the policy requires, as shi
   const policy = { required: { '100x': ['ath', 'socket'] } };
   assert.equal(badgeStatus(rows, 'ath', policy), 'pass', 'a skill the policy does not require does not colour the badge');
   assert.equal(badgeStatus(rows, 'socket', policy), 'pending');
-  assert.equal(badgeStatus(rows, 'snyk', policy), 'unknown');
+  assert.equal(badgeStatus([], 'socket', policy), 'unknown');
   assert.equal(badgeStatus(rows, 'ath', { required: {} }), 'fail', 'with nothing required it is the worst of all');
-  assert.deepEqual(badgeOf('snyk', 'warn'), { schemaVersion: 1, label: 'Snyk', message: 'Warn', color: 'yellow', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('socket', 'warn'), { schemaVersion: 1, label: 'Socket Security', message: 'Warn', color: 'yellow', cacheSeconds: 3600 });
   assert.deepEqual(['pass', 'pending', 'fail', 'unknown'].map((status) => badgeOf('ath', status).color), ['brightgreen', 'blue', 'red', 'lightgrey']);
   assert.equal(badgeOf('ath', 'nonsense').message, 'unknown');
 });
@@ -157,7 +159,7 @@ test('the policy names every skill in the repository, and its ceilings match the
   const slugs = listSkills();
   for (const slug of slugs) assert.ok(POLICY.required?.[slug] || POLICY.ceiling?.[slug], `${slug} is in the policy`);
   assert.deepEqual(POLICY.required['100x'].sort(), ['ath', 'socket'], 'the flagship must pass Gen Agent Trust Hub and Socket');
-  assert.equal(POLICY.ceiling['100x']?.snyk, 'warn', 'the flagship may be no worse than Warn at Snyk, until a rescan says Pass');
+  for (const ceilings of Object.values(POLICY.ceiling)) assert.deepEqual(Object.keys(ceilings).filter((key) => !['ath', 'socket'].includes(key)), [], 'the policy judges only Gen Agent Trust Hub and Socket');
   const live = json('audits-live.json');
   for (const [slug, ceilings] of Object.entries(POLICY.ceiling)) for (const [partner, ceiling] of Object.entries(ceilings)) {
     const seen = verdictOfEntry(partner, live[slug][partner]);
@@ -168,8 +170,8 @@ test('the policy names every skill in the repository, and its ceilings match the
 test('the table prints every skill and marks the required ones', () => {
   const result = evaluate({ audits: json('audits-live.json'), skills: skills(listSkills()), policy: POLICY, now: NOW });
   const table = tableOf(result.rows);
-  assert.match(table, /^skill +Gen Agent Trust Hub +Socket Security +Snyk/);
-  assert.match(table, /\n100x +Pass\* +Pass\* +Warn +\n/);
+  assert.match(table, /^skill +Gen Agent Trust Hub +Socket Security *\n/);
+  assert.match(table, /\n100x +Pass\* +Pass\* *\n/);
   assert.match(table, /\* required to pass$/);
 });
 
@@ -180,22 +182,22 @@ test('a badge names the day skills.sh audited the skill and the verdict it gave,
   assert.equal(dateOf(undefined), null);
   const pass = { verdict: 'pass', analyzedAt: '2026-12-02T20:15:31.232Z' };
   assert.deepEqual(badgeOf('ath', 'pass', pass), { schemaVersion: 1, label: 'Gen Agent Trust Hub', message: 'Pass · Dec 2, 2026', color: 'brightgreen', cacheSeconds: 3600 });
-  assert.deepEqual(badgeOf('snyk', 'warn', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Snyk', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('socket', 'warn', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Socket Security', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
   assert.deepEqual(badgeOf('socket', 'pending', pass), { schemaVersion: 1, label: 'Socket Security', message: 'Pass · Dec 2, 2026', color: 'brightgreen', cacheSeconds: 3600 });
-  assert.deepEqual(badgeOf('snyk', 'pending', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Snyk', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
+  assert.deepEqual(badgeOf('ath', 'pending', { verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' }), { schemaVersion: 1, label: 'Gen Agent Trust Hub', message: 'Warn · Dec 1, 2026', color: 'yellow', cacheSeconds: 3600 });
   assert.ok(!JSON.stringify(badgeOf('ath', 'pending', pass)).includes('rescan'), 'no badge says rescan');
   assert.deepEqual(badgeOf('socket', 'pending', { verdict: 'unknown', analyzedAt: pass.analyzedAt }), { schemaVersion: 1, label: 'Socket Security', message: 'pending · Dec 2, 2026', color: 'blue', cacheSeconds: 3600 });
   assert.equal(badgeOf('ath', 'unknown', { verdict: 'unknown', analyzedAt: null }).message, 'unknown', 'with no date there is nothing to add');
   assert.equal(badgeOf('ath', 'pass').message, 'Pass');
   const rows = [
     { skill: '100x', partner: 'ath', status: 'pass', verdict: 'pass', analyzedAt: '2026-12-02T20:15:31.232Z' },
-    { skill: '100x', partner: 'snyk', status: 'warn', verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' },
-    { skill: 'other', partner: 'snyk', status: 'warn', verdict: 'warn', analyzedAt: '2026-11-20T00:00:00Z' },
+    { skill: '100x', partner: 'socket', status: 'warn', verdict: 'warn', analyzedAt: '2026-12-01T22:53:10.641180+00:00' },
+    { skill: 'other', partner: 'socket', status: 'warn', verdict: 'warn', analyzedAt: '2026-11-20T00:00:00Z' },
     { skill: 'older', partner: 'ath', status: 'pass', verdict: 'pass', analyzedAt: '2026-11-01T00:00:00Z' },
   ];
   assert.equal(badgeRow(rows, 'ath', { required: { '100x': ['ath'] } }).skill, '100x');
   assert.equal(badgeRow(rows, 'ath', { required: {} }).skill, 'older', 'of equal statuses it is the audit from longest ago');
-  assert.equal(badgeRow(rows, 'socket', { required: {} }), null);
+  assert.equal(badgeRow(rows.filter((row) => row.partner === 'ath'), 'socket', { required: {} }), null);
 });
 
 test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and the first line is the headline', () => {
@@ -217,13 +219,13 @@ test('the command: a bad flag is exit 3, an unreadable fixture is exit 2, and th
   }
 });
 
-test('the command writes three badge files only when the audits could be read', () => {
+test('the command writes two badge files only when the audits could be read', () => {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'badges-'));
   const history = skillHistory();
   try {
     const read = runOn(history, '--fixture', fixture('audits-live.json'), '--badges', path.join(dir, 'ok'), '--now', '2026-12-01T00:00:00Z');
     assert.equal(read.status, 0);
-    assert.deepEqual(fs.readdirSync(path.join(dir, 'ok')).sort(), ['ath.json', 'snyk.json', 'socket.json']);
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'ok')).sort(), ['ath.json', 'socket.json']);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'ok', 'ath.json'), 'utf8')).schemaVersion, 1);
     const unread = run('--fixture', fixture('nothing.json'), '--badges', path.join(dir, 'none'));
     assert.equal(unread.status, 2);
@@ -236,16 +238,16 @@ test('the command writes three badge files only when the audits could be read', 
 
 test('a policy that names something that is not there is a problem, never an OK that judged nothing', () => {
   const good = { risk: 'safe', alerts: 0, analyzedAt: FRESH };
-  const audits = { other: { ath: good, socket: good, snyk: good } };
+  const audits = { other: { ath: good, socket: good } };
   const skills = [{ slug: 'other', changedAt: Date.parse(FRESH) - 1 }];
-  const ceiling = { other: { ath: 'warn', socket: 'warn', snyk: 'warn' } };
+  const ceiling = { other: { ath: 'warn', socket: 'warn' } };
   const run = (policy) => evaluate({ audits, skills, policy: { maxPendingDays: 7, ceiling, ...policy }, now: NOW });
-  assert.equal(run({ required: { other: ['ath', 'socket', 'snyk'] } }).ok, true);
+  assert.equal(run({ required: { other: ['ath', 'socket'] } }).ok, true);
   const cases = [
     [{ required: { '100x': ['ath'] } }, /100x is required by the policy, but there is no skill of that name/],
     [{ required: { other: 'ath' } }, /requires nothing for other/],
     [{ required: { other: [] } }, /requires nothing for other/],
-    [{ required: { other: ['snik'] } }, /requires "snik" for other, which is not one of ath, socket, snyk/],
+    [{ required: { other: ['snik'] } }, /requires "snik" for other, which is not one of ath, socket\./],
     [{ required: { other: ['ath'] }, requird: {} }, /key "requird" that nothing reads/],
   ];
   for (const [policy, message] of cases) {
@@ -265,8 +267,8 @@ test('the committed policy still requires the Gen Agent Trust Hub and Socket aud
 
 test('a skill whose last commit is dated in the future is a problem, because its audits would stay pending and never time out', () => {
   const good = { risk: 'safe', alerts: 0, analyzedAt: FRESH };
-  const policy = { maxPendingDays: 7, required: { x: ['ath', 'socket', 'snyk'] }, ceiling: {} };
-  const audits = { x: { ath: good, socket: good, snyk: good } };
+  const policy = { maxPendingDays: 7, required: { x: ['ath', 'socket'] }, ceiling: {} };
+  const audits = { x: { ath: good, socket: good } };
   const future = NOW + 30 * 24 * 60 * 60 * 1000;
   const result = evaluate({ audits, skills: [{ slug: 'x', changedAt: future }], policy, now: NOW });
   assert.equal(result.ok, false);

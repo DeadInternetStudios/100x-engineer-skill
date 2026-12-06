@@ -42,7 +42,7 @@ checks['audit-pass-needs-fresh-known-green'] = () => {
   const risks = ['safe', 'low', ' LOW ', 'medium', 'high', 'critical', '', null, 'weird', 7];
   const alertsList = [undefined, -1, 0, 1, 1.5, '0', null];
   const changedAts = [null, Number.NaN, CHANGED];
-  for (const [partner, risk, alerts, analyzedAt, changedAt] of product(['ath', 'socket', 'snyk'], risks, alertsList, analyzedAts, changedAts)) {
+  for (const [partner, risk, alerts, analyzedAt, changedAt] of product(['ath', 'socket'], risks, alertsList, analyzedAts, changedAts)) {
     cases += 1;
     const entry = { risk, alerts, analyzedAt };
     const greenNow = ['safe', 'low'].includes(typeof risk === 'string' ? risk.trim().toLowerCase() : '') && (partner !== 'socket' || alerts === 0);
@@ -57,7 +57,7 @@ checks['audit-pass-needs-fresh-known-green'] = () => {
 checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
   const failures = [];
   let cases = 0;
-  const required = ['ath', 'socket', 'snyk'];
+  const required = ['ath', 'socket'];
   const entryFor = (partner, state) => ({
     pass: { risk: 'safe', alerts: 0, analyzedAt: AFTER },
     pending: { risk: 'safe', alerts: 0, analyzedAt: BEFORE },
@@ -69,13 +69,13 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
     const audits = { '100x': {}, other: {} };
     required.forEach((partner, at) => { const entry = entryFor(partner, states[at]); if (entry) audits['100x'][partner] = entry; });
     for (const partner of required) { const entry = entryFor(partner, otherState); if (entry) audits.other[partner] = entry; }
-    const policy = { maxPendingDays: 7, required: { '100x': required }, ceiling: { other: { ath: 'warn', socket: 'warn', snyk: 'warn' } } };
+    const policy = { maxPendingDays: 7, required: { '100x': required }, ceiling: { other: { ath: 'warn', socket: 'warn' } } };
     const skills = [{ slug: '100x', changedAt: CHANGED }, { slug: 'other', changedAt: CHANGED }];
     return audit.evaluate({ audits, skills, policy, now });
   };
-  for (const [a, b, c, other, late] of product(['pass', 'pending', 'warn', 'fail', 'missing'], ['pass', 'pending', 'warn', 'fail', 'missing'], ['pass', 'pending', 'warn', 'fail', 'missing'], ['pass', 'warn', 'fail', 'missing'], [false, true])) {
+  for (const [a, b, other, late] of product(['pass', 'pending', 'warn', 'fail', 'missing'], ['pass', 'pending', 'warn', 'fail', 'missing'], ['pass', 'warn', 'fail', 'missing'], [false, true])) {
     cases += 1;
-    const states = [a, b, c];
+    const states = [a, b];
     const now = CHANGED + (late ? 8 : 1) * DAY;
     const result = build(states, other, now);
     const headline = audit.headlineOf(result);
@@ -89,8 +89,8 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
   }
   // A policy that names something that is not there must never read as OK.
   const good = { risk: 'safe', alerts: 0, analyzedAt: AFTER };
-  const allGood = { other: { ath: good, socket: good, snyk: good } };
-  const base = { maxPendingDays: 7, required: { '100x': required }, ceiling: { other: { ath: 'warn', socket: 'warn', snyk: 'warn' } } };
+  const allGood = { other: { ath: good, socket: good } };
+  const base = { maxPendingDays: 7, required: { '100x': required }, ceiling: { other: { ath: 'warn', socket: 'warn' } } };
   const skillsOther = [{ slug: 'other', changedAt: CHANGED }];
   const misnamed = [
     ['a required skill that is not in skills/', base, skillsOther],
@@ -111,15 +111,15 @@ checks['audit-headline-pass-only-when-every-required-audit-passes'] = () => {
 checks['audit-evaluate-covers-every-pair-and-changes-nothing'] = () => {
   const failures = [];
   let cases = 0;
-  const partners = ['ath', 'socket', 'snyk'];
+  const partners = ['ath', 'socket'];
   const good = { risk: 'safe', alerts: 0, analyzedAt: AFTER };
-  const policy = { maxPendingDays: 7, required: { a: partners }, ceiling: { b: { ath: 'warn', socket: 'warn', snyk: 'warn' }, c: { ath: 'pass', socket: 'pass', snyk: 'pass' } } };
+  const policy = { maxPendingDays: 7, required: { a: partners }, ceiling: { b: { ath: 'warn', socket: 'warn' }, c: { ath: 'pass', socket: 'pass' } } };
   for (const skillCount of [0, 1, 2, 3]) {
     for (const withAudits of [true, false]) {
       cases += 1;
       const names = ['a', 'b', 'c'].slice(0, skillCount);
       const skills = names.map((slug) => ({ slug, changedAt: CHANGED }));
-      const audits = withAudits ? Object.fromEntries(names.map((slug) => [slug, { ath: good, socket: good, snyk: good }])) : {};
+      const audits = withAudits ? Object.fromEntries(names.map((slug) => [slug, { ath: good, socket: good }])) : {};
       const before = JSON.stringify({ audits, skills, policy });
       const first = audit.evaluate({ audits, skills, policy, now: CHANGED + DAY });
       const second = audit.evaluate({ audits, skills, policy, now: CHANGED + DAY });

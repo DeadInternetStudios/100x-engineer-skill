@@ -45,7 +45,7 @@ export const AUDITS = Object.entries(REPORT_PAGES).map(([key, page]) => ({
 }));
 
 // Badges that used to be shown and are still recognised, so `withBadges` removes them from every copy instead of leaving them behind.
-// Snyk stays in the audit-status policy and keeps being published to the badges branch; it is only no longer shown in the README.
+// Snyk is no longer read by audit-status nor published to the badges branch.
 export const RETIRED_BADGES = [{ alt: 'Snyk' }];
 
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.

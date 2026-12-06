@@ -112,7 +112,7 @@ function main(args) {
       return 3;
     }
   }
-  const reminder = 'skill-lint is a guard for findings scanners reported before. It is not a scanner, and passing it does not mean Snyk, Socket or Gen Agent Trust Hub pass.';
+  const reminder = 'skill-lint is a guard for findings scanners reported before. It is not a scanner, and passing it does not mean Socket or Gen Agent Trust Hub pass.';
   const findings = lintFolders(folders);
   // A failure starts with its verdict, as the other gates do. A pass starts with the reminder, and its last line is what `npm run trust` shows.
   if (findings.length) console.log(`FAIL: ${findings.length} finding${findings.length === 1 ? '' : 's'}, each one as file:line rule: message.`);

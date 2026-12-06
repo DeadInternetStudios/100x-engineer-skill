@@ -34,7 +34,7 @@
 *100x è una skill di un ex ingegnere di Cursor che trasforma i prompt in codice pronto per la produzione e verificato formalmente.*
 
 <p align="center">
-  <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/it/sponsors.png" width="760" alt="Cerchiamo urgentemente sponsor. Il tuo banner su tutte le mie skill."></a>
+  <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/it/sponsors.png" width="760" alt="Cerchiamo sponsor. Il tuo banner su tutte le mie skill."></a>
 </p>
 
 <sub><a href="../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.zh.md">中文</a> · <a href="README.pt.md">Português</a> · <a href="README.ru.md">Русский</a> · <a href="README.ja.md">日本語</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ar.md">العربية</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.bn.md">বাংলা</a> · <b>Italiano</b> · <a href="README.pl.md">Polski</a> · <a href="README.th.md">ไทย</a> · <a href="README.uk.md">Українська</a> · <a href="README.nl.md">Nederlands</a></sub>
