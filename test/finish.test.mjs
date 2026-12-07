@@ -522,8 +522,23 @@ test('a finished run stays finished in status after its folder moves, and a new 
   fs.renameSync(box.project, moved);
   assert.match(statusOf(box, moved), /FINISHED .*Verdict/);
   assert.doesNotMatch(statusOf(box, moved), /NOT FINISHED/);
-  startRow(path.join(moved, '.100x', 'decisions.tsv'), 'next-run');
+  // The start row is written one second after the finish, because the row keeps whole seconds and a run that began in the same
+  // second as the one run.json names cannot be told from it. A person begins a run by hand, so this is the only way the clock reads.
+  startRow(path.join(moved, '.100x', 'decisions.tsv'), 'next-run', { now: new Date(Date.now() + 2000) });
   assert.match(statusOf(box, moved), /\nRun +NOT FINISHED\n/, 'a run that began after the finish is open, and was never half finished');
   assert.equal(cli(['finish', '--show'], { cwd: moved, env: box.env }).code, 1);
+  box.cleanup();
+});
+
+test('the closing done row of a run that logged nothing before its finish starts no new run, so --show and status still see it finished', () => {
+  const box = sandbox();
+  makeProject(box, { run: UNREVIEWED, judge: false });
+  const first = finish(box);
+  assert.equal(first.code, 0, first.err);
+  const logged = cli(['log', 'done', 'fine and 0 decisions', 'run closed', 'finish output', 'done'], { cwd: box.project, env: box.env });
+  assert.equal(logged.code, 0, logged.err);
+  const again = finish(box, '--show');
+  assert.equal(again.code, 0, again.err);
+  assert.match(statusOf(box), /\nRun +FINISHED /);
   box.cleanup();
 });
