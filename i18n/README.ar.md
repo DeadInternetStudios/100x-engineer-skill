@@ -349,7 +349,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x أريد أن أقارن أي سهم بمؤشر S&P 500 في تطبيقي لأبحاث سوق الأسهم
 ```
 
-في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`، ويستخدم Pi الصيغة `/skill:`، كما في `/skill:100x-setup` و`/skill:100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى.
+في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`، ويستخدم Pi الصيغة `/skill:`، كما في `/skill:100x-setup` و`/skill:100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى. في Pi: `/skill:100x-overnight` و`/skill:100x-mockup`.
 
 ### طرق أخرى للتثبيت
 

@@ -344,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 株式リサーチアプリで、どの銘柄でも S&P 500 と比較できるようにして
 ```
 
-Claude Code と Cursor では `/` でスキルを始めます。Codex では `$` を使い、`$100x-setup` や `$100x` のように書きます。Pi では `/skill:` を使い、`/skill:100x-setup` や `/skill:100x` のように書きます。夜のあいだ離れるときは `/100x-overnight`、まず見てみたいときは `/100x-mockup` を使ってください。
+Claude Code と Cursor では `/` でスキルを始めます。Codex では `$` を使い、`$100x-setup` や `$100x` のように書きます。Pi では `/skill:` を使い、`/skill:100x-setup` や `/skill:100x` のように書きます。夜のあいだ離れるときは `/100x-overnight`、まず見てみたいときは `/100x-mockup` を使ってください。Pi では `/skill:100x-overnight` と `/skill:100x-mockup` です。
 
 ### その他のインストール方法
 

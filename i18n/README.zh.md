@@ -343,7 +343,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 在我的股市研究应用里，让我能把任意股票和标普 500 做对比
 ```
 
-Claude Code 和 Cursor 用 `/` 启动技能。Codex 用 `$`，比如 `$100x-setup` 和 `$100x`，Pi 用 `/skill:`，比如 `/skill:100x-setup` 和 `/skill:100x`。晚上要离开时用 `/100x-overnight`，想先看一眼就用 `/100x-mockup`。
+Claude Code 和 Cursor 用 `/` 启动技能。Codex 用 `$`，比如 `$100x-setup` 和 `$100x`，Pi 用 `/skill:`，比如 `/skill:100x-setup` 和 `/skill:100x`。晚上要离开时用 `/100x-overnight`，想先看一眼就用 `/100x-mockup`。在 Pi 上是 `/skill:100x-overnight` 和 `/skill:100x-mockup`。
 
 ### 其他安装方式
 

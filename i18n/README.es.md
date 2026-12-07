@@ -347,7 +347,7 @@ Te pregunta qué plan tienes (Claude Pro, Max o Ultra, u OpenAI Go, Plus o Pro) 
 /100x Déjame comparar cualquier acción con el S&P 500 en mi app de análisis bursátil
 ```
 
-Claude Code y Cursor inician una skill con `/`. Codex usa `$`, como en `$100x-setup` y `$100x`, y Pi usa `/skill:`, como en `/skill:100x-setup` y `/skill:100x`. Usa `/100x-overnight` cuando te vayas por la noche, o `/100x-mockup` para un primer vistazo.
+Claude Code y Cursor inician una skill con `/`. Codex usa `$`, como en `$100x-setup` y `$100x`, y Pi usa `/skill:`, como en `/skill:100x-setup` y `/skill:100x`. Usa `/100x-overnight` cuando te vayas por la noche, o `/100x-mockup` para un primer vistazo. En Pi, `/skill:100x-overnight` y `/skill:100x-mockup`.
 
 ### Otras formas de instalarlo
 

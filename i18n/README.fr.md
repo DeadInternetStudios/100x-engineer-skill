@@ -347,7 +347,7 @@ Il vous demande votre forfait (Claude Pro, Max ou Ultra, ou OpenAI Go, Plus ou P
 /100x Permets-moi de comparer n'importe quelle action avec le S&P 500 dans mon app d'analyse boursière
 ```
 
-Claude Code et Cursor lancent un skill avec `/`. Codex utilise `$`, comme dans `$100x-setup` et `$100x`, et Pi utilise `/skill:`, comme dans `/skill:100x-setup` et `/skill:100x`. Utilisez `/100x-overnight` quand vous partez pour la nuit, ou `/100x-mockup` pour un premier aperçu.
+Claude Code et Cursor lancent un skill avec `/`. Codex utilise `$`, comme dans `$100x-setup` et `$100x`, et Pi utilise `/skill:`, comme dans `/skill:100x-setup` et `/skill:100x`. Utilisez `/100x-overnight` quand vous partez pour la nuit, ou `/100x-mockup` pour un premier aperçu. Sur Pi, `/skill:100x-overnight` et `/skill:100x-mockup`.
 
 ### Autres façons d'installer
 

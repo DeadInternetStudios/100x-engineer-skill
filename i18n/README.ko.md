@@ -344,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 내 주식 리서치 앱에서 아무 종목이나 S&P 500과 비교할 수 있게 해 줘
 ```
 
-Claude Code와 Cursor에서는 `/`로 스킬을 시작합니다. Codex는 `$`를 써서 `$100x-setup`, `$100x`처럼 쓰고, Pi는 `/skill:`을 써서 `/skill:100x-setup`, `/skill:100x`처럼 씁니다. 밤새 자리를 비울 때는 `/100x-overnight`, 먼저 한번 보고 싶을 때는 `/100x-mockup`을 쓰세요.
+Claude Code와 Cursor에서는 `/`로 스킬을 시작합니다. Codex는 `$`를 써서 `$100x-setup`, `$100x`처럼 쓰고, Pi는 `/skill:`을 써서 `/skill:100x-setup`, `/skill:100x`처럼 씁니다. 밤새 자리를 비울 때는 `/100x-overnight`, 먼저 한번 보고 싶을 때는 `/100x-mockup`을 쓰세요. Pi에서는 `/skill:100x-overnight`와 `/skill:100x-mockup`입니다.
 
 ### 다른 설치 방법
 

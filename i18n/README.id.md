@@ -347,7 +347,7 @@ Ia akan bertanya paket apa yang Anda pakai (Claude Pro, Max, atau Ultra, atau Op
 /100x Aku mau bisa membandingkan saham apa saja dengan S&P 500 di aplikasi riset pasar sahamku
 ```
 
-Claude Code dan Cursor menjalankan skill dengan `/`. Codex memakai `$`, seperti `$100x-setup` dan `$100x`, dan Pi memakai `/skill:`, seperti `/skill:100x-setup` dan `/skill:100x`. Pakai `/100x-overnight` kalau Anda mau pergi semalaman, atau `/100x-mockup` untuk lihat sekilas.
+Claude Code dan Cursor menjalankan skill dengan `/`. Codex memakai `$`, seperti `$100x-setup` dan `$100x`, dan Pi memakai `/skill:`, seperti `/skill:100x-setup` dan `/skill:100x`. Pakai `/100x-overnight` kalau Anda mau pergi semalaman, atau `/100x-mockup` untuk lihat sekilas. Di Pi, `/skill:100x-overnight` dan `/skill:100x-mockup`.
 
 ### Cara instalasi lain
 

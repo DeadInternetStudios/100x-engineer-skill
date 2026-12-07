@@ -344,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x ให้ฉันเทียบหุ้นตัวไหนก็ได้กับ S&P 500 ในแอปวิจัยตลาดหุ้นของฉัน
 ```
 
-Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ส่วน Pi ใช้ `/skill:` เช่น `/skill:100x-setup` และ `/skill:100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน
+Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ส่วน Pi ใช้ `/skill:` เช่น `/skill:100x-setup` และ `/skill:100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน บน Pi ใช้ `/skill:100x-overnight` และ `/skill:100x-mockup`
 
 ### วิธีติดตั้งแบบอื่น
 

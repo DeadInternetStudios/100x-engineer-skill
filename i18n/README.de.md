@@ -347,7 +347,7 @@ Es fragt, welches Abo du hast (Claude Pro, Max oder Ultra, oder OpenAI Go, Plus 
 /100x Ich möchte in meiner Aktienrecherche-App jede beliebige Aktie mit dem S&P 500 vergleichen können
 ```
 
-Claude Code und Cursor starten einen Skill mit `/`. Codex nutzt `$`, wie in `$100x-setup` und `$100x`, und Pi nutzt `/skill:`, wie in `/skill:100x-setup` und `/skill:100x`. Nimm `/100x-overnight`, wenn du über Nacht weg bist, oder `/100x-mockup` für einen ersten Eindruck.
+Claude Code und Cursor starten einen Skill mit `/`. Codex nutzt `$`, wie in `$100x-setup` und `$100x`, und Pi nutzt `/skill:`, wie in `/skill:100x-setup` und `/skill:100x`. Nimm `/100x-overnight`, wenn du über Nacht weg bist, oder `/100x-mockup` für einen ersten Eindruck. In Pi sind das `/skill:100x-overnight` und `/skill:100x-mockup`.
 
 ### Andere Installationswege
 
