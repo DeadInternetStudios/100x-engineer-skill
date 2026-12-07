@@ -118,7 +118,9 @@ Three things the runs showed, and none of them is a narrowing:
 - **The command rules did not narrow the shell.** With only `command(git diff)` allowed, the judge ran `git log`, `git status` and `ls /`. A `deny` rule does take effect: a denied file stayed unchanged while `write_file(*)` was allowed.
 - **`--mode plan` refuses writes**, so a judge that has to write its findings file cannot use it, and `--sandbox` did not stop the write in the runs checked.
 
-So a judge through `agy` runs with the owner's permissions and can run commands the allow list does not name. Use it on projects the owner wrote, as the rest of this section says, and do not read the list as a sandbox. Nobody has run a full review through it yet.
+So a judge through `agy` runs with the owner's permissions and can run commands the allow list does not name. Use it on projects the owner wrote, as the rest of this section says, and do not read the list as a sandbox. **This paragraph is the part the owner has to read before saying yes**, and setup shows it with the template: `setup`'s line about a command judge running "under an allow rule that names the commands it may run" is true of `claude` and false here. Nobody has run a full review through it yet.
+
+The weekly allowance is one more reason a backup judge on the same account cannot save a run. When it is spent, `agy` exits 3 before reading the task, and `100x review-run --fallback` re-runs this same command with the backup model on that same account, so the backup fails the same way. A backup that has to survive a spent allowance is another app's command, set as `review.command` before the run rather than by this template.
 
 ### opencode
 
