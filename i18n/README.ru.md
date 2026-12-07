@@ -316,28 +316,22 @@ Next likely asks: Count dividends in the comparison; Show the gap for several st
 
 ## Установка
 
-Нужны Claude Code, Cursor или Codex и Node.js 22 или новее.
+Нужны Claude Code, Cursor, Codex или Pi и Node.js 22 или новее.
 
 **1. Установите инструмент и скиллы**
 
-Выберите один способ:
+Инструмент ставится из релиза, закреплённого за одной версией и одним SHA-256. Команды, которые скачивают его, проверяют контрольную сумму и только потом устанавливают, есть в [Install a pinned release](../docs/install.md#install-a-pinned-release) для macOS, Linux и Windows. Выполните их. Последняя, `100x install`, подключает скиллы к вашему агенту.
 
-**npm**
+На этой странице нет собственных команд установки. Она входит в файл релиза, поэтому не может содержать контрольную сумму этого файла, а копия команд здесь выполнялась бы без проверки.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Чтобы получить скиллы через skills.sh, сначала установите инструмент этими командами, затем выполните:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-Инструмент `skills` копирует только скиллы, так что `100x` по-прежнему ставится через npm. Затем `100x install` видит копии и не трогает их. Обновляйте их командой `npx skills update -g`.
+Инструмент `skills` копирует только скиллы, поэтому инструмент `100x` по-прежнему приходит из релиза. Затем `100x install` видит копии и не трогает их. Обновляйте их через `npx skills update -g`.
 
 **2. Настройте, прямо в агенте**
 
@@ -353,7 +347,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x Хочу сравнивать любую акцию с S&P 500 в моём приложении для анализа фондового рынка
 ```
 
-В Claude Code и Cursor скилл запускается через `/`. В Codex используется `$`, например `$100x-setup` и `$100x`. Если уходите на ночь, берите `/100x-overnight`, а для первого взгляда `/100x-mockup`.
+В Claude Code и Cursor скилл запускается через `/`. В Codex используется `$`, например `$100x-setup` и `$100x`, а в Pi — `/skill:`, например `/skill:100x-setup` и `/skill:100x`. Если уходите на ночь, берите `/100x-overnight`, а для первого взгляда `/100x-mockup`.
 
 ### Другие способы установки
 

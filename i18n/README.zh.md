@@ -312,28 +312,22 @@ Next likely asks: Count dividends in the comparison; Show the gap for several st
 
 ## 安装
 
-你需要 Claude Code、Cursor 或 Codex，以及 Node.js 22 或更高版本。
+你需要 Claude Code、Cursor、Codex 或 Pi，以及 Node.js 22 或更高版本。
 
 **1. 安装工具和技能**
 
-二选一：
+工具来自固定在某一个版本和某一个 SHA-256 上的发布版。下载、校验校验和、然后才安装的命令，在 [Install a pinned release](../docs/install.md#install-a-pinned-release) 里，涵盖 macOS、Linux 和 Windows。照着运行即可。最后一条 `100x install` 会把技能链接到你的智能体。
 
-**npm**
+本页没有自己的安装命令。它是发布文件的一部分，带不了该文件的校验和，在这里放一份命令副本，运行时就不会经过校验。
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+要通过 skills.sh 获取技能，请先用这些命令安装工具，然后运行：
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` 工具只复制技能，所以 `100x` 工具仍然通过 npm 安装。之后 `100x install` 会发现这些副本并保持原样。用 `npx skills update -g` 更新。
+`skills` 工具只复制技能，所以 `100x` 工具仍然来自发布版。之后 `100x install` 会发现这些副本并保持原样。用 `npx skills update -g` 更新。
 
 **2. 在你的智能体里完成设置**
 
@@ -349,7 +343,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 在我的股市研究应用里，让我能把任意股票和标普 500 做对比
 ```
 
-Claude Code 和 Cursor 用 `/` 启动技能。Codex 用 `$`，比如 `$100x-setup` 和 `$100x`。晚上要离开时用 `/100x-overnight`，想先看一眼就用 `/100x-mockup`。
+Claude Code 和 Cursor 用 `/` 启动技能。Codex 用 `$`，比如 `$100x-setup` 和 `$100x`，Pi 用 `/skill:`，比如 `/skill:100x-setup` 和 `/skill:100x`。晚上要离开时用 `/100x-overnight`，想先看一眼就用 `/100x-mockup`。
 
 ### 其他安装方式
 

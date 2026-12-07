@@ -313,28 +313,22 @@ Blueprint と Encore で作った<br>
 
 ## インストール
 
-Claude Code、Cursor または Codex と、Node.js 22 以降が必要です。
+Claude Code、Cursor、Codex または Pi と、Node.js 22 以降が必要です。
 
 **1. ツールとスキルをインストールする**
 
-どちらか1つを選びます:
+ツールは、1 つのバージョンと 1 つの SHA-256 に固定されたリリースから入れます。ダウンロードし、チェックサムを確かめてから初めてインストールするコマンドは、macOS、Linux、Windows 向けに [Install a pinned release](../docs/install.md#install-a-pinned-release) にあります。それを実行してください。最後の `100x install` が、スキルをエージェントにリンクします。
 
-**npm**
+このページには、独自のインストールコマンドはありません。このページはリリースファイルの一部で、そのファイルのチェックサムを持てないため、ここにコマンドのコピーを置くと、確認なしで実行されてしまいます。
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+skills.sh でスキルを入れるには、まず上のコマンドでツールをインストールし、そのあと次を実行します:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` ツールはスキルをコピーするだけなので、`100x` ツールは引き続き npm から入れます。そのあと `100x install` がコピーを見つけ、手を加えずにそのままにします。更新は `npx skills update -g` で行います。
+`skills` ツールはスキルをコピーするだけなので、`100x` ツールは引き続きリリースから入れます。そのあと `100x install` がコピーを見つけ、手を加えずにそのままにします。更新は `npx skills update -g` で行います。
 
 **2. エージェントの中でセットアップする**
 
@@ -350,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 株式リサーチアプリで、どの銘柄でも S&P 500 と比較できるようにして
 ```
 
-Claude Code と Cursor では `/` でスキルを始めます。Codex では `$` を使い、`$100x-setup` や `$100x` のように書きます。夜のあいだ離れるときは `/100x-overnight`、まず見てみたいときは `/100x-mockup` を使ってください。
+Claude Code と Cursor では `/` でスキルを始めます。Codex では `$` を使い、`$100x-setup` や `$100x` のように書きます。Pi では `/skill:` を使い、`/skill:100x-setup` や `/skill:100x` のように書きます。夜のあいだ離れるときは `/100x-overnight`、まず見てみたいときは `/100x-mockup` を使ってください。
 
 ### その他のインストール方法
 

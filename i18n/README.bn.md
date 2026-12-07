@@ -316,28 +316,22 @@ Blueprint আর Encore-এর ওপর বানানো<br>
 
 ## ইনস্টল
 
-আপনার লাগবে Claude Code, Cursor বা Codex, আর Node.js 22 বা তার নতুন।
+আপনার লাগবে Claude Code, Cursor, Codex বা Pi, আর Node.js 22 বা তার নতুন।
 
 **1. টুল আর স্কিলগুলো ইনস্টল করুন**
 
-যেকোনো একটি বেছে নিন:
+টুলটি আসে একটি রিলিজ থেকে, যা একটি নির্দিষ্ট ভার্সন আর একটি SHA-256-এ পিন করা। যে কমান্ডগুলো সেটি ডাউনলোড করে, চেকসাম মেলায় আর তারপরই ইনস্টল করে, সেগুলো macOS, Linux ও Windows-এর জন্য [Install a pinned release](../docs/install.md#install-a-pinned-release)-এ আছে। সেগুলো চালান। শেষটা, `100x install`, স্কিলগুলো আপনার এজেন্টে লিঙ্ক করে দেয়।
 
-**npm**
+এই পাতায় নিজস্ব কোনো ইনস্টল কমান্ড নেই। এটি রিলিজ ফাইলেরই অংশ, তাই ওই ফাইলের চেকসাম এতে থাকতে পারে না, আর এখানে কমান্ডের একটা কপি থাকলে সেটা চেক ছাড়াই চলত।
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+skills.sh দিয়ে স্কিল পেতে আগে ওই কমান্ডগুলো দিয়ে টুলটি ইনস্টল করুন, তারপর চালান:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` টুল শুধু স্কিলগুলো কপি করে, তাই `100x` টুল আসে npm থেকে। এরপর `100x install` কপিগুলো দেখে সেগুলো যেমন আছে তেমন রেখে দেয়। আপডেট করতে `npx skills update -g` চালান।
+`skills` টুল শুধু স্কিলগুলো কপি করে, তাই `100x` টুল এখনও রিলিজ থেকেই আসে। এরপর `100x install` কপিগুলো দেখে সেগুলো যেমন আছে তেমন রেখে দেয়। আপডেট করতে `npx skills update -g` চালান।
 
 **2. আপনার এজেন্টে সেটআপ করুন**
 
@@ -353,7 +347,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x আমার স্টক মার্কেট রিসার্চ অ্যাপে যেকোনো স্টকের সঙ্গে S&P 500-এর তুলনা করতে দাও
 ```
 
-Claude Code আর Cursor-এ স্কিল শুরু হয় `/` দিয়ে। Codex ব্যবহার করে `$`, যেমন `$100x-setup` আর `$100x`। রাতের জন্য বেরিয়ে গেলে `/100x-overnight` ব্যবহার করুন, আর প্রথম ঝলকের জন্য `/100x-mockup`।
+Claude Code আর Cursor-এ স্কিল শুরু হয় `/` দিয়ে। Codex ব্যবহার করে `$`, যেমন `$100x-setup` আর `$100x`, আর Pi ব্যবহার করে `/skill:`, যেমন `/skill:100x-setup` আর `/skill:100x`। রাতের জন্য বেরিয়ে গেলে `/100x-overnight` ব্যবহার করুন, আর প্রথম ঝলকের জন্য `/100x-mockup`।
 
 ### ইনস্টলের অন্য উপায়
 

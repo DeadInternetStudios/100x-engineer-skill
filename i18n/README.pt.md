@@ -316,28 +316,22 @@ O 100x troca tempo e uso por provas.
 
 ## Instalação
 
-Você precisa de Claude Code, Cursor ou Codex, e Node.js 22 ou mais recente.
+Você precisa de Claude Code, Cursor, Codex ou Pi, e Node.js 22 ou mais recente.
 
 **1. Instale a ferramenta e as skills**
 
-Escolha uma:
+A ferramenta vem de uma release fixada em uma versão e um SHA-256. Os comandos que a baixam, conferem o checksum e só então a instalam estão em [Install a pinned release](../docs/install.md#install-a-pinned-release), para macOS, Linux e Windows. Execute-os. O último, `100x install`, vincula as skills ao seu agente.
 
-**npm**
+Esta página não tem comandos de instalação próprios. Ela faz parte do arquivo da release, então não pode carregar o checksum desse arquivo, e uma cópia dos comandos aqui rodaria sem a verificação.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Para obter as skills pelo skills.sh, instale primeiro a ferramenta com esses comandos e depois execute:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-A ferramenta `skills` só copia as skills, então a ferramenta `100x` continua vindo do npm. Depois, `100x install` vê as cópias e não mexe nelas. Atualize com `npx skills update -g`.
+A ferramenta `skills` só copia as skills, então a ferramenta `100x` continua vindo da release. Depois, `100x install` vê as cópias e as deixa como estão. Atualize com `npx skills update -g`.
 
 **2. Configure, no seu agente**
 
@@ -353,7 +347,7 @@ Ele pergunta qual é o seu plano (Claude Pro, Max ou Ultra, ou OpenAI Go, Plus o
 /100x Quero comparar qualquer ação com o S&P 500 no meu app de pesquisa do mercado de ações
 ```
 
-Claude Code e Cursor iniciam uma skill com `/`. O Codex usa `$`, como em `$100x-setup` e `$100x`. Use `/100x-overnight` quando for sair durante a noite, ou `/100x-mockup` para uma primeira olhada.
+Claude Code e Cursor iniciam uma skill com `/`. O Codex usa `$`, como em `$100x-setup` e `$100x`, e o Pi usa `/skill:`, como em `/skill:100x-setup` e `/skill:100x`. Use `/100x-overnight` quando for sair durante a noite, ou `/100x-mockup` para uma primeira olhada.
 
 ### Outras formas de instalar
 
