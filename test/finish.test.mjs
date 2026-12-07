@@ -527,3 +527,16 @@ test('a finished run stays finished in status after its folder moves, and a new 
   assert.equal(cli(['finish', '--show'], { cwd: moved, env: box.env }).code, 1);
   box.cleanup();
 });
+
+test('the closing done row of a run that logged nothing before its finish starts no new run, so --show and status still see it finished', () => {
+  const box = sandbox();
+  makeProject(box, { run: UNREVIEWED, judge: false });
+  const first = finish(box);
+  assert.equal(first.code, 0, first.err);
+  const logged = cli(['log', 'done', 'fine and 0 decisions', 'run closed', 'finish output', 'done'], { cwd: box.project, env: box.env });
+  assert.equal(logged.code, 0, logged.err);
+  const again = finish(box, '--show');
+  assert.equal(again.code, 0, again.err);
+  assert.match(statusOf(box), /\nRun +FINISHED /);
+  box.cleanup();
+});
