@@ -50,7 +50,7 @@ Je agent zegt dat hij klaar is. Je opent het en het werkt *zo'n beetje*. Het zie
 Het is een open-source skill voor Claude Code, Cursor en Codex. Geef het één taak, zoals een feature toevoegen aan je app of een kleine app vanaf nul bouwen. Het plant het werk, bouwt het, werkt het af en test het onderdeel dat het meest telt. Een tweede AI-model reviewt het. Je krijgt een rapport met screenshots, testresultaten en alles wat nog openstaat.
 
 <p align="center">
-  <a href="#installeren"><img src="../docs/img/banners/nl/install.png" width="760" alt="Installeren: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok of Pi, Node 22 of nieuwer."></a>
+  <a href="#installeren"><img src="../docs/img/banners/nl/install.png" width="760" alt="Installeren: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok of Pi, Node 22 of nieuwer."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -353,7 +353,7 @@ Het vraagt welk abonnement je hebt (Claude Pro, Max of Ultra, of OpenAI Go, Plus
 /100x Laat me in mijn app voor aandelenonderzoek elk aandeel vergelijken met de S&P 500
 ```
 
-Claude Code en Cursor starten een skill met `/`. Codex gebruikt `$`, zoals in `$100x-setup` en `$100x`. Gebruik `/100x-overnight` als je weggaat voor de nacht, of `/100x-mockup` voor een eerste indruk.
+Claude Code en Cursor starten een skill met `/`. Codex gebruikt `$`, zoals in `$100x-setup` en `$100x`, en Pi gebruikt `/skill:`, zoals in `/skill:100x-setup` en `/skill:100x`. Gebruik `/100x-overnight` als je weggaat voor de nacht, of `/100x-mockup` voor een eerste indruk.
 
 ### Andere manieren om te installeren
 

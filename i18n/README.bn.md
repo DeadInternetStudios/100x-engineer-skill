@@ -50,7 +50,7 @@
 এটি Claude Code, Cursor আর Codex-এর জন্য একটি ওপেন-সোর্স স্কিল। এটিকে একটা কাজ দিন, যেমন আপনার অ্যাপে একটা ফিচার যোগ করা বা শুরু থেকে একটা ছোট অ্যাপ বানানো। এটি কাজের পরিকল্পনা করে, বানায়, ঘষেমেজে ঠিক করে আর সবচেয়ে জরুরি অংশটা টেস্ট করে। একটা দ্বিতীয় AI মডেল সেটা রিভিউ করে। আপনি একটা রিপোর্ট পান, যাতে থাকে স্ক্রিনশট, টেস্টের ফল আর যা কিছু এখনো বাকি।
 
 <p align="center">
-  <a href="#ইনস্টল"><img src="../docs/img/banners/bn/install.png" width="760" alt="ইনস্টল: /100x-setup · Pi: /skill:100x-setup। Claude Code, Cursor, Codex, Grok বা Pi, Node 22 বা তার নতুন।"></a>
+  <a href="#ইনস্টল"><img src="../docs/img/banners/bn/install.png" width="760" alt="ইনস্টল: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup। Claude Code, Cursor, Codex, Grok বা Pi, Node 22 বা তার নতুন।"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -353,7 +353,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x আমার স্টক মার্কেট রিসার্চ অ্যাপে যেকোনো স্টকের সঙ্গে S&P 500-এর তুলনা করতে দাও
 ```
 
-Claude Code আর Cursor-এ স্কিল শুরু হয় `/` দিয়ে। Codex ব্যবহার করে `$`, যেমন `$100x-setup` আর `$100x`। রাতের জন্য বেরিয়ে গেলে `/100x-overnight` ব্যবহার করুন, আর প্রথম ঝলকের জন্য `/100x-mockup`।
+Claude Code আর Cursor-এ স্কিল শুরু হয় `/` দিয়ে। Codex ব্যবহার করে `$`, যেমন `$100x-setup` আর `$100x`, আর Pi ব্যবহার করে `/skill:`, যেমন `/skill:100x-setup` আর `/skill:100x`। রাতের জন্য বেরিয়ে গেলে `/100x-overnight` ব্যবহার করুন, আর প্রথম ঝলকের জন্য `/100x-mockup`।
 
 ### ইনস্টলের অন্য উপায়
 

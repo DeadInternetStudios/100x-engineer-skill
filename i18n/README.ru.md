@@ -50,7 +50,7 @@
 Это скилл с открытым исходным кодом для Claude Code, Cursor и Codex. Дайте ему одну задачу, например добавить фичу в приложение или собрать небольшое приложение с нуля. Он планирует работу, делает её, доводит до ума и тестирует то, что важнее всего. Вторая ИИ-модель проверяет результат. Вы получаете отчёт со скриншотами, результатами тестов и всем, что ещё осталось открытым.
 
 <p align="center">
-  <a href="#установка"><img src="../docs/img/banners/ru/install.png" width="760" alt="Установка: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok или Pi, Node 22 или новее."></a>
+  <a href="#установка"><img src="../docs/img/banners/ru/install.png" width="760" alt="Установка: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok или Pi, Node 22 или новее."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -353,7 +353,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x Хочу сравнивать любую акцию с S&P 500 в моём приложении для анализа фондового рынка
 ```
 
-В Claude Code и Cursor скилл запускается через `/`. В Codex используется `$`, например `$100x-setup` и `$100x`. Если уходите на ночь, берите `/100x-overnight`, а для первого взгляда `/100x-mockup`.
+В Claude Code и Cursor скилл запускается через `/`. В Codex используется `$`, например `$100x-setup` и `$100x`, а в Pi — `/skill:`, например `/skill:100x-setup` и `/skill:100x`. Если уходите на ночь, берите `/100x-overnight`, а для первого взгляда `/100x-mockup`.
 
 ### Другие способы установки
 

@@ -50,7 +50,7 @@ Agent của bạn báo đã xong. Bạn mở ra thì nó *cũng tạm* chạy đ
 Đây là một skill mã nguồn mở cho Claude Code, Cursor và Codex. Hãy giao cho nó một việc, chẳng hạn thêm một tính năng vào ứng dụng của bạn hoặc làm một ứng dụng nhỏ từ đầu. Nó lên kế hoạch, xây dựng, trau chuốt và test phần quan trọng nhất. Một mô hình AI thứ hai sẽ review. Bạn nhận được một báo cáo có ảnh chụp màn hình, kết quả test và mọi thứ còn dang dở.
 
 <p align="center">
-  <a href="#cài-đặt"><img src="../docs/img/banners/vi/install.png" width="760" alt="Cài đặt: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok hoặc Pi, Node 22 trở lên."></a>
+  <a href="#cài-đặt"><img src="../docs/img/banners/vi/install.png" width="760" alt="Cài đặt: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok hoặc Pi, Node 22 trở lên."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -353,7 +353,7 @@ Nó sẽ hỏi bạn đang dùng gói nào (Claude Pro, Max hoặc Ultra, hay Op
 /100x Cho tôi so sánh bất kỳ cổ phiếu nào với S&P 500 trong ứng dụng nghiên cứu chứng khoán của tôi
 ```
 
-Claude Code và Cursor gọi skill bằng `/`. Codex dùng `$`, như `$100x-setup` và `$100x`. Dùng `/100x-overnight` khi bạn sắp đi cả đêm, hoặc `/100x-mockup` để xem thử nhanh.
+Claude Code và Cursor gọi skill bằng `/`. Codex dùng `$`, như `$100x-setup` và `$100x`, còn Pi dùng `/skill:`, như `/skill:100x-setup` và `/skill:100x`. Dùng `/100x-overnight` khi bạn sắp đi cả đêm, hoặc `/100x-mockup` để xem thử nhanh.
 
 ### Những cách cài khác
 

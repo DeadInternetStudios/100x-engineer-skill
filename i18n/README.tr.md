@@ -50,7 +50,7 @@ Ajanınız işin bittiğini söylüyor. Açıyorsunuz, *bir şekilde* çalışı
 Claude Code, Cursor ve Codex için açık kaynaklı bir skill. Ona tek bir iş verin; uygulamanıza bir özellik eklemek ya da sıfırdan küçük bir uygulama yazmak gibi. İşi planlar, yapar, cilalar ve en önemli kısmı test eder. İkinci bir yapay zekâ modeli işi inceler. Sonunda ekran görüntüleri, test sonuçları ve hâlâ açık kalan her şeyin yer aldığı bir rapor alırsınız.
 
 <p align="center">
-  <a href="#kurulum"><img src="../docs/img/banners/tr/install.png" width="760" alt="Kurulum: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok veya Pi, Node 22 ya da daha yenisi."></a>
+  <a href="#kurulum"><img src="../docs/img/banners/tr/install.png" width="760" alt="Kurulum: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok veya Pi, Node 22 ya da daha yenisi."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -353,7 +353,7 @@ Hangi planı kullandığınızı sorar (Claude Pro, Max ya da Ultra veya OpenAI 
 /100x Borsa araştırma uygulamamda herhangi bir hisseyi S&P 500 ile karşılaştırabileyim
 ```
 
-Claude Code ve Cursor bir skill'i `/` ile başlatır. Codex `$` kullanır, örneğin `$100x-setup` ve `$100x`. Gece için çıkıyorsanız `/100x-overnight`, ilk bakış için `/100x-mockup` kullanın.
+Claude Code ve Cursor bir skill'i `/` ile başlatır. Codex `$` kullanır, örneğin `$100x-setup` ve `$100x`; Pi ise `/skill:` kullanır, örneğin `/skill:100x-setup` ve `/skill:100x`. Gece için çıkıyorsanız `/100x-overnight`, ilk bakış için `/100x-mockup` kullanın.
 
 ### Diğer kurulum yolları
 

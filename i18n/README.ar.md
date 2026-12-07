@@ -52,7 +52,7 @@
 إنه مهارة مفتوحة المصدر لـ Claude Code وCursor وCodex. أعطه مهمة واحدة، مثل إضافة ميزة إلى تطبيقك أو بناء تطبيق صغير من الصفر. يخطط للعمل ويبنيه ويصقله ويختبر الجزء الأهم فيه. ويراجعه نموذج ذكاء اصطناعي ثانٍ. وتحصل في النهاية على تقرير فيه لقطات شاشة ونتائج الاختبارات وكل ما بقي مفتوحًا.
 
 <p align="center">
-  <a href="#التثبيت"><img src="../docs/img/banners/ar/install.png" width="760" alt="التثبيت: /100x-setup · Pi: /skill:100x-setup. Claude Code أو Cursor أو Codex أو Grok أو Pi، وNode 22 أو أحدث."></a>
+  <a href="#التثبيت"><img src="../docs/img/banners/ar/install.png" width="760" alt="التثبيت: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code أو Cursor أو Codex أو Grok أو Pi، وNode 22 أو أحدث."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -355,7 +355,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x أريد أن أقارن أي سهم بمؤشر S&P 500 في تطبيقي لأبحاث سوق الأسهم
 ```
 
-في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى.
+في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`، ويستخدم Pi الصيغة `/skill:`، كما في `/skill:100x-setup` و`/skill:100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى.
 
 ### طرق أخرى للتثبيت
 

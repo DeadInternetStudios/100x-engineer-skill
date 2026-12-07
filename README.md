@@ -50,7 +50,7 @@ Your agent says it's done. You open it and it *kinda* works. It always looks fin
 It is an open-source skill for Claude Code, Cursor, Codex, Pi, OpenCode and Grok. Give it one job, like adding a feature to your app or building a small app from scratch. It plans the work, builds it, polishes it and tests the part that matters most. A second AI model reviews it. You get a report with screenshots, test results and anything still open.
 
 <p align="center">
-  <a href="#install"><img src="docs/img/banners/install.png" width="760" alt="Install: /100x-setup · Pi: /skill:100x-setup. Claude, Cursor, Codex, Grok or Pi, Node 22 or newer."></a>
+  <a href="#install"><img src="docs/img/banners/install.png" width="760" alt="Install: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude, Cursor, Codex, Grok or Pi, Node 22 or newer."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

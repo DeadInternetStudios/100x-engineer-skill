@@ -50,7 +50,7 @@
 เป็นสกิลโอเพนซอร์สสำหรับ Claude Code, Cursor และ Codex มอบงานให้มันหนึ่งอย่าง เช่น เพิ่มฟีเจอร์ในแอปของคุณ หรือสร้างแอปเล็กๆ ขึ้นมาใหม่ตั้งแต่ต้น มันจะวางแผน ลงมือสร้าง เก็บรายละเอียด และทดสอบส่วนที่สำคัญที่สุด จากนั้นโมเดล AI ตัวที่สองจะรีวิวงาน คุณจะได้รายงานที่มีภาพหน้าจอ ผลเทสต์ และทุกเรื่องที่ยังค้างอยู่
 
 <p align="center">
-  <a href="#ติดตั้ง"><img src="../docs/img/banners/th/install.png" width="760" alt="ติดตั้ง: /100x-setup · Pi: /skill:100x-setup ใช้กับ Claude Code, Cursor, Codex, Grok หรือ Pi และ Node 22 ขึ้นไป"></a>
+  <a href="#ติดตั้ง"><img src="../docs/img/banners/th/install.png" width="760" alt="ติดตั้ง: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup ใช้กับ Claude Code, Cursor, Codex, Grok หรือ Pi และ Node 22 ขึ้นไป"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
@@ -350,7 +350,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x ให้ฉันเทียบหุ้นตัวไหนก็ได้กับ S&P 500 ในแอปวิจัยตลาดหุ้นของฉัน
 ```
 
-Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน
+Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ส่วน Pi ใช้ `/skill:` เช่น `/skill:100x-setup` และ `/skill:100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน
 
 ### วิธีติดตั้งแบบอื่น
 
