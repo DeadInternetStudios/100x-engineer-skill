@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/codex-plugin.json",
   "name": "100x-engineer-skill",
   "version": "0.1.6",
-  "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor and Codex.",
+  "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor, Codex, Pi, OpenCode and Grok.",
   "author": {
     "name": "DeadInternetStudios",
     "url": "https://github.com/DeadInternetStudios"
