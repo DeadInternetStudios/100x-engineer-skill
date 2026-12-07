@@ -50,7 +50,7 @@
 यह Claude Code, Cursor और Codex के लिए एक ओपन-सोर्स स्किल है। इसे एक काम दें, जैसे आपके ऐप में कोई फ़ीचर जोड़ना या शुरू से एक छोटा ऐप बनाना। यह काम की योजना बनाता है, उसे बनाता है, निखारता है और सबसे ज़रूरी हिस्से को टेस्ट करता है। एक दूसरा AI मॉडल उसकी समीक्षा करता है। आपको एक रिपोर्ट मिलती है, जिसमें स्क्रीनशॉट, टेस्ट के नतीजे और जो कुछ अभी बाकी है, सब होता है।
 
 <p align="center">
-  <a href="#इंस्टॉल"><img src="../docs/img/banners/hi/install.png" width="760" alt="इंस्टॉल: दो कमांड, फिर /100x-setup। Claude Code, Cursor या Codex, Node 22 या नया।"></a>
+  <a href="#इंस्टॉल"><img src="../docs/img/banners/hi/install.png" width="760" alt="इंस्टॉल: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup। Claude Code, Cursor, Codex, Grok या Pi, Node 22 या नया।"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

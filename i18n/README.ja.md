@@ -50,7 +50,7 @@
 Claude Code、Cursor、Codex 向けのオープンソースのスキルです。アプリへの機能追加や、小さなアプリのゼロからの作成など、仕事をひとつ任せてください。作業を計画し、作り、仕上げ、いちばん大事な部分をテストします。それを別の AI モデルがレビューします。最後に、スクリーンショット、テスト結果、未解決の点をまとめたレポートが届きます。
 
 <p align="center">
-  <a href="#インストール"><img src="../docs/img/banners/ja/install.png" width="760" alt="インストール：コマンド 2 つのあとに /100x-setup。Claude Code、Cursor または Codex、Node 22 以降。"></a>
+  <a href="#インストール"><img src="../docs/img/banners/ja/install.png" width="760" alt="インストール：/100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup。Claude Code、Cursor、Codex、Grok または Pi、Node 22 以降。"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

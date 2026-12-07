@@ -50,7 +50,7 @@
 เป็นสกิลโอเพนซอร์สสำหรับ Claude Code, Cursor และ Codex มอบงานให้มันหนึ่งอย่าง เช่น เพิ่มฟีเจอร์ในแอปของคุณ หรือสร้างแอปเล็กๆ ขึ้นมาใหม่ตั้งแต่ต้น มันจะวางแผน ลงมือสร้าง เก็บรายละเอียด และทดสอบส่วนที่สำคัญที่สุด จากนั้นโมเดล AI ตัวที่สองจะรีวิวงาน คุณจะได้รายงานที่มีภาพหน้าจอ ผลเทสต์ และทุกเรื่องที่ยังค้างอยู่
 
 <p align="center">
-  <a href="#ติดตั้ง"><img src="../docs/img/banners/th/install.png" width="760" alt="ติดตั้ง: สองคำสั่ง แล้วตามด้วย /100x-setup ใช้กับ Claude Code, Cursor หรือ Codex และ Node 22 ขึ้นไป"></a>
+  <a href="#ติดตั้ง"><img src="../docs/img/banners/th/install.png" width="760" alt="ติดตั้ง: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup ใช้กับ Claude Code, Cursor, Codex, Grok หรือ Pi และ Node 22 ขึ้นไป"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

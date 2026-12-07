@@ -27,7 +27,7 @@ const OUT = path.join(ROOT, 'docs', 'img', 'banners');
 // → opens another page. The README links each picture; its alt text says the same words.
 export const BANNERS = [
   ['built', 'PROJECTS', 'Built something with 100x?', 'Send it to theory@deadinternet.com', '@'],
-  ['install', 'INSTALL', 'Two commands, then /100x-setup', 'Claude Code, Cursor or Codex · Node 22+', '↓'],
+  ['install', 'INSTALL', '/100x-setup · Pi: /skill:100x-setup', 'Claude, Cursor, Codex, Grok or Pi · Node 22+', '↓'],
   ['issue', 'ISSUES', 'Did a run go wrong?', 'Tell us what you typed and what happened', '→'],
   ['contribute', 'CONTRIBUTING', 'Help make 100x better', 'Fixes, checks, docs, translations', '→'],
 ];

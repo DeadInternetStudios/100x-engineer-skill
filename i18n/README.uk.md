@@ -50,7 +50,7 @@
 Це скіл з відкритим кодом для Claude Code, Cursor і Codex. Дай йому одне завдання, наприклад додати функцію в застосунок або зробити невеликий застосунок з нуля. Він планує роботу, будує, доводить до ладу й тестує те, що важить найбільше. Друга модель ШІ робить рев’ю. Ти отримуєш звіт зі скриншотами, результатами тестів і всім, що ще лишилося відкритим.
 
 <p align="center">
-  <a href="#встановлення"><img src="../docs/img/banners/uk/install.png" width="760" alt="Встановлення: дві команди, потім /100x-setup. Claude Code, Cursor або Codex, Node 22 або новіший."></a>
+  <a href="#встановлення"><img src="../docs/img/banners/uk/install.png" width="760" alt="Встановлення: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok або Pi, Node 22 або новіший."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
