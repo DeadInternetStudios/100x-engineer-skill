@@ -50,7 +50,7 @@ Ajanınız işin bittiğini söylüyor. Açıyorsunuz, *bir şekilde* çalışı
 Claude Code, Cursor ve Codex için açık kaynaklı bir skill. Ona tek bir iş verin; uygulamanıza bir özellik eklemek ya da sıfırdan küçük bir uygulama yazmak gibi. İşi planlar, yapar, cilalar ve en önemli kısmı test eder. İkinci bir yapay zekâ modeli işi inceler. Sonunda ekran görüntüleri, test sonuçları ve hâlâ açık kalan her şeyin yer aldığı bir rapor alırsınız.
 
 <p align="center">
-  <a href="#kurulum"><img src="../docs/img/banners/tr/install.png" width="760" alt="Kurulum: iki komut, ardından /100x-setup. Claude Code, Cursor veya Codex, Node 22 ya da daha yenisi."></a>
+  <a href="#kurulum"><img src="../docs/img/banners/tr/install.png" width="760" alt="Kurulum: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok veya Pi, Node 22 ya da daha yenisi."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

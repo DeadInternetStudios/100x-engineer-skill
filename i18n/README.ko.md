@@ -50,7 +50,7 @@
 Claude Code, Cursor, Codex용 오픈소스 스킬입니다. 앱에 기능을 추가하거나 작은 앱을 처음부터 만드는 것처럼 일을 하나 맡기세요. 작업을 계획하고, 만들고, 다듬고, 가장 중요한 부분을 테스트합니다. 그다음 두 번째 AI 모델이 검토합니다. 마지막에는 스크린샷, 테스트 결과, 아직 남은 문제가 담긴 보고서를 받습니다.
 
 <p align="center">
-  <a href="#설치"><img src="../docs/img/banners/ko/install.png" width="760" alt="설치: 명령어 두 개, 그다음 /100x-setup. Claude Code, Cursor 또는 Codex, Node 22 이상."></a>
+  <a href="#설치"><img src="../docs/img/banners/ko/install.png" width="760" alt="설치: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok 또는 Pi, Node 22 이상."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

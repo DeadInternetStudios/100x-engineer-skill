@@ -50,7 +50,7 @@
 Это скилл с открытым исходным кодом для Claude Code, Cursor и Codex. Дайте ему одну задачу, например добавить фичу в приложение или собрать небольшое приложение с нуля. Он планирует работу, делает её, доводит до ума и тестирует то, что важнее всего. Вторая ИИ-модель проверяет результат. Вы получаете отчёт со скриншотами, результатами тестов и всем, что ещё осталось открытым.
 
 <p align="center">
-  <a href="#установка"><img src="../docs/img/banners/ru/install.png" width="760" alt="Установка: две команды, затем /100x-setup. Claude Code, Cursor или Codex, Node 22 или новее."></a>
+  <a href="#установка"><img src="../docs/img/banners/ru/install.png" width="760" alt="Установка: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok или Pi, Node 22 или новее."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

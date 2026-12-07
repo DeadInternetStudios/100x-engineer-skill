@@ -50,7 +50,7 @@
 它是一个开源技能（skill），支持 Claude Code、Cursor 和 Codex。交给它一件事，比如给你的应用加一个功能，或者从零做一个小应用。它会规划、构建、打磨，并测试最关键的部分。再由第二个 AI 模型来审查。最后你会拿到一份报告，里面有截图、测试结果和所有还没解决的问题。
 
 <p align="center">
-  <a href="#安装"><img src="../docs/img/banners/zh/install.png" width="760" alt="安装：两条命令，然后运行 /100x-setup。支持 Claude Code、Cursor 或 Codex，需要 Node 22 或更高版本。"></a>
+  <a href="#安装"><img src="../docs/img/banners/zh/install.png" width="760" alt="安装：/100x-setup · Pi: /skill:100x-setup。支持 Claude Code、Cursor、Codex、Grok 或 Pi，需要 Node 22 或更高版本。"></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

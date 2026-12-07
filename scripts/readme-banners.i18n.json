@@ -7,7 +7,7 @@
     },
     "install": {
       "label": "INSTALACIÓN",
-      "title": "Dos comandos y /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -34,7 +34,7 @@
     },
     "install": {
       "label": "安装",
-      "title": "两条命令，再 /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -61,7 +61,7 @@
     },
     "install": {
       "label": "INSTALAÇÃO",
-      "title": "Dois comandos e /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -88,7 +88,7 @@
     },
     "install": {
       "label": "УСТАНОВКА",
-      "title": "Две команды и /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -115,7 +115,7 @@
     },
     "install": {
       "label": "インストール",
-      "title": "2 コマンドで /100x-setup へ",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -142,7 +142,7 @@
     },
     "install": {
       "label": "INSTALLATION",
-      "title": "Deux commandes et /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -169,7 +169,7 @@
     },
     "install": {
       "label": "INSTALLATION",
-      "title": "Zwei Befehle, dann /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -196,7 +196,7 @@
     },
     "install": {
       "label": "التثبيت",
-      "title": "أمران، ثم /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -223,7 +223,7 @@
     },
     "install": {
       "label": "इंस्टॉल",
-      "title": "दो कमांड, फिर /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -250,7 +250,7 @@
     },
     "install": {
       "label": "설치",
-      "title": "명령 두 개, 그다음 /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -277,7 +277,7 @@
     },
     "install": {
       "label": "INSTALASI",
-      "title": "Dua perintah, lalu /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -304,7 +304,7 @@
     },
     "install": {
       "label": "KURULUM",
-      "title": "İki komut, sonra /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -331,7 +331,7 @@
     },
     "install": {
       "label": "CÀI ĐẶT",
-      "title": "Hai lệnh, rồi /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -358,7 +358,7 @@
     },
     "install": {
       "label": "ইনস্টল",
-      "title": "দুটি কমান্ড, তারপর /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -385,7 +385,7 @@
     },
     "install": {
       "label": "INSTALLAZIONE",
-      "title": "Due comandi, poi /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -412,7 +412,7 @@
     },
     "install": {
       "label": "INSTALACJA",
-      "title": "Dwa polecenia i /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -439,7 +439,7 @@
     },
     "install": {
       "label": "ติดตั้ง",
-      "title": "สองคำสั่ง แล้ว /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -466,7 +466,7 @@
     },
     "install": {
       "label": "ВСТАНОВЛЕННЯ",
-      "title": "Дві команди, потім /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {
@@ -493,7 +493,7 @@
     },
     "install": {
       "label": "INSTALLEREN",
-      "title": "2 commando’s, dan /100x-setup",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
       "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
     },
     "issue": {

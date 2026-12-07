@@ -50,7 +50,7 @@ Dein Agent sagt, er ist fertig. Du machst es auf, und es funktioniert *so halbwe
 100x ist ein Open-Source-Skill für Claude Code, Cursor und Codex. Gib ihm eine Aufgabe, etwa ein neues Feature für deine App oder eine kleine App von Grund auf. Er plant die Arbeit, baut sie, poliert sie und testet den Teil, auf den es am meisten ankommt. Ein zweites KI-Modell prüft das Ergebnis. Du bekommst einen Bericht mit Screenshots, Testergebnissen und allem, was noch offen ist.
 
 <p align="center">
-  <a href="#installation"><img src="../docs/img/banners/de/install.png" width="760" alt="Installation: zwei Befehle, dann /100x-setup. Claude Code, Cursor oder Codex, Node 22 oder neuer."></a>
+  <a href="#installation"><img src="../docs/img/banners/de/install.png" width="760" alt="Installation: /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok oder Pi, Node 22 oder neuer."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->

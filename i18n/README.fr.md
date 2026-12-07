@@ -50,7 +50,7 @@ Votre agent dit qu'il a terminé. Vous ouvrez le résultat et ça marche *à peu
 C'est un skill open source pour Claude Code, Cursor et Codex. Donnez-lui une tâche, comme ajouter une fonctionnalité à votre app ou créer une petite app de zéro. Il planifie le travail, le réalise, le peaufine et teste la partie qui compte le plus. Un second modèle d'IA le relit. Vous recevez un rapport avec des captures d'écran, les résultats des tests et tout ce qui reste en suspens.
 
 <p align="center">
-  <a href="#installation"><img src="../docs/img/banners/fr/install.png" width="760" alt="Installation : deux commandes, puis /100x-setup. Claude Code, Cursor ou Codex, Node 22 ou plus récent."></a>
+  <a href="#installation"><img src="../docs/img/banners/fr/install.png" width="760" alt="Installation : /100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok ou Pi, Node 22 ou plus récent."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
