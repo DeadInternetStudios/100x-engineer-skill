@@ -26,7 +26,7 @@ function stubApps(box) {
 const run = (command, env, bin) => spawnSync(SH, ['-c', command], { env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, ...env }, encoding: 'utf8' });
 
 test('the documented apps are the ones the test knows about', () => {
-  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['claude', 'codex', 'cursor', 'gemini', 'opencode']);
+  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['agy', 'claude', 'codex', 'cursor', 'gemini', 'opencode']);
 });
 
 for (const [name, template] of Object.entries(TEMPLATES)) {
