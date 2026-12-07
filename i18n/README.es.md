@@ -316,11 +316,11 @@ hecho con ayuda de 100x
 
 ## Instalación
 
-Necesitas Claude Code, Cursor, Codex o Pi, y Node.js 22 o posterior.
+Necesitas Claude Code, Cursor, Codex, Pi, OpenCode o Grok, y Node.js 22 o posterior.
 
 **1. Instala la herramienta y las skills**
 
-La herramienta viene de una release fijada a una versión y a un SHA-256. Los comandos que la descargan, comprueban la suma de verificación y solo entonces la instalan están en [Install a pinned release](../docs/install.md#install-a-pinned-release), para macOS, Linux y Windows. Ejecútalos. El último, `100x install`, enlaza las skills en tu agente.
+La herramienta viene de una release fijada a una versión y a un SHA-256. Los comandos que la descargan, comprueban la suma de verificación y solo entonces la instalan están en [Install a pinned release](../docs/install.md#install-a-pinned-release), para macOS, Linux y Windows. Ejecútalos. El último, `100x install`, enlaza las skills en tu agente. Si usas OpenCode, ejecuta también `100x install --also opencode`.
 
 Esta página no tiene comandos de instalación propios. Forma parte del archivo de la release, así que no puede llevar la suma de verificación de ese archivo, y una copia de los comandos aquí se ejecutaría sin la comprobación.
 

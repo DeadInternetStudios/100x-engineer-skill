@@ -58,6 +58,21 @@ test('no translated README installs the tool from the main branch, and each link
   }
 });
 
+// A translation that names one app fewer than the English README sends a reader down a path the English page already dropped, and the one
+// step that was missing there for three releases was the `--also opencode` line, so both are pinned here rather than left to review.
+test('every translated README names the same apps as the English one and carries the OpenCode step', () => {
+  const APPS = ['Claude', 'Cursor', 'Codex', 'Pi', 'OpenCode', 'Grok'];
+  const dir = path.join(ROOT, 'i18n');
+  const english = read('README.md');
+  for (const app of APPS) assert.ok(english.includes(app), `the English README names ${app}`);
+  assert.ok(english.includes('`100x install --also opencode`'), 'the English README carries the OpenCode step');
+  for (const name of fs.readdirSync(dir).filter((entry) => /^README\.[a-z-]+\.md$/.test(entry))) {
+    const text = read(`i18n/${name}`);
+    for (const app of APPS) assert.ok(text.includes(app), `i18n/${name} names ${app}, as the English README does`);
+    assert.ok(text.includes('`100x install --also opencode`'), `i18n/${name} carries the OpenCode step`);
+  }
+});
+
 test('the install page does not go on to install when the checksum or npm fails', () => {
   const page = read(INSTALL_PAGE);
   const bash = page.split('\n').filter((line) => line.includes(FILE) || line.startsWith('100x install'));

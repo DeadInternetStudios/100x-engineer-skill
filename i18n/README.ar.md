@@ -318,11 +318,11 @@ Blueprint وEncore، بمساعدة<br>
 
 ## التثبيت
 
-تحتاج إلى Claude Code أو Cursor أو Codex أو Pi، وإلى Node.js 22 أو أحدث.
+تحتاج إلى Claude Code أو Cursor أو Codex أو Pi أو OpenCode أو Grok، وإلى Node.js 22 أو أحدث.
 
 **1. ثبّت الأداة والمهارات**
 
-تأتي الأداة من إصدار مثبّت على نسخة واحدة وعلى SHA-256 واحد. الأوامر التي تنزّلها وتتحقق من المجموع الاختباري ثم تثبّتها فقط بعد ذلك موجودة في [Install a pinned release](../docs/install.md#install-a-pinned-release) لأنظمة macOS وLinux وWindows. شغّلها. آخر أمر فيها، `100x install`، يربط المهارات بوكيلك.
+تأتي الأداة من إصدار مثبّت على نسخة واحدة وعلى SHA-256 واحد. الأوامر التي تنزّلها وتتحقق من المجموع الاختباري ثم تثبّتها فقط بعد ذلك موجودة في [Install a pinned release](../docs/install.md#install-a-pinned-release) لأنظمة macOS وLinux وWindows. شغّلها. آخر أمر فيها، `100x install`، يربط المهارات بوكيلك. إن كنت تستخدم OpenCode، شغّل أيضًا `100x install --also opencode`.
 
 لا تحتوي هذه الصفحة على أوامر تثبيت خاصة بها. فهي جزء من ملف الإصدار، لذلك لا تستطيع حمل المجموع الاختباري لذلك الملف، وأي نسخة من الأوامر هنا ستعمل دون هذا الفحص.
 

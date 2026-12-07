@@ -316,11 +316,11 @@ hattı, 100x desteğiyle yapıldı
 
 ## Kurulum
 
-Claude Code, Cursor, Codex ya da Pi ve Node.js 22 veya daha yenisi gerekir.
+Claude Code, Cursor, Codex, Pi, OpenCode ya da Grok ve Node.js 22 veya daha yenisi gerekir.
 
 **1. Aracı ve skill'leri kurun**
 
-Araç, bir sürüme ve bir SHA-256'ya sabitlenmiş bir release'ten gelir. Onu indiren, sağlama toplamını kontrol eden ve ancak ondan sonra kuran komutlar macOS, Linux ve Windows için [Install a pinned release](../docs/install.md#install-a-pinned-release) bölümündedir. Onları çalıştırın. Sonuncusu olan `100x install`, skill'leri ajanınıza bağlar.
+Araç, bir sürüme ve bir SHA-256'ya sabitlenmiş bir release'ten gelir. Onu indiren, sağlama toplamını kontrol eden ve ancak ondan sonra kuran komutlar macOS, Linux ve Windows için [Install a pinned release](../docs/install.md#install-a-pinned-release) bölümündedir. Onları çalıştırın. Sonuncusu olan `100x install`, skill'leri ajanınıza bağlar. OpenCode kullanıyorsanız `100x install --also opencode` komutunu da çalıştırın.
 
 Bu sayfanın kendine ait kurulum komutu yoktur. Release dosyasının bir parçasıdır, bu yüzden o dosyanın sağlama toplamını taşıyamaz ve buradaki bir komut kopyası kontrol olmadan çalışırdı.
 

@@ -316,11 +316,11 @@ làm với sự hỗ trợ của 100x
 
 ## Cài đặt
 
-Bạn cần Claude Code, Cursor, Codex hoặc Pi, và Node.js 22 trở lên.
+Bạn cần Claude Code, Cursor, Codex, Pi, OpenCode hoặc Grok, và Node.js 22 trở lên.
 
 **1. Cài công cụ và các skill**
 
-Công cụ đến từ một bản phát hành được ghim vào một phiên bản và một SHA-256. Các lệnh tải nó về, kiểm tra checksum rồi mới cài nằm ở [Install a pinned release](../docs/install.md#install-a-pinned-release), cho macOS, Linux và Windows. Hãy chạy chúng. Lệnh cuối, `100x install`, liên kết các skill vào agent của bạn.
+Công cụ đến từ một bản phát hành được ghim vào một phiên bản và một SHA-256. Các lệnh tải nó về, kiểm tra checksum rồi mới cài nằm ở [Install a pinned release](../docs/install.md#install-a-pinned-release), cho macOS, Linux và Windows. Hãy chạy chúng. Lệnh cuối, `100x install`, liên kết các skill vào agent của bạn. Nếu bạn dùng OpenCode, hãy chạy thêm `100x install --also opencode`.
 
 Trang này không có lệnh cài đặt riêng. Nó là một phần của tệp phát hành, nên không thể mang checksum của tệp đó, và một bản sao các lệnh ở đây sẽ chạy mà không qua bước kiểm tra.
 

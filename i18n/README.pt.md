@@ -316,11 +316,11 @@ O 100x troca tempo e uso por provas.
 
 ## Instalação
 
-Você precisa de Claude Code, Cursor, Codex ou Pi, e Node.js 22 ou mais recente.
+Você precisa de Claude Code, Cursor, Codex, Pi, OpenCode ou Grok, e Node.js 22 ou mais recente.
 
 **1. Instale a ferramenta e as skills**
 
-A ferramenta vem de uma release fixada em uma versão e um SHA-256. Os comandos que a baixam, conferem o checksum e só então a instalam estão em [Install a pinned release](../docs/install.md#install-a-pinned-release), para macOS, Linux e Windows. Execute-os. O último, `100x install`, vincula as skills ao seu agente.
+A ferramenta vem de uma release fixada em uma versão e um SHA-256. Os comandos que a baixam, conferem o checksum e só então a instalam estão em [Install a pinned release](../docs/install.md#install-a-pinned-release), para macOS, Linux e Windows. Execute-os. O último, `100x install`, vincula as skills ao seu agente. Se você usa o OpenCode, rode também `100x install --also opencode`.
 
 Esta página não tem comandos de instalação próprios. Ela faz parte do arquivo da release, então não pode carregar o checksum desse arquivo, e uma cópia dos comandos aqui rodaria sem a verificação.
 
