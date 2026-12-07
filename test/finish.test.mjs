@@ -522,7 +522,9 @@ test('a finished run stays finished in status after its folder moves, and a new 
   fs.renameSync(box.project, moved);
   assert.match(statusOf(box, moved), /FINISHED .*Verdict/);
   assert.doesNotMatch(statusOf(box, moved), /NOT FINISHED/);
-  startRow(path.join(moved, '.100x', 'decisions.tsv'), 'next-run');
+  // The start row is written one second after the finish, because the row keeps whole seconds and a run that began in the same
+  // second as the one run.json names cannot be told from it. A person begins a run by hand, so this is the only way the clock reads.
+  startRow(path.join(moved, '.100x', 'decisions.tsv'), 'next-run', { now: new Date(Date.now() + 2000) });
   assert.match(statusOf(box, moved), /\nRun +NOT FINISHED\n/, 'a run that began after the finish is open, and was never half finished');
   assert.equal(cli(['finish', '--show'], { cwd: moved, env: box.env }).code, 1);
   box.cleanup();
