@@ -50,7 +50,7 @@ Agen Anda bilang sudah selesai. Anda buka, dan hasilnya *lumayan* jalan. Selalu 
 Ini skill open source untuk Claude Code, Cursor, dan Codex. Beri satu tugas, misalnya menambahkan fitur ke aplikasi Anda atau membuat aplikasi kecil dari nol. Skill ini merencanakan pekerjaannya, membangunnya, memolesnya, dan menguji bagian yang paling penting. Model AI kedua meninjaunya. Anda mendapat laporan berisi screenshot, hasil tes, dan semua yang masih terbuka.
 
 <p align="center">
-  <a href="#instalasi"><img src="../docs/img/banners/id/install.png" width="760" alt="Instalasi: dua perintah, lalu /100x-setup. Claude Code, Cursor, atau Codex, Node 22 atau lebih baru."></a>
+  <a href="#instalasi"><img src="../docs/img/banners/id/install.png" width="760" alt="Instalasi: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude Code, Cursor, Codex, Grok, atau Pi, Node 22 atau lebih baru."></a>
 </p>
 
 <!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
