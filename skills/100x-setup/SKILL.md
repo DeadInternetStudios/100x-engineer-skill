@@ -29,7 +29,7 @@ This skill runs `100x`, the model list command of the app (`100x helper models`,
 
 ## Steps
 
-1. `100x config print --sources`. Find the model list for this app, as `100x ref apps` says. In Cursor it is `100x helper models`, after `100x helper setup` and `100x helper login` once. Elsewhere use the app's own list or list command, `pi --list-models` in Pi and `opencode models` in opencode, and `command -v claude codex gemini opencode` shows which other agent apps are installed and can act as the judge. With no list at all, work from what you know and ask the owner to correct the names.
+1. `100x config print --sources`. Find the model list for this app, as `100x ref apps` says. In Cursor it is `100x helper models`, after `100x helper setup` and `100x helper login` once. Elsewhere use the app's own list or list command, `pi --list-models` in Pi, `opencode models` in opencode and `agy models` in the Antigravity CLI, and `command -v claude codex gemini opencode agy` shows which other agent apps are installed and can act as the judge. With no list at all, work from what you know and ask the owner to correct the names.
 2. Scope. Setup is global unless the owner says "local" or "this project". Local writes `<project>/.100x/config.json` and wins over global, key by key. For a local setup in a folder with no `.100x` yet, run `100x init` first. A global setup needs no project folder, so run no `100x init` for it.
 3. Ask one question, exactly in this shape. Nothing before it, nothing after it.
 
