@@ -316,11 +316,11 @@ fait avec l'aide de 100x
 
 ## Installation
 
-Il vous faut Claude Code, Cursor, Codex ou Pi, et Node.js 22 ou plus récent.
+Il vous faut Claude Code, Cursor, Codex, Pi, OpenCode ou Grok, et Node.js 22 ou plus récent.
 
 **1. Installez l'outil et les skills**
 
-L'outil vient d'une release figée sur une version et un SHA-256. Les commandes qui le téléchargent, vérifient la somme de contrôle et ne l'installent qu'ensuite se trouvent dans [Install a pinned release](../docs/install.md#install-a-pinned-release), pour macOS, Linux et Windows. Exécutez-les. La dernière, `100x install`, relie les skills à votre agent.
+L'outil vient d'une release figée sur une version et un SHA-256. Les commandes qui le téléchargent, vérifient la somme de contrôle et ne l'installent qu'ensuite se trouvent dans [Install a pinned release](../docs/install.md#install-a-pinned-release), pour macOS, Linux et Windows. Exécutez-les. La dernière, `100x install`, relie les skills à votre agent. Si vous utilisez OpenCode, lancez aussi `100x install --also opencode`.
 
 Cette page n'a pas de commandes d'installation qui lui soient propres. Elle fait partie du fichier de la release, elle ne peut donc pas porter la somme de contrôle de ce fichier, et une copie des commandes ici s'exécuterait sans la vérification.
 

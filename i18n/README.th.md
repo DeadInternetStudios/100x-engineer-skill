@@ -313,11 +313,11 @@ Blueprint และ Encore โดยมี<br>
 
 ## ติดตั้ง
 
-คุณต้องมี Claude Code, Cursor, Codex หรือ Pi และ Node.js 22 ขึ้นไป
+คุณต้องมี Claude Code, Cursor, Codex, Pi, OpenCode หรือ Grok และ Node.js 22 ขึ้นไป
 
 **1. ติดตั้งเครื่องมือและสกิล**
 
-เครื่องมือมาจากรีลีสที่ปักหมุดไว้กับเวอร์ชันเดียวและ SHA-256 เดียว คำสั่งที่ดาวน์โหลด ตรวจ checksum แล้วค่อยติดตั้ง อยู่ใน [Install a pinned release](../docs/install.md#install-a-pinned-release) สำหรับ macOS, Linux และ Windows ให้รันคำสั่งเหล่านั้น คำสั่งสุดท้าย `100x install` จะลิงก์สกิลเข้ากับเอเจนต์ของคุณ
+เครื่องมือมาจากรีลีสที่ปักหมุดไว้กับเวอร์ชันเดียวและ SHA-256 เดียว คำสั่งที่ดาวน์โหลด ตรวจ checksum แล้วค่อยติดตั้ง อยู่ใน [Install a pinned release](../docs/install.md#install-a-pinned-release) สำหรับ macOS, Linux และ Windows ให้รันคำสั่งเหล่านั้น คำสั่งสุดท้าย `100x install` จะลิงก์สกิลเข้ากับเอเจนต์ของคุณ ถ้าใช้ OpenCode ให้รัน `100x install --also opencode` ด้วย
 
 หน้านี้ไม่มีคำสั่งติดตั้งของตัวเอง เพราะเป็นส่วนหนึ่งของไฟล์รีลีส จึงใส่ checksum ของไฟล์นั้นไม่ได้ และถ้ามีคำสั่งสำเนาอยู่ที่นี่ ก็จะรันโดยไม่ผ่านการตรวจ
 

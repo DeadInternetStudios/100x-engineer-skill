@@ -316,11 +316,11 @@ animiert, gebaut mit Hilfe von 100x
 
 ## Installation
 
-Du brauchst Claude Code, Cursor, Codex oder Pi und Node.js 22 oder neuer.
+Du brauchst Claude Code, Cursor, Codex, Pi, OpenCode oder Grok und Node.js 22 oder neuer.
 
 **1. Das Tool und die Skills installieren**
 
-Das Tool kommt aus einem Release, das auf eine Version und einen SHA-256 festgelegt ist. Die Befehle, die es herunterladen, die Prüfsumme kontrollieren und es erst dann installieren, stehen unter [Install a pinned release](../docs/install.md#install-a-pinned-release), für macOS, Linux und Windows. Führ sie aus. Der letzte, `100x install`, verlinkt die Skills in deinen Agenten.
+Das Tool kommt aus einem Release, das auf eine Version und einen SHA-256 festgelegt ist. Die Befehle, die es herunterladen, die Prüfsumme kontrollieren und es erst dann installieren, stehen unter [Install a pinned release](../docs/install.md#install-a-pinned-release), für macOS, Linux und Windows. Führ sie aus. Der letzte, `100x install`, verlinkt die Skills in deinen Agenten. Wenn du OpenCode nutzt, führ auch `100x install --also opencode` aus.
 
 Diese Seite enthält keine eigenen Installationsbefehle. Sie gehört zur Release-Datei und kann deshalb nicht die Prüfsumme dieser Datei tragen, und eine Kopie der Befehle hier würde ohne die Prüfung laufen.
 

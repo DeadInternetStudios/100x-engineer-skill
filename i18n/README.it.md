@@ -316,11 +316,11 @@ creata con l'aiuto di 100x
 
 ## Installazione
 
-Ti servono Claude Code, Cursor, Codex o Pi, e Node.js 22 o successivo.
+Ti servono Claude Code, Cursor, Codex, Pi, OpenCode o Grok, e Node.js 22 o successivo.
 
 **1. Installa lo strumento e le skill**
 
-Lo strumento arriva da una release fissata a una versione e a un SHA-256. I comandi che lo scaricano, controllano il checksum e solo dopo lo installano sono in [Install a pinned release](../docs/install.md#install-a-pinned-release), per macOS, Linux e Windows. Eseguili. L'ultimo, `100x install`, collega le skill al tuo agente.
+Lo strumento arriva da una release fissata a una versione e a un SHA-256. I comandi che lo scaricano, controllano il checksum e solo dopo lo installano sono in [Install a pinned release](../docs/install.md#install-a-pinned-release), per macOS, Linux e Windows. Eseguili. L'ultimo, `100x install`, collega le skill al tuo agente. Se usi OpenCode, esegui anche `100x install --also opencode`.
 
 Questa pagina non ha comandi di installazione propri. Fa parte del file della release, quindi non può contenere il checksum di quel file, e una copia dei comandi qui verrebbe eseguita senza il controllo.
 

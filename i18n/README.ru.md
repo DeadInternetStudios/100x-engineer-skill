@@ -316,11 +316,11 @@ Next likely asks: Count dividends in the comparison; Show the gap for several st
 
 ## Установка
 
-Нужны Claude Code, Cursor, Codex или Pi и Node.js 22 или новее.
+Нужны Claude Code, Cursor, Codex, Pi, OpenCode или Grok и Node.js 22 или новее.
 
 **1. Установите инструмент и скиллы**
 
-Инструмент ставится из релиза, закреплённого за одной версией и одним SHA-256. Команды, которые скачивают его, проверяют контрольную сумму и только потом устанавливают, есть в [Install a pinned release](../docs/install.md#install-a-pinned-release) для macOS, Linux и Windows. Выполните их. Последняя, `100x install`, подключает скиллы к вашему агенту.
+Инструмент ставится из релиза, закреплённого за одной версией и одним SHA-256. Команды, которые скачивают его, проверяют контрольную сумму и только потом устанавливают, есть в [Install a pinned release](../docs/install.md#install-a-pinned-release) для macOS, Linux и Windows. Выполните их. Последняя, `100x install`, подключает скиллы к вашему агенту. Если вы пользуетесь OpenCode, выполните ещё `100x install --also opencode`.
 
 На этой странице нет собственных команд установки. Она входит в файл релиза, поэтому не может содержать контрольную сумму этого файла, а копия команд здесь выполнялась бы без проверки.
 

@@ -313,11 +313,11 @@ Blueprint와 Encore 기반의<br>
 
 ## 설치
 
-Claude Code, Cursor, Codex 또는 Pi와 Node.js 22 이상이 필요합니다.
+Claude Code, Cursor, Codex, Pi, OpenCode 또는 Grok와 Node.js 22 이상이 필요합니다.
 
 **1. 도구와 스킬 설치**
 
-도구는 버전 하나와 SHA-256 하나로 고정된 릴리스에서 받습니다. 내려받고, 체크섬을 확인한 뒤에야 설치하는 명령은 macOS, Linux, Windows용으로 [Install a pinned release](../docs/install.md#install-a-pinned-release)에 있습니다. 그 명령을 실행하세요. 마지막 `100x install`이 스킬을 에이전트에 연결합니다.
+도구는 버전 하나와 SHA-256 하나로 고정된 릴리스에서 받습니다. 내려받고, 체크섬을 확인한 뒤에야 설치하는 명령은 macOS, Linux, Windows용으로 [Install a pinned release](../docs/install.md#install-a-pinned-release)에 있습니다. 그 명령을 실행하세요. 마지막 `100x install`이 스킬을 에이전트에 연결합니다. OpenCode를 쓴다면 `100x install --also opencode`도 실행하세요.
 
 이 페이지에는 자체 설치 명령이 없습니다. 이 페이지는 릴리스 파일의 일부라서 그 파일의 체크섬을 담을 수 없고, 여기에 명령을 복사해 두면 확인 없이 실행됩니다.
 

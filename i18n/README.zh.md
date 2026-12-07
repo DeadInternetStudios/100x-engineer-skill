@@ -312,11 +312,11 @@ Next likely asks: Count dividends in the comparison; Show the gap for several st
 
 ## 安装
 
-你需要 Claude Code、Cursor、Codex 或 Pi，以及 Node.js 22 或更高版本。
+你需要 Claude Code、Cursor、Codex、Pi、OpenCode 或 Grok，以及 Node.js 22 或更高版本。
 
 **1. 安装工具和技能**
 
-工具来自固定在某一个版本和某一个 SHA-256 上的发布版。下载、校验校验和、然后才安装的命令，在 [Install a pinned release](../docs/install.md#install-a-pinned-release) 里，涵盖 macOS、Linux 和 Windows。照着运行即可。最后一条 `100x install` 会把技能链接到你的智能体。
+工具来自固定在某一个版本和某一个 SHA-256 上的发布版。下载、校验校验和、然后才安装的命令，在 [Install a pinned release](../docs/install.md#install-a-pinned-release) 里，涵盖 macOS、Linux 和 Windows。照着运行即可。最后一条 `100x install` 会把技能链接到你的智能体。如果你用 OpenCode，也运行 `100x install --also opencode`。
 
 本页没有自己的安装命令。它是发布文件的一部分，带不了该文件的校验和，在这里放一份命令副本，运行时就不会经过校验。
 

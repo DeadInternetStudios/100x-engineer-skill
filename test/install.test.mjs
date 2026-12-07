@@ -50,7 +50,12 @@ test('the closing line names the apps a default install does not reach, and the 
   const bare = install(alone).out;
   assert.doesNotMatch(bare, /is on this machine|are on this machine/, 'no app folder, nothing to say about one');
   assert.match(bare, new RegExp(`Installed\\. Call the 100x skill with a brief in a new thread of your agent app\\.\\n${MODES_LINE}\\nNo agent app was found here\\.`));
-  assert.match(bare, /No agent app was found here\. If yours does not read ~\/\.agents\/skills, run `100x install --also claude,codex,opencode,pi,cursor` to link the skills into its folder\./);
+  assert.match(bare, /No agent app was found here\. If yours does not read ~\/\.agents\/skills, run `100x install --also claude,codex,grok,opencode,pi,cursor` to link the skills into its folder\./);
+  const grok = sandbox();
+  const groked = install(grok, '--also', 'grok').out;
+  assert.match(groked, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Grok\.\n/, 'Grok starts a skill with a slash, so it is named like Claude Code and Cursor');
+  for (const name of SKILLS) assert.equal(fs.realpathSync(path.join(grok.home, '.grok', 'skills', name)), fs.realpathSync(path.join(ROOT, 'skills', name)), '--also grok links its folder');
+  grok.cleanup();
   const cursor = sandbox();
   const named = install(cursor, '--also', 'cursor').out;
   assert.match(named, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Cursor\.\n/);

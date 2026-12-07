@@ -316,11 +316,11 @@ karakter, dibuat dengan bantuan 100x
 
 ## Instalasi
 
-Anda butuh Claude Code, Cursor, Codex, atau Pi, dan Node.js 22 atau lebih baru.
+Anda butuh Claude Code, Cursor, Codex, Pi, OpenCode, atau Grok, dan Node.js 22 atau lebih baru.
 
 **1. Instal tool dan skill-nya**
 
-Tool-nya berasal dari rilis yang dikunci ke satu versi dan satu SHA-256. Perintah yang mengunduhnya, memeriksa checksum, lalu baru memasangnya ada di [Install a pinned release](../docs/install.md#install-a-pinned-release), untuk macOS, Linux, dan Windows. Jalankan perintah itu. Perintah terakhir, `100x install`, menautkan skill ke agen Anda.
+Tool-nya berasal dari rilis yang dikunci ke satu versi dan satu SHA-256. Perintah yang mengunduhnya, memeriksa checksum, lalu baru memasangnya ada di [Install a pinned release](../docs/install.md#install-a-pinned-release), untuk macOS, Linux, dan Windows. Jalankan perintah itu. Perintah terakhir, `100x install`, menautkan skill ke agen Anda. Kalau Anda memakai OpenCode, jalankan juga `100x install --also opencode`.
 
 Halaman ini tidak punya perintah instal sendiri. Halaman ini bagian dari berkas rilis, jadi tidak bisa memuat checksum berkas itu, dan salinan perintah di sini akan berjalan tanpa pemeriksaan.
 

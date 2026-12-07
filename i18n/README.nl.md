@@ -316,11 +316,11 @@ gebouwd met hulp van 100x
 
 ## Installeren
 
-Je hebt Claude Code, Cursor, Codex of Pi nodig, en Node.js 22 of nieuwer.
+Je hebt Claude Code, Cursor, Codex, Pi, OpenCode of Grok nodig, en Node.js 22 of nieuwer.
 
 **1. Installeer de tool en de skills**
 
-De tool komt uit een release die vastgezet is op één versie en één SHA-256. De commando's die hem downloaden, de checksum controleren en hem pas daarna installeren staan in [Install a pinned release](../docs/install.md#install-a-pinned-release), voor macOS, Linux en Windows. Voer ze uit. Het laatste, `100x install`, koppelt de skills aan je agent.
+De tool komt uit een release die vastgezet is op één versie en één SHA-256. De commando's die hem downloaden, de checksum controleren en hem pas daarna installeren staan in [Install a pinned release](../docs/install.md#install-a-pinned-release), voor macOS, Linux en Windows. Voer ze uit. Het laatste, `100x install`, koppelt de skills aan je agent. Gebruik je OpenCode, voer dan ook `100x install --also opencode` uit.
 
 Deze pagina heeft geen eigen installatiecommando's. Ze is onderdeel van het releasebestand en kan dus de checksum van dat bestand niet bevatten, en een kopie van de commando's hier zou zonder die controle draaien.
 

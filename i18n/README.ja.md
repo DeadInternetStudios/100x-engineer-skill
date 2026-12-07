@@ -313,11 +313,11 @@ Blueprint と Encore で作った<br>
 
 ## インストール
 
-Claude Code、Cursor、Codex または Pi と、Node.js 22 以降が必要です。
+Claude Code、Cursor、Codex、Pi、OpenCode または Grok と、Node.js 22 以降が必要です。
 
 **1. ツールとスキルをインストールする**
 
-ツールは、1 つのバージョンと 1 つの SHA-256 に固定されたリリースから入れます。ダウンロードし、チェックサムを確かめてから初めてインストールするコマンドは、macOS、Linux、Windows 向けに [Install a pinned release](../docs/install.md#install-a-pinned-release) にあります。それを実行してください。最後の `100x install` が、スキルをエージェントにリンクします。
+ツールは、1 つのバージョンと 1 つの SHA-256 に固定されたリリースから入れます。ダウンロードし、チェックサムを確かめてから初めてインストールするコマンドは、macOS、Linux、Windows 向けに [Install a pinned release](../docs/install.md#install-a-pinned-release) にあります。それを実行してください。最後の `100x install` が、スキルをエージェントにリンクします。OpenCode を使うなら、`100x install --also opencode` も実行してください。
 
 このページには、独自のインストールコマンドはありません。このページはリリースファイルの一部で、そのファイルのチェックサムを持てないため、ここにコマンドのコピーを置くと、確認なしで実行されてしまいます。
 
