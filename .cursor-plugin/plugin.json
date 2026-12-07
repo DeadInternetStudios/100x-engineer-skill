@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json.schemastore.org/cursor-plugin.json",
   "name": "100x-engineer-skill",
   "displayName": "100x Engineer Skill",
   "version": "0.1.6",
