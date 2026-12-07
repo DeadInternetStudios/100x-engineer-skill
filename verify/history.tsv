@@ -1478,3 +1478,9 @@ ts	id	event	commit	hash	note	result
 2026-12-06T18:29:18Z	finish-show-reprints	sync	6559c26	83c2f1bf73bcab91	finish drops the old marker first; status and --show share finishedMarker	holds
 2026-12-06T18:29:18Z	finish-show-refuses	run	6559c26	83c2f1bf73bcab91	exit 0, 2.4 s	holds
 2026-12-06T18:29:20Z	finish-show-refuses	sync	6559c26	83c2f1bf73bcab91	finish drops the old marker first; status and --show share finishedMarker	holds
+2026-12-07T13:27:24Z	msg-step-cap	run	0e2c6cf	f00b1646026b9859	exit 0, 1.6 s	holds
+2026-12-07T13:27:26Z	msg-step-cap	sync	0e2c6cf	f00b1646026b9859	run start compared on the start row, so a closing done row begins nothing	holds
+2026-12-07T13:27:26Z	finish-show-reprints	run	0e2c6cf	18e9096e37a3e97b	exit 0, 4.1 s	holds
+2026-12-07T13:27:30Z	finish-show-reprints	sync	0e2c6cf	18e9096e37a3e97b	run start compared on the start row, so a closing done row begins nothing	holds
+2026-12-07T13:27:31Z	finish-show-refuses	run	0e2c6cf	18e9096e37a3e97b	exit 0, 2.4 s	holds
+2026-12-07T13:27:33Z	finish-show-refuses	sync	0e2c6cf	18e9096e37a3e97b	run start compared on the start row, so a closing done row begins nothing	holds
