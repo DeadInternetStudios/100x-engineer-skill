@@ -316,28 +316,22 @@ Mac-застосунок на Swift, яким<br>
 
 ## Встановлення
 
-Потрібні Claude Code, Cursor або Codex і Node.js 22 або новіший.
+Потрібні Claude Code, Cursor, Codex або Pi і Node.js 22 або новіший.
 
 **1. Встанови інструмент і скіли**
 
-Обери один зі способів:
+Інструмент береться з релізу, прив'язаного до однієї версії та одного SHA-256. Команди, які завантажують його, перевіряють контрольну суму і лише потім встановлюють, є в [Install a pinned release](../docs/install.md#install-a-pinned-release), для macOS, Linux і Windows. Виконай їх. Остання, `100x install`, підключає скіли до твого агента.
 
-**npm**
+На цій сторінці немає власних команд встановлення. Вона є частиною файлу релізу, тому не може містити контрольну суму цього файлу, а копія команд тут виконувалася б без перевірки.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Щоб отримати скіли через skills.sh, спершу встанови інструмент цими командами, а потім виконай:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-Інструмент `skills` копіює лише скіли, тож інструмент `100x` усе одно встановлюється через npm. Потім `100x install` бачить копії й не чіпає їх. Оновлюй їх командою `npx skills update -g`.
+Інструмент `skills` копіює лише скіли, тож інструмент `100x` і далі береться з релізу. Потім `100x install` бачить копії й не чіпає їх. Оновлюй їх через `npx skills update -g`.
 
 **2. Налаштуй, у своєму агенті**
 
@@ -353,7 +347,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x Дай мені порівнювати будь-яку акцію з S&P 500 у моєму застосунку для дослідження фондового ринку
 ```
 
-Claude Code і Cursor запускають скіл через `/`. Codex використовує `$`, як у `$100x-setup` і `$100x`. Бери `/100x-overnight`, коли йдеш на ніч, або `/100x-mockup` для першого погляду.
+Claude Code і Cursor запускають скіл через `/`. Codex використовує `$`, як у `$100x-setup` і `$100x`, а Pi — `/skill:`, як у `/skill:100x-setup` і `/skill:100x`. Бери `/100x-overnight`, коли йдеш на ніч, або `/100x-mockup` для першого погляду. У Pi це `/skill:100x-overnight` і `/skill:100x-mockup`.
 
 ### Інші способи встановлення
 

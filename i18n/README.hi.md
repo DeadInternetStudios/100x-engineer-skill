@@ -316,28 +316,22 @@ Blueprint और Encore पर बना एक<br>
 
 ## इंस्टॉल
 
-आपको Claude Code, Cursor या Codex, और Node.js 22 या नया चाहिए।
+आपको Claude Code, Cursor, Codex या Pi, और Node.js 22 या नया चाहिए।
 
 **1. टूल और स्किल इंस्टॉल करें**
 
-कोई एक चुनें:
+टूल एक ऐसी रिलीज़ से आता है जो एक वर्ज़न और एक SHA-256 पर पिन है। जो कमांड उसे डाउनलोड करती हैं, चेकसम जाँचती हैं और उसके बाद ही इंस्टॉल करती हैं, वे macOS, Linux और Windows के लिए [Install a pinned release](../docs/install.md#install-a-pinned-release) में हैं। उन्हें चलाएँ। आख़िरी कमांड, `100x install`, स्किल को आपके एजेंट से लिंक करती है।
 
-**npm**
+इस पेज में अपनी कोई इंस्टॉल कमांड नहीं है। यह रिलीज़ फ़ाइल का ही हिस्सा है, इसलिए उस फ़ाइल का चेकसम इसमें नहीं हो सकता, और यहाँ कमांड की कॉपी जाँच के बिना चलती।
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+skills.sh से स्किल पाने के लिए पहले उन्हीं कमांड से टूल इंस्टॉल करें, फिर चलाएँ:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` टूल सिर्फ़ स्किल कॉपी करता है, इसलिए `100x` टूल अब भी npm से आता है। इसके बाद `100x install` इन कॉपियों को देखता है और उन्हें छेड़ता नहीं। अपडेट के लिए `npx skills update -g` चलाएँ।
+`skills` टूल सिर्फ़ स्किल कॉपी करता है, इसलिए `100x` टूल अब भी रिलीज़ से ही आता है। उसके बाद `100x install` कॉपियों को पहचानकर उन्हें जैसा है वैसा छोड़ देता है। अपडेट करने के लिए `npx skills update -g` चलाएँ।
 
 **2. अपने एजेंट में सेटअप करें**
 
@@ -353,7 +347,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x मेरे स्टॉक मार्केट रिसर्च ऐप में मुझे किसी भी स्टॉक की तुलना S&P 500 से करने दो
 ```
 
-Claude Code और Cursor में स्किल `/` से शुरू होती है। Codex `$` इस्तेमाल करता है, जैसे `$100x-setup` और `$100x`। रात भर के लिए जा रहे हों तो `/100x-overnight` इस्तेमाल करें, या पहली झलक के लिए `/100x-mockup`।
+Claude Code और Cursor में स्किल `/` से शुरू होती है। Codex `$` इस्तेमाल करता है, जैसे `$100x-setup` और `$100x`, और Pi `/skill:` इस्तेमाल करता है, जैसे `/skill:100x-setup` और `/skill:100x`। रात भर के लिए जा रहे हों तो `/100x-overnight` इस्तेमाल करें, या पहली झलक के लिए `/100x-mockup`। Pi पर `/skill:100x-overnight` और `/skill:100x-mockup`।
 
 ### इंस्टॉल के दूसरे तरीके
 

@@ -316,28 +316,22 @@ làm với sự hỗ trợ của 100x
 
 ## Cài đặt
 
-Bạn cần Claude Code, Cursor hoặc Codex, và Node.js 22 trở lên.
+Bạn cần Claude Code, Cursor, Codex hoặc Pi, và Node.js 22 trở lên.
 
 **1. Cài công cụ và các skill**
 
-Chọn một cách:
+Công cụ đến từ một bản phát hành được ghim vào một phiên bản và một SHA-256. Các lệnh tải nó về, kiểm tra checksum rồi mới cài nằm ở [Install a pinned release](../docs/install.md#install-a-pinned-release), cho macOS, Linux và Windows. Hãy chạy chúng. Lệnh cuối, `100x install`, liên kết các skill vào agent của bạn.
 
-**npm**
+Trang này không có lệnh cài đặt riêng. Nó là một phần của tệp phát hành, nên không thể mang checksum của tệp đó, và một bản sao các lệnh ở đây sẽ chạy mà không qua bước kiểm tra.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Để lấy các skill qua skills.sh, hãy cài công cụ bằng các lệnh đó trước, rồi chạy:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-Công cụ `skills` chỉ sao chép các skill, nên công cụ `100x` vẫn được cài từ npm. Sau đó `100x install` thấy các bản sao và không động đến chúng. Cập nhật bằng `npx skills update -g`.
+Công cụ `skills` chỉ sao chép các skill, nên công cụ `100x` vẫn đến từ bản phát hành. Sau đó `100x install` thấy các bản sao và để nguyên. Cập nhật bằng `npx skills update -g`.
 
 **2. Thiết lập, ngay trong agent của bạn**
 
@@ -353,7 +347,7 @@ Nó sẽ hỏi bạn đang dùng gói nào (Claude Pro, Max hoặc Ultra, hay Op
 /100x Cho tôi so sánh bất kỳ cổ phiếu nào với S&P 500 trong ứng dụng nghiên cứu chứng khoán của tôi
 ```
 
-Claude Code và Cursor gọi skill bằng `/`. Codex dùng `$`, như `$100x-setup` và `$100x`. Dùng `/100x-overnight` khi bạn sắp đi cả đêm, hoặc `/100x-mockup` để xem thử nhanh.
+Claude Code và Cursor gọi skill bằng `/`. Codex dùng `$`, như `$100x-setup` và `$100x`, còn Pi dùng `/skill:`, như `/skill:100x-setup` và `/skill:100x`. Dùng `/100x-overnight` khi bạn sắp đi cả đêm, hoặc `/100x-mockup` để xem thử nhanh. Trên Pi, đó là `/skill:100x-overnight` và `/skill:100x-mockup`.
 
 ### Những cách cài khác
 

@@ -316,28 +316,22 @@ zbudowany z pomocą 100x
 
 ## Instalacja
 
-Potrzebujesz Claude Code, Cursor albo Codex oraz Node.js 22 lub nowszego.
+Potrzebujesz Claude Code, Cursor, Codex albo Pi oraz Node.js 22 lub nowszego.
 
 **1. Zainstaluj narzędzie i skille**
 
-Wybierz jedną:
+Narzędzie pochodzi z wydania przypiętego do jednej wersji i jednego SHA-256. Polecenia, które je pobierają, sprawdzają sumę kontrolną i dopiero potem instalują, są w [Install a pinned release](../docs/install.md#install-a-pinned-release), dla macOS, Linux i Windows. Uruchom je. Ostatnie, `100x install`, podlinkowuje skille do agenta.
 
-**npm**
+Ta strona nie zawiera własnych poleceń instalacji. Jest częścią pliku wydania, więc nie może nieść sumy kontrolnej tego pliku, a kopia poleceń tutaj działałaby bez sprawdzenia.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Żeby pobrać skille przez skills.sh, najpierw zainstaluj narzędzie tymi poleceniami, a potem uruchom:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-Narzędzie `skills` kopiuje tylko skille, więc narzędzie `100x` nadal pochodzi z npm. Potem `100x install` widzi kopie i ich nie rusza. Zaktualizujesz je poleceniem `npx skills update -g`.
+Narzędzie `skills` kopiuje tylko skille, więc narzędzie `100x` nadal pochodzi z wydania. `100x install` potem widzi kopie i zostawia je w spokoju. Aktualizuj je przez `npx skills update -g`.
 
 **2. Skonfiguruj, w swoim agencie**
 
@@ -353,7 +347,7 @@ Zapyta, jaki masz plan (Claude Pro, Max lub Ultra albo OpenAI Go, Plus lub Pro),
 /100x Chcę w mojej aplikacji do analizy giełdowej porównać dowolną spółkę z S&P 500
 ```
 
-Claude Code i Cursor uruchamiają skill przez `/`. Codex używa `$`, jak w `$100x-setup` i `$100x`. Użyj `/100x-overnight`, gdy wychodzisz na noc, albo `/100x-mockup` na pierwszy rzut oka.
+Claude Code i Cursor uruchamiają skill przez `/`. Codex używa `$`, jak w `$100x-setup` i `$100x`, a Pi używa `/skill:`, jak w `/skill:100x-setup` i `/skill:100x`. Użyj `/100x-overnight`, gdy wychodzisz na noc, albo `/100x-mockup` na pierwszy rzut oka. W Pi to `/skill:100x-overnight` i `/skill:100x-mockup`.
 
 ### Inne sposoby instalacji
 

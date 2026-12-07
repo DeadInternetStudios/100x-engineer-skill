@@ -313,28 +313,22 @@ Blueprint와 Encore 기반의<br>
 
 ## 설치
 
-Claude Code, Cursor 또는 Codex와 Node.js 22 이상이 필요합니다.
+Claude Code, Cursor, Codex 또는 Pi와 Node.js 22 이상이 필요합니다.
 
 **1. 도구와 스킬 설치**
 
-둘 중 하나를 고르세요:
+도구는 버전 하나와 SHA-256 하나로 고정된 릴리스에서 받습니다. 내려받고, 체크섬을 확인한 뒤에야 설치하는 명령은 macOS, Linux, Windows용으로 [Install a pinned release](../docs/install.md#install-a-pinned-release)에 있습니다. 그 명령을 실행하세요. 마지막 `100x install`이 스킬을 에이전트에 연결합니다.
 
-**npm**
+이 페이지에는 자체 설치 명령이 없습니다. 이 페이지는 릴리스 파일의 일부라서 그 파일의 체크섬을 담을 수 없고, 여기에 명령을 복사해 두면 확인 없이 실행됩니다.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+skills.sh로 스킬을 받으려면 먼저 위 명령으로 도구를 설치한 다음 이렇게 실행하세요:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` 도구는 스킬만 복사하므로 `100x` 도구는 여전히 npm으로 설치합니다. 이후 `100x install`이 복사본을 확인하고 그대로 둡니다. 업데이트는 `npx skills update -g`로 합니다.
+`skills` 도구는 스킬만 복사하므로 `100x` 도구는 여전히 릴리스에서 받습니다. 이후 `100x install`이 복사본을 확인하고 그대로 둡니다. 업데이트는 `npx skills update -g`로 합니다.
 
 **2. 에이전트 안에서 설정**
 
@@ -350,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x 내 주식 리서치 앱에서 아무 종목이나 S&P 500과 비교할 수 있게 해 줘
 ```
 
-Claude Code와 Cursor에서는 `/`로 스킬을 시작합니다. Codex는 `$`를 써서 `$100x-setup`, `$100x`처럼 씁니다. 밤새 자리를 비울 때는 `/100x-overnight`, 먼저 한번 보고 싶을 때는 `/100x-mockup`을 쓰세요.
+Claude Code와 Cursor에서는 `/`로 스킬을 시작합니다. Codex는 `$`를 써서 `$100x-setup`, `$100x`처럼 쓰고, Pi는 `/skill:`을 써서 `/skill:100x-setup`, `/skill:100x`처럼 씁니다. 밤새 자리를 비울 때는 `/100x-overnight`, 먼저 한번 보고 싶을 때는 `/100x-mockup`을 쓰세요. Pi에서는 `/skill:100x-overnight`와 `/skill:100x-mockup`입니다.
 
 ### 다른 설치 방법
 

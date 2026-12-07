@@ -47,6 +47,17 @@ test('the root README holds no command that downloads or installs the tool, and 
   assert.match(read(INSTALL_PAGE), /^### Install a pinned release$/m, 'and that link lands on a heading');
 });
 
+test('no translated README installs the tool from the main branch, and each links to the install page that checks the release', () => {
+  const dir = path.join(ROOT, 'i18n');
+  const names = fs.readdirSync(dir).filter((name) => /^README\.[a-z-]+\.md$/.test(name));
+  assert.ok(names.length >= 19, 'the translations are there');
+  for (const name of names) {
+    const text = read(`i18n/${name}`);
+    assert.doesNotMatch(text, /npm (install|i|add) [^\n]*github:/, `i18n/${name} installs from a branch`);
+    assert.ok(text.includes('docs/install.md#install-a-pinned-release'), `i18n/${name} links to the page that has the checksum`);
+  }
+});
+
 test('the install page does not go on to install when the checksum or npm fails', () => {
   const page = read(INSTALL_PAGE);
   const bash = page.split('\n').filter((line) => line.includes(FILE) || line.startsWith('100x install'));

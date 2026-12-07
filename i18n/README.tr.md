@@ -316,28 +316,22 @@ hattı, 100x desteğiyle yapıldı
 
 ## Kurulum
 
-Claude Code, Cursor ya da Codex ve Node.js 22 veya daha yenisi gerekir.
+Claude Code, Cursor, Codex ya da Pi ve Node.js 22 veya daha yenisi gerekir.
 
 **1. Aracı ve skill'leri kurun**
 
-Birini seçin:
+Araç, bir sürüme ve bir SHA-256'ya sabitlenmiş bir release'ten gelir. Onu indiren, sağlama toplamını kontrol eden ve ancak ondan sonra kuran komutlar macOS, Linux ve Windows için [Install a pinned release](../docs/install.md#install-a-pinned-release) bölümündedir. Onları çalıştırın. Sonuncusu olan `100x install`, skill'leri ajanınıza bağlar.
 
-**npm**
+Bu sayfanın kendine ait kurulum komutu yoktur. Release dosyasının bir parçasıdır, bu yüzden o dosyanın sağlama toplamını taşıyamaz ve buradaki bir komut kopyası kontrol olmadan çalışırdı.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Skill'leri skills.sh üzerinden almak için önce aracı bu komutlarla kurun, sonra şunu çalıştırın:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-`skills` aracı yalnızca skill'leri kopyalar, bu yüzden `100x` aracı yine npm'den gelir. Ardından `100x install` kopyaları görür ve onlara dokunmaz. Güncellemek için `npx skills update -g` çalıştırın.
+`skills` aracı yalnızca skill'leri kopyalar, bu yüzden `100x` aracı yine release'ten gelir. `100x install` ardından kopyaları görür ve olduğu gibi bırakır. Güncellemek için `npx skills update -g` kullanın.
 
 **2. Ajanınızın içinde kurulumu yapın**
 
@@ -353,7 +347,7 @@ Hangi planı kullandığınızı sorar (Claude Pro, Max ya da Ultra veya OpenAI 
 /100x Borsa araştırma uygulamamda herhangi bir hisseyi S&P 500 ile karşılaştırabileyim
 ```
 
-Claude Code ve Cursor bir skill'i `/` ile başlatır. Codex `$` kullanır, örneğin `$100x-setup` ve `$100x`. Gece için çıkıyorsanız `/100x-overnight`, ilk bakış için `/100x-mockup` kullanın.
+Claude Code ve Cursor bir skill'i `/` ile başlatır. Codex `$` kullanır, örneğin `$100x-setup` ve `$100x`; Pi ise `/skill:` kullanır, örneğin `/skill:100x-setup` ve `/skill:100x`. Gece için çıkıyorsanız `/100x-overnight`, ilk bakış için `/100x-mockup` kullanın. Pi'de bunlar `/skill:100x-overnight` ve `/skill:100x-mockup`.
 
 ### Diğer kurulum yolları
 

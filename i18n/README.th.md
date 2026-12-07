@@ -313,28 +313,22 @@ Blueprint และ Encore โดยมี<br>
 
 ## ติดตั้ง
 
-คุณต้องมี Claude Code, Cursor หรือ Codex และ Node.js 22 ขึ้นไป
+คุณต้องมี Claude Code, Cursor, Codex หรือ Pi และ Node.js 22 ขึ้นไป
 
 **1. ติดตั้งเครื่องมือและสกิล**
 
-เลือกวิธีใดวิธีหนึ่ง:
+เครื่องมือมาจากรีลีสที่ปักหมุดไว้กับเวอร์ชันเดียวและ SHA-256 เดียว คำสั่งที่ดาวน์โหลด ตรวจ checksum แล้วค่อยติดตั้ง อยู่ใน [Install a pinned release](../docs/install.md#install-a-pinned-release) สำหรับ macOS, Linux และ Windows ให้รันคำสั่งเหล่านั้น คำสั่งสุดท้าย `100x install` จะลิงก์สกิลเข้ากับเอเจนต์ของคุณ
 
-**npm**
+หน้านี้ไม่มีคำสั่งติดตั้งของตัวเอง เพราะเป็นส่วนหนึ่งของไฟล์รีลีส จึงใส่ checksum ของไฟล์นั้นไม่ได้ และถ้ามีคำสั่งสำเนาอยู่ที่นี่ ก็จะรันโดยไม่ผ่านการตรวจ
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+ถ้าจะรับสกิลผ่าน skills.sh ให้ติดตั้งเครื่องมือด้วยคำสั่งเหล่านั้นก่อน แล้วรัน:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-เครื่องมือ `skills` คัดลอกเฉพาะสกิล ดังนั้นเครื่องมือ `100x` ยังต้องมาจาก npm จากนั้น `100x install` จะเห็นสำเนาและไม่แตะต้อง อัปเดตด้วย `npx skills update -g`
+เครื่องมือ `skills` คัดลอกเฉพาะสกิล ดังนั้นเครื่องมือ `100x` ยังคงมาจากรีลีส จากนั้น `100x install` จะเห็นสำเนาเหล่านั้นและปล่อยไว้ตามเดิม อัปเดตด้วย `npx skills update -g`
 
 **2. ตั้งค่าในเอเจนต์ของคุณ**
 
@@ -350,7 +344,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x ให้ฉันเทียบหุ้นตัวไหนก็ได้กับ S&P 500 ในแอปวิจัยตลาดหุ้นของฉัน
 ```
 
-Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน
+Claude Code และ Cursor เริ่มสกิลด้วย `/` ส่วน Codex ใช้ `$` เช่น `$100x-setup` และ `$100x` ส่วน Pi ใช้ `/skill:` เช่น `/skill:100x-setup` และ `/skill:100x` ใช้ `/100x-overnight` ตอนที่คุณจะไม่อยู่ทั้งคืน หรือ `/100x-mockup` ถ้าอยากดูเร็วๆ ก่อน บน Pi ใช้ `/skill:100x-overnight` และ `/skill:100x-mockup`
 
 ### วิธีติดตั้งแบบอื่น
 

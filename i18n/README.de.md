@@ -316,28 +316,22 @@ animiert, gebaut mit Hilfe von 100x
 
 ## Installation
 
-Du brauchst Claude Code, Cursor oder Codex und Node.js 22 oder neuer.
+Du brauchst Claude Code, Cursor, Codex oder Pi und Node.js 22 oder neuer.
 
 **1. Das Tool und die Skills installieren**
 
-Such dir eine aus:
+Das Tool kommt aus einem Release, das auf eine Version und einen SHA-256 festgelegt ist. Die Befehle, die es herunterladen, die Prüfsumme kontrollieren und es erst dann installieren, stehen unter [Install a pinned release](../docs/install.md#install-a-pinned-release), für macOS, Linux und Windows. Führ sie aus. Der letzte, `100x install`, verlinkt die Skills in deinen Agenten.
 
-**npm**
+Diese Seite enthält keine eigenen Installationsbefehle. Sie gehört zur Release-Datei und kann deshalb nicht die Prüfsumme dieser Datei tragen, und eine Kopie der Befehle hier würde ohne die Prüfung laufen.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+Um die Skills über skills.sh zu bekommen, installiere zuerst das Tool mit diesen Befehlen und führe dann aus:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-Das `skills`-Tool kopiert nur die Skills, das `100x`-Tool kommt also weiter von npm. `100x install` erkennt die Kopien danach und lässt sie unberührt. Aktualisieren mit `npx skills update -g`.
+Das `skills`-Tool kopiert nur die Skills, das `100x`-Tool kommt also weiter aus dem Release. `100x install` erkennt die Kopien danach und lässt sie unberührt. Aktualisieren mit `npx skills update -g`.
 
 **2. Einrichten, in deinem Agenten**
 
@@ -353,7 +347,7 @@ Es fragt, welches Abo du hast (Claude Pro, Max oder Ultra, oder OpenAI Go, Plus 
 /100x Ich möchte in meiner Aktienrecherche-App jede beliebige Aktie mit dem S&P 500 vergleichen können
 ```
 
-Claude Code und Cursor starten einen Skill mit `/`. Codex nutzt `$`, wie in `$100x-setup` und `$100x`. Nimm `/100x-overnight`, wenn du über Nacht weg bist, oder `/100x-mockup` für einen ersten Eindruck.
+Claude Code und Cursor starten einen Skill mit `/`. Codex nutzt `$`, wie in `$100x-setup` und `$100x`, und Pi nutzt `/skill:`, wie in `/skill:100x-setup` und `/skill:100x`. Nimm `/100x-overnight`, wenn du über Nacht weg bist, oder `/100x-mockup` für einen ersten Eindruck. In Pi sind das `/skill:100x-overnight` und `/skill:100x-mockup`.
 
 ### Andere Installationswege
 

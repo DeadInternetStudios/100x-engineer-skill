@@ -318,28 +318,22 @@ Blueprint وEncore، بمساعدة<br>
 
 ## التثبيت
 
-تحتاج إلى Claude Code أو Cursor أو Codex، وإلى Node.js 22 أو أحدث.
+تحتاج إلى Claude Code أو Cursor أو Codex أو Pi، وإلى Node.js 22 أو أحدث.
 
 **1. ثبّت الأداة والمهارات**
 
-اختر واحدة:
+تأتي الأداة من إصدار مثبّت على نسخة واحدة وعلى SHA-256 واحد. الأوامر التي تنزّلها وتتحقق من المجموع الاختباري ثم تثبّتها فقط بعد ذلك موجودة في [Install a pinned release](../docs/install.md#install-a-pinned-release) لأنظمة macOS وLinux وWindows. شغّلها. آخر أمر فيها، `100x install`، يربط المهارات بوكيلك.
 
-**npm**
+لا تحتوي هذه الصفحة على أوامر تثبيت خاصة بها. فهي جزء من ملف الإصدار، لذلك لا تستطيع حمل المجموع الاختباري لذلك الملف، وأي نسخة من الأوامر هنا ستعمل دون هذا الفحص.
 
-```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
-100x install
-```
-
-**skills.sh**
+للحصول على المهارات عبر skills.sh، ثبّت الأداة بتلك الأوامر أولًا، ثم شغّل:
 
 ```bash
-npm install -g github:DeadInternetStudios/100x-engineer-skill
 npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 100x install
 ```
 
-أداة `skills` تنسخ المهارات فقط، لذلك تأتي أداة `100x` من npm. بعدها يرى `100x install` النسخ ويتركها كما هي. حدّثها بـ `npx skills update -g`.
+أداة `skills` تنسخ المهارات فقط، لذلك تأتي أداة `100x` من الإصدار. بعدها يرى `100x install` النسخ ويتركها كما هي. حدّثها بـ `npx skills update -g`.
 
 **2. الإعداد، داخل وكيلك**
 
@@ -355,7 +349,7 @@ npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
 /100x أريد أن أقارن أي سهم بمؤشر S&P 500 في تطبيقي لأبحاث سوق الأسهم
 ```
 
-في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى.
+في Claude Code وCursor تبدأ المهارة بـ `/`. أما Codex فيستخدم `$`، كما في `$100x-setup` و`$100x`، ويستخدم Pi الصيغة `/skill:`، كما في `/skill:100x-setup` و`/skill:100x`. استخدم `/100x-overnight` حين تغادر لليلة، أو `/100x-mockup` لنظرة أولى. في Pi: `/skill:100x-overnight` و`/skill:100x-mockup`.
 
 ### طرق أخرى للتثبيت
 
