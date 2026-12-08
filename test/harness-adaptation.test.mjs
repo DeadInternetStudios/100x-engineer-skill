@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { APPS, appIds, callText, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
+import { check, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
+import { install, projectSkillsDir, uninstall } from '../lib/install.mjs';
+import { cli, ROOT, sandbox } from './helpers.mjs';
+
+const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+const PAGE = fs.readFileSync(path.join(ROOT, 'docs', 'harnesses.md'), 'utf8');
+
+// A sandbox home with a folder for every app that has one, so a test can link the whole table without touching the real machine.
+function everyAppHome() {
+  const box = sandbox();
+  for (const id of appIds()) {
+    const dir = ownDir(id, box.home);
+    if (dir) fs.mkdirSync(path.dirname(dir), { recursive: true });
+  }
+  return box;
+}
+const options = (box, extra = {}) => ({ home: path.join(box.home, '.100x'), skills: path.join(box.home, '.agents', 'skills'), appHome: box.home, binDir: false, unslop: false, ...extra });
+
+test('every app in the table names a folder or the shared one, and no two own folders are the same', () => {
+  const own = new Map();
+  for (const id of appIds()) {
+    const app = APPS[id];
+    assert.ok(app.name, id + ' has a name');
+    assert.ok(app.own || app.agents || app.project, id + ' names a folder, reads ~/.agents/skills, or is project-only');
+    assert.ok([null, 'slash', 'dollar', 'skill', 'name'].includes(app.call), id + ' has a known call form');
+    if (app.own) {
+      const shown = shownDir(id);
+      assert.match(shown, /^~\//, id + ' shows a home-relative folder');
+      assert.ok(!own.has(shown), id + ' and ' + own.get(shown) + ' name the same folder');
+      own.set(shown, id);
+    }
+  }
+});
+
+test('the page and the README section are what the table renders, so a new app cannot land without them', () => {
+  assert.deepEqual(check(), []);
+  assert.match(PAGE, new RegExp('lists the ' + total() + ' apps'));
+  assert.match(PAGE, new RegExp(sharedCount() + ' read '));
+  assert.match(README, new RegExp('knows ' + total() + ' apps'));
+  assert.equal(total(), installable().length);
+  assert.equal(ownCount() + sharedCount(), total());
+});
+
+test('every row on the page is a row in the table, with the folder the table gives', () => {
+  const rows = PAGE.split('\n').filter((line) => /^\| .*\(`/.test(line));
+  assert.equal(rows.length, total(), 'one row per installable app');
+  for (const id of installable()) {
+    const row = rows.find((line) => line.includes('(`' + id + '`)'));
+    assert.ok(row, id + ' has a row');
+    assert.ok(row.includes(readsAgents(id) ? '`~/.agents/skills`' : '`' + shownDir(id) + '`'), id + ' shows the folder the table gives');
+    assert.ok(row.includes(callText(id) ?? 'not stated'), id + ' shows the call form the table gives');
+  }
+});
+
+test('--also all links every app that has a folder on this machine', () => {
+  const box = everyAppHome();
+  const result = install(options(box, { also: ['all'] }));
+  assert.equal(result.ok, true);
+  const linked = new Set(result.events.filter((e) => e.kind === 'link' && e.status === 'created').map((e) => e.path));
+  for (const id of appIds()) {
+    const dir = ownDir(id, box.home);
+    if (!dir || readsAgents(id)) continue;
+    assert.ok(linked.has(path.join(dir, '100x')), id + ' got a link in its own folder');
+  }
+  box.cleanup();
+});
+
+test('a second --also all run changes nothing', () => {
+  const box = everyAppHome();
+  install(options(box, { also: ['all'] }));
+  const again = install(options(box, { also: ['all'] }));
+  const changed = again.events.filter((e) => e.kind === 'link' && e.status !== 'unchanged');
+  assert.deepEqual(changed, [], 'a second run changes nothing');
+  box.cleanup();
+});
+
+test('an app that reads ~/.agents/skills is refused with --also, and an unknown id lists the ids that work', () => {
+  const box = everyAppHome();
+  const shared = appIds().find((id) => readsAgents(id) && !APPS[id].own);
+  assert.throws(() => install(options(box, { also: [shared] })), /reads ~\/.agents\/skills/);
+  assert.throws(() => install(options(box, { also: ['nope'] })), /apps in docs\/harnesses\.md/);
+  box.cleanup();
+});
+
+test('--project copies every skill into the repository, and uninstall removes only what it copied', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'repo');
+  fs.mkdirSync(project);
+  const first = install(options(box, { project }));
+  assert.equal(first.ok, true);
+  const dir = projectSkillsDir(project);
+  const names = fs.readdirSync(dir);
+  assert.ok(names.includes('100x'), 'the router is copied');
+  assert.ok(names.length > 10, 'every skill is copied');
+  for (const name of names) assert.ok(fs.existsSync(path.join(dir, name, 'SKILL.md')), name + ' is a whole skill');
+  const second = install(options(box, { project }));
+  assert.equal(second.events.filter((e) => e.kind === 'dir' && e.status !== 'unchanged').length, 0, 'a second copy changes nothing');
+  fs.appendFileSync(path.join(dir, '100x', 'SKILL.md'), '\n');
+  const removed = uninstall(options(box, { project }));
+  assert.ok(removed.events.some((e) => e.kind === 'copy' && e.status === 'kept' && e.path === path.join(dir, '100x')), 'an edited copy is kept');
+  assert.ok(!fs.existsSync(path.join(dir, '100x-adhd')), 'an untouched copy is removed');
+  assert.ok(fs.existsSync(path.join(dir, '100x')), 'the edited copy stays');
+  box.cleanup();
+});
+
+test('the six apps the repo shipped with still work, and the closing lines name the app that was linked', () => {
+  for (const id of ['claude', 'codex', 'cursor', 'grok', 'opencode', 'pi']) {
+    assert.ok(APPS[id], id + ' is still in the table');
+    assert.ok(callText(id), id + ' still has a call form');
+  }
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.grok'), { recursive: true });
+  const done = cli(['install', '--also', 'grok', '--no-unslop', '--no-bin'], { env: box.env });
+  assert.equal(done.code, 0, done.err);
+  assert.match(done.out, /Installed\. Call the 100x skill with a brief in a new thread\./);
+  assert.match(done.out, /`\/100x` in Grok/);
+  box.cleanup();
+});
+
+test('the skills follow the portable contract: no harness keys, a body under 500 lines, and a trigger in the first 200 characters', () => {
+  const skills = path.join(ROOT, 'skills');
+  for (const name of fs.readdirSync(skills)) {
+    const file = path.join(skills, name, 'SKILL.md');
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    const front = text.slice(0, text.indexOf('\n---', 3));
+    assert.ok(!/^allowed-tools:/m.test(front), name + ' has no allowed-tools');
+    assert.ok(!/^(model|tools|context|hooks):/m.test(front), name + ' has no harness-specific key');
+    const body = text.slice(text.indexOf('\n---', 3) + 4);
+    assert.ok(body.split('\n').length < 500, name + ' has a body under 500 lines');
+    const description = /^description: "?([\s\S]*?)"?$/m.exec(front)?.[1] ?? '';
+    assert.match(description.slice(0, 200), /100x/, name + ' names itself in the first 200 characters of its description');
+  }
+});

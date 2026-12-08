@@ -18,7 +18,9 @@
     "validate": "node bin/100x.mjs validate",
     "validate:spec": "node scripts/validate-spec.mjs",
     "stamp": "node scripts/stamp-skills.mjs",
-    "plugin": "node scripts/build-claude-plugin.mjs"
+    "plugin": "node scripts/build-claude-plugin.mjs",
+    "harnesses": "node scripts/harnesses-docs.mjs",
+    "harnesses:check": "node scripts/harnesses-docs.mjs --check"
   },
   "repository": {
     "type": "git",

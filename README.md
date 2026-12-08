@@ -47,7 +47,7 @@ Your agent says it's done. You open it and it *kinda* works. It always looks fin
 
 **It splits the work into small blocks, formally verifies each one, then checks that the blocks work together.**
 
-It is an open-source skill for Claude Code, Cursor, Codex, Pi, OpenCode and Grok. Give it one job, like adding a feature to your app or building a small app from scratch. It plans the work, builds it, polishes it and tests the part that matters most. A second AI model reviews it. You get a report with screenshots, test results and anything still open.
+It is an open-source skill for Claude Code, Cursor, Codex, Pi, OpenCode and Grok, and for the 70 other agents that load a `SKILL.md` folder. Give it one job, like adding a feature to your app or building a small app from scratch. It plans the work, builds it, polishes it and tests the part that matters most. A second AI model reviews it. You get a report with screenshots, test results and anything still open.
 
 <p align="center">
   <a href="#install"><img src="docs/img/banners/install.png" width="760" alt="Install: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup. Claude, Cursor, Codex, Grok or Pi, Node 22 or newer."></a>
@@ -316,11 +316,11 @@ built with 100x assistance
 
 ## Install
 
-You need Claude Code, Cursor, Codex, Pi, OpenCode or Grok, and Node.js 22 or newer.
+You need an agent that loads `SKILL.md` skills, such as Claude Code, Cursor, Codex, Pi, OpenCode or Grok, and Node.js 22 or newer.
 
 **1. Install the tool and the skills**
 
-The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`. If you use OpenCode, also run `100x install --also opencode`.
+The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`, which 17 apps read. If you use OpenCode, also run `100x install --also opencode`, and `100x install --also all` links every app whose folder is on this machine. The full list is in [docs/harnesses.md](docs/harnesses.md).
 
 This page holds no install commands of its own. It is part of the release file, so it cannot carry that file's checksum, and a copy of the commands here would run without the check.
 
@@ -347,7 +347,7 @@ It asks which plan you're on (Claude Pro, Max or Ultra, or OpenAI Go, Plus or Pr
 /100x Let me compare any stock with the S&P 500 in my stock market research app
 ```
 
-Claude Code, Cursor and Grok start a skill with `/`. Codex uses `$`, as in `$100x-setup` and `$100x`, and Pi uses `/skill:`, as in `/skill:100x-setup` and `/skill:100x`. OpenCode takes the skill name in words, as in 100x-overnight or 100x-mockup. Use `/100x-overnight` when you're leaving for the night, or `/100x-mockup` for a first look. On Pi, `/skill:100x-overnight` and `/skill:100x-mockup`.
+Claude Code, Cursor and Grok start a skill with `/`. Codex uses `$`, as in `$100x-setup` and `$100x`, Pi uses `/skill:`, as in `/skill:100x-setup` and `/skill:100x`, and OpenCode, Gemini CLI, GitHub Copilot and most of the table take the skill name in words, as in 100x-overnight or 100x-mockup. Every app's call form is in [docs/harnesses.md](docs/harnesses.md). Use `/100x-overnight` when you're leaving for the night, or `/100x-mockup` for a first look. On Pi, `/skill:100x-overnight` and `/skill:100x-mockup`.
 
 ### Other ways to install
 
@@ -361,6 +361,18 @@ Claude Code, Cursor and Grok start a skill with `/`. Codex uses `$`, as in `$100
 100x is two parts: skills your agent reads, and the `100x` command line tool. The tool does what a model can't do reliably on its own. It keeps the clock, takes screenshots, runs the judge, checks the proof and writes the report. Screenshots use Playwright. If it's missing, `100x browsers` installs it.
 
 The installer only makes shortcuts (symbolic links), a few small files and their folders. It never overwrites a real file. `100x doctor` checks the result, and `./scripts/install.sh --uninstall` removes it. Every file it touches: [docs/cli.md](docs/cli.md).
+
+<!-- harnesses:start -->
+## Works with your agent
+
+100x is a plain `SKILL.md` skill, so it runs wherever skills run. The install knows 73 apps, from Claude Code, Cursor, Codex and Grok to Windsurf, Gemini CLI, GitHub Copilot and Qwen Code. One table in `lib/apps.mjs` holds each app folder and call form.
+
+- **17 read `~/.agents/skills`**, the shared folder: Codex, Cursor, Grok, OpenCode, Pi, Gemini CLI and the rest. `100x install` writes it once and they all find the skills.
+- **The others have their own folder.** `100x install --also <id>` links one, and `100x install --also all` links every app whose folder is on this machine.
+- **A cloud or sandboxed agent** gets a copy inside the repository with `100x install --project`, in `<dir>/.agents/skills`.
+
+Every row, its folder, its call form and where that came from: [docs/harnesses.md](docs/harnesses.md). A test compares that page with the table, so an app cannot be added to the code without the page moving.
+<!-- harnesses:end -->
 
 ## Modes
 
