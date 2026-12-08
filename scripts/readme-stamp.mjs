@@ -58,7 +58,7 @@ export function pageStamp() {
   const dir = path.dirname(entries[0].path);
   const html = renderGallery(entries, { mode: 'static', generatedAt: new Date('2026-01-01T12:00:00.000Z'), windowLabel: 'so far', all: true });
   return sha(html
-    .replace(/<script>[\s\S]*?<\/script>/g, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
     .replace(/<span>Finished [^<]*<\/span>/g, '')
     .replace(/<p class="meta">Built [^<]*<\/p>/, '')
     .split(pathToFileURL(dir).href).join('FIXTURE')
