@@ -79,6 +79,16 @@ test('a second --also all run changes nothing', () => {
   box.cleanup();
 });
 
+test('a machine with only a shared-folder app is not told no app was found', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.grok'), { recursive: true });
+  const done = cli(['install', '--no-unslop', '--no-bin'], { env: box.env });
+  assert.equal(done.code, 0, done.err);
+  assert.doesNotMatch(done.out, /No agent app was found/, 'Grok is an agent app, even without a folder of its own');
+  assert.match(done.out, /Grok is on this machine and reads ~\/.agents\/skills/);
+  box.cleanup();
+});
+
 test('an app that reads ~/.agents/skills is refused with --also, and an unknown id lists the ids that work', () => {
   const box = everyAppHome();
   const shared = appIds().find((id) => readsAgents(id) && !APPS[id].own);
