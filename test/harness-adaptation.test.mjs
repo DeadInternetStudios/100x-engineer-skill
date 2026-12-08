@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { APPS, appIds, callText, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
-import { check, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
+import { check, countProblems, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
 import { install, projectSkillsDir, uninstall } from '../lib/install.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
 
@@ -44,6 +44,18 @@ test('the page and the README section are what the table renders, so a new app c
   assert.match(README, new RegExp('knows ' + total() + ' apps'));
   assert.equal(total(), installable().length);
   assert.equal(ownCount() + sharedCount(), total());
+});
+
+test('a count written by hand in the prose fails when the table moves, so a sentence cannot go stale', () => {
+  assert.deepEqual(countProblems(), [], 'the three hand-written counts match the table');
+  const files = {
+    'README.md': fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'),
+    'docs/install.md': fs.readFileSync(path.join(ROOT, 'docs', 'install.md'), 'utf8'),
+  };
+  const wrong = countProblems((file) => files[file].replace(/(\d+) apps read/, (all, n) => Number(n) + 1 + ' apps read'));
+  assert.ok(wrong.some((problem) => /docs\/install\.md says 18/.test(problem)), 'a wrong count is named with the file: ' + wrong.join('; '));
+  const missing = countProblems(() => 'no number here');
+  assert.equal(missing.length, 3, 'a sentence that lost its number is a problem, not a pass');
 });
 
 test('every row on the page is a row in the table, with the folder the table gives', () => {
