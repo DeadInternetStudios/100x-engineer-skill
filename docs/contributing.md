@@ -87,8 +87,8 @@ A release is one file, `100x-engineer-skill-<version>.tgz`, built by `.github/wo
 The `npm` job in the same workflow publishes the checked file to npm, with provenance, once the repository variable `NPM_PUBLISH` is `true`. A tag with a hyphen (`v0.2.0-beta.1`) goes to the `next` tag on npm, every other one to `latest`. npm can set a trusted publisher only on a package that exists, so the first version goes up by hand, once:
 
 1. After a release, download its `.tgz` from the GitHub release and check its SHA-256 against `docs/install.md`.
-2. Sign in to npm with two-factor authentication on and run `npm publish ./100x-engineer-skill-<version>.tgz --access public`. That one version has no provenance.
-3. On npmjs.com, open the package's settings and add a trusted publisher: GitHub Actions, owner `DeadInternetStudios`, repository `100x-engineer-skill`, workflow `release.yml`. Then set publishing access to require two-factor authentication and disallow tokens, so only that workflow can publish.
+2. Sign in to npm with two-factor authentication on and run `npm publish ./100x-engineer-skill-<version>.tgz --access public`. For a prerelease version (one with a hyphen) add `--tag next`, as the workflow does; npm refuses a prerelease without a tag. That one version has no provenance.
+3. On npmjs.com, open the package's settings and add a trusted publisher: GitHub Actions, owner `DeadInternetStudios`, repository `100x-engineer-skill`, workflow `release.yml`. Then set publishing access to require two-factor authentication and disallow tokens. That stops publishing with a token; a maintainer can still publish by hand with two-factor authentication, and such a version skips the checksum check and has no provenance, so do not.
 4. Set the repository variable `NPM_PUBLISH` to `true` (`gh variable set NPM_PUBLISH --body true`). From the next tag on, the workflow publishes to npm by itself.
 
 The workflow asks for write access only in the job that publishes. Every action it uses is pinned to a commit, and Dependabot opens one pull request a week at most to move them.
