@@ -110,7 +110,7 @@ Each release is one file, `100x-engineer-skill-<version>.tgz`. [docs/install.md]
 
 A release built by `.github/workflows/release.yml` also carries a signed build provenance attestation for the file and for `SHA256SUMS`. [docs/install.md](docs/install.md#check-where-a-release-was-built) has the `gh attestation verify` command. The workflow runs only for a `v*` tag, builds with `npm pack`, stops when the build does not match the checksum on the install page, and gives write access only to the job that publishes. Every action in every workflow is pinned to a commit, and CI holds read access only.
 
-Once the owner turns it on (the repository variable `NPM_PUBLISH`), the same workflow also publishes that same checked file to npm, with npm provenance, through npm trusted publishing: it signs in with the workflow's OIDC token, so no npm token is stored anywhere, and that job may read the repository and nothing more. Until then the package is not on npm, and the GitHub release is the only one.
+Once the owner turns it on (the repository variable `NPM_PUBLISH`), the same workflow also publishes that same checked file to npm, with npm provenance, through npm trusted publishing: it signs in with the workflow's OIDC token, so no npm token is stored anywhere, and that job holds read-only access to the repository contents plus the right to request that OIDC token (`id-token: write`), nothing else. Until then the package is not on npm, and the GitHub release is the only one.
 
 What an attestation proves: this file was built by this workflow from this commit. What it does not prove: that the code is safe, that it was reviewed, or that the repository was not taken over, because the attestation is made by the same repository.
 
