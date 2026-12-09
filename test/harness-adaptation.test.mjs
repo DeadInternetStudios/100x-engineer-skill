@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -325,5 +326,30 @@ test('after --also all the closing line names the apps it linked, and does not t
   assert.equal(done.code, 0, done.err);
   assert.match(done.out, /`\/100x` in Claude Code/, 'the call form of the app it linked');
   assert.doesNotMatch(done.out, /Run `100x install --also/, 'no command to link what is linked already');
+  box.cleanup();
+});
+
+test('a copy whose folder above became a file does not stop install or uninstall', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'odd');
+  install(options(box, { project }));
+  fs.rmSync(path.join(project, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.agents'), 'a file');
+  const again = install(options(box, { project }));
+  assert.ok(again.events.some((e) => e.kind === 'dir' && e.status === 'blocked'), 'the blocked folder is named');
+  const removed = uninstall(options(box, { project }));
+  assert.equal(removed.ok, true);
+  assert.equal(fs.readFileSync(path.join(project, '.agents'), 'utf8'), 'a file', 'the file is left alone');
+  box.cleanup();
+});
+
+test('a pipe inside a recorded copy is counted, not read, so uninstall cannot hang on it', { skip: process.platform === 'win32' }, () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'fifo');
+  install(options(box, { project }));
+  const dir = path.join(projectSkillsDir(project), '100x');
+  spawnSync('mkfifo', [path.join(dir, 'pipe')]);
+  const removed = uninstall(options(box, { project }));
+  assert.ok(removed.events.some((e) => e.kind === 'copy' && e.status === 'kept' && e.path === dir), 'the changed copy is kept');
   box.cleanup();
 });
