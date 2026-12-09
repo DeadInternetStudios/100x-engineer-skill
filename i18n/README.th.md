@@ -19,6 +19,7 @@
 ### เลิกเขียนโค้ดกับเอเจนต์แบบ “เกือบใช้ได้”
 
 [![ci](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17870/badge)](https://www.bestpractices.dev/projects/17870)
 [![รุ่น: 0.1.0](../docs/img/badges/release.svg)](https://github.com/DeadInternetStudios/100x-engineer-skill/releases)
 [![node: ≥ 22](../docs/img/badges/node.svg)](https://nodejs.org/)
 [![สัญญาอนุญาต: MIT](../docs/img/badges/license.svg)](../LICENSE)
