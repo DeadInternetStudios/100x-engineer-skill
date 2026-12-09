@@ -9,13 +9,13 @@
 | Cursor | `/100x` | `~/.cursor/skills`, and it reads `~/.agents/skills` | used by the author |
 | Claude Code | `/100x` | `~/.claude/skills` | used by the author |
 | Claude Code, as the plugin | `/100x-engineer:100x` | the plugin's own folder, which Claude Code keeps | the same skills as a copy, not run by the author yet |
-| Codex | `$100x` | `~/.agents/skills` | folder from its docs, untested here |
+| Codex | `$100x` | `~/.agents/skills`, and `~/.codex/skills` for its older path | folder from its docs, untested here |
 | opencode | `@100x` | `~/.config/opencode/skills`, and it reads `~/.agents/skills` | folder from its docs, untested here |
-| Pi | `/skill:100x` | `~/.agents/skills` | folder from its docs, untested here |
+| Pi | `/skill:100x` | `~/.agents/skills`, and `~/.pi/agent/skills` for its older path | folder from its docs, untested here |
 | Grok | `/100x` | `~/.grok/skills`, and it reads `~/.agents/skills` | folder from its docs, untested here |
 | Gemini CLI | `/100x` | `~/.gemini/skills`, and it reads `~/.agents/skills` | folder from its docs, untested here |
 | GitHub Copilot | `/100x` | `~/.copilot/skills`, and it reads `~/.agents/skills` | folder from its docs, untested here |
-| Antigravity CLI | `agy -p "…"` | `~/.gemini/config/skills` | `-p` ran here as a judge; the folder and the chat are untested, so load the skill by naming its `SKILL.md` in the task |
+| Antigravity | no form stated by a source; `agy -p "…"` sends the task | `~/.gemini/config/skills` | `-p` ran here as a judge; the folder and the chat are untested, so load the skill by naming its `SKILL.md` in the task |
 
 The apps this page does not name, with their folders and call forms, are in [docs/harnesses.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/harnesses.md). That page is generated from the same table the installer reads, so a folder named here and a link the installer makes cannot disagree.
 

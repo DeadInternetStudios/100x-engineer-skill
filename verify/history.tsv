@@ -1484,3 +1484,5 @@ ts	id	event	commit	hash	note	result
 2026-12-07T13:27:30Z	finish-show-reprints	sync	0e2c6cf	18e9096e37a3e97b	run start compared on the start row, so a closing done row begins nothing	holds
 2026-12-07T13:27:31Z	finish-show-refuses	run	0e2c6cf	18e9096e37a3e97b	exit 0, 2.4 s	holds
 2026-12-07T13:27:33Z	finish-show-refuses	sync	0e2c6cf	18e9096e37a3e97b	run start compared on the start row, so a closing done row begins nothing	holds
+2026-12-09T00:29:24Z	msg-step-cap	run	af2dbf2	2d94c1654ef81051	exit 0, 1.2 s	holds
+2026-12-09T00:29:39Z	msg-step-cap	sync	af2dbf2	2d94c1654ef81051	read the diff from 0e2c6cf to HEAD: lib/finish.mjs is untouched, and test/finish.test.mjs only gained two tests (a start row written a second later, and a closing done row that starts no run). The property this row names, finish refusing more than four try-first steps, is unchanged, and the check reran with exit 0.	holds

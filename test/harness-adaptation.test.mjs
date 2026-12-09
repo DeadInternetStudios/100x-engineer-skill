@@ -83,6 +83,26 @@ test('every row on the page is a row in the table, with the folder the table giv
   }
 });
 
+test('the app reference names the same folders and call forms as the table, so the two pages cannot disagree', () => {
+  const doc = fs.readFileSync(path.join(ROOT, 'skills', '100x', 'references', 'apps.md'), 'utf8');
+  const rows = doc.split('\n').filter((line) => /^\| [A-Z]/.test(line) && !/^\| App /.test(line));
+  assert.ok(rows.length >= 8, 'the reference names the apps a reader is most likely to have');
+  const named = new Map();
+  for (const id of appIds()) named.set(APPS[id].name, id);
+  for (const row of rows) {
+    const cells = row.split('|').map((cell) => cell.trim());
+    // The plugin row is the same skills in Claude Code's plugin folder, not a separate app.
+    if (/plugin/.test(cells[3])) continue;
+    const id = named.get(cells[1]);
+    assert.ok(id, 'the reference row ' + cells[1] + ' is an app in the table');
+    const folder = shownDir(id);
+    assert.ok(cells[3].includes(folder) || cells[3].includes('plugin'), cells[1] + ' names the folder the table gives: ' + folder);
+    const call = callText(id);
+    if (call) assert.ok(cells[2].includes(call), cells[1] + ' names the call form the table gives: ' + call);
+    else assert.match(cells[2], /no form stated/, cells[1] + ' says so where no source states a call form');
+  }
+});
+
 test('--also all links every app that has a folder on this machine', () => {
   const box = everyAppHome();
   const result = install(options(box, { also: ['all'] }));
