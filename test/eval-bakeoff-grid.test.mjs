@@ -27,7 +27,6 @@ const twoSided = (a, b) => {
 
 // A judge picks a page, and the letter it writes depends on where the page sat: the first page is A in order o1 and B in order o2.
 const letter = (order, pick) => (pick === 'tie' ? 'tie' : (pick === 'first') === (order === 'o1') ? 'A' : 'B');
-const other = (pick) => (pick === 'first' ? 'second' : 'first');
 const side = (item, label) => (item.first === label ? 'first' : 'second');
 
 function writeVerdicts(dir, picks, { why = () => REASON, skip = null } = {}) {

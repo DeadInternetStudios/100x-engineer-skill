@@ -28,8 +28,6 @@ function fakeCheckout(box, name) {
 }
 
 const install = (box, ...args) => cli(['install', '--no-unslop', ...args], { env: box.env });
-// The output names the sandbox folder, whose name ends in random letters. A check that a word is absent must not meet the word inside them.
-const apart = (out) => out.replace(/100x-test-\w+/g, '100x-test');
 const entries = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []);
 
 test('the closing line names the apps a default install does not reach, and the command that reaches them', () => {
@@ -124,15 +122,15 @@ test('a dry run ends the way a real install does, marked as a preview, with the 
   const dry = install(box, '--dry-run', '--also', 'cursor');
   assert.equal(dry.code, 0, dry.err);
   assert.match(dry.out, /Dry run\. Nothing changed\.\nA real install ends with a check of the result \(it runs after the changes, so not now\) and these lines:\n/);
-  assert.match(dry.out, /\n  Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Cursor\./);
+  assert.match(dry.out, /\n {2}Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Cursor\./);
   assert.match(dry.out, new RegExp(`\\n  ${MODES_LINE}\\n`), 'the preview names the mode skills too');
-  assert.match(dry.out, /\n  Claude Code is on this machine and reads its own skills folder[^\n]*--also claude`/);
+  assert.match(dry.out, /\n {2}Claude Code is on this machine and reads its own skills folder[^\n]*--also claude`/);
   assert.doesNotMatch(dry.out, /\nDoctor\n/, 'the check runs after the changes, so a dry run does not run it');
   assert.deepEqual(entries(box.home), before, 'nothing was written');
   const real = install(box, '--also', 'cursor');
   assert.match(real.out, new RegExp(`\\nInstalled\\. Call the 100x skill with a brief in a new thread\\. \`/100x\` in Cursor\\.\\n${MODES_LINE}\\nClaude Code is on this machine`), 'the real ending is the same three lines');
   const gone = install(box, '--uninstall', '--dry-run');
-  assert.match(gone.out, /A real uninstall ends with this line:\n  Uninstalled\. Your data in the 100x home folder/);
+  assert.match(gone.out, /A real uninstall ends with this line:\n {2}Uninstalled\. Your data in the 100x home folder/);
   box.cleanup();
 });
 

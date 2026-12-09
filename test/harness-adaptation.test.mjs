@@ -196,7 +196,7 @@ test('--project-apps copies into the folder an app reads inside a repository, an
   assert.equal(second.events.filter((e) => e.kind === 'copy' && e.status !== 'unchanged').length, 0, 'a second run copies nothing again');
   assert.throws(() => install(options(box, { project, projectApps: ['kimi'] })), /names no folder inside a repository/);
   assert.throws(() => install(options(box, { project, projectApps: ['nope'] })), /apps in docs\/harnesses\.md/);
-  const removed = uninstall(options(box, { project }));
+  uninstall(options(box, { project }));
   assert.ok(!fs.existsSync(path.join(project, '.claude', 'skills', '100x')), 'uninstall removes the copy it made');
   box.cleanup();
 });

@@ -265,7 +265,7 @@ test('the planner asks for Properties by default, and the owner can turn that of
 });
 
 test('code that was committed on main with no rule is a gap, so a project built by committing as it goes is not let through', () => {
-  const { box, add } = project();
+  const { box } = project();
   sh(box.project, 'git init -q -b main && git config user.email t@t && git config user.name t');
   write(path.join(box.project, 'src', 'rules.mjs'), 'export const fee = (c) => Math.floor(c * 0.03);\n');
   sh(box.project, 'git add -A && git commit -qm all');

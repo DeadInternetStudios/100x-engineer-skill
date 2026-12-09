@@ -8,7 +8,7 @@ import { markRun } from '../lib/eval/blind.mjs';
 import { ASK, routingReport, scoreRouting, WRONG_SHOWN } from '../lib/eval/routing.mjs';
 import { controlWords } from '../lib/eval/tally.mjs';
 import { duration, plural, shellPath, wrap } from '../lib/eval/words.mjs';
-import { bakeoff, folder, judge, ON, ORDERS, OFF, recordModels, sees } from './bakeoff-helpers.mjs';
+import { bakeoff, judge, ON, ORDERS, recordModels, sees } from './bakeoff-helpers.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
 
 // A path as the commands write it, with / on every system.
@@ -52,9 +52,9 @@ test('score prints a screen for a person, not the report file: counts, a verdict
   judge(made.dir, sees(() => ON));
   const withheld = ev(typed, 'bakeoff', 'score', made.dir);
   assert.equal(withheld.code, 2, 'a withheld verdict is not a success');
-  assert.match(withheld.out, /\nVerdict: withheld\. No verdict can be printed, because:\n  - the model of 13 of 13 records /);
+  assert.match(withheld.out, /\nVerdict: withheld\. No verdict can be printed, because:\n {2}- the model of 13 of 13 records /);
   assert.match(withheld.out.replace(/\s+/g, ' '), /backs it, so a lead for skill-on would be a claim about a model nobody checked\. Record each run with mark <key> stop --receipt <file>\./, 'the reason is whole, wrapped across lines');
-  assert.match(withheld.out, /because:\n  - .*\n    \S/, 'and the continuation lines sit under the bullet');
+  assert.match(withheld.out, /because:\n {2}- .*\n {4}\S/, 'and the continuation lines sit under the bullet');
   assert.ok(widest(withheld.out, made.dir) <= 110, `wrapped, got ${widest(withheld.out, made.dir)}`);
   assert.equal(JSON.parse(ev(typed, 'bakeoff', 'score', made.dir, '--json').out).verdict.withheld, true);
   typed.cleanup();

@@ -326,6 +326,8 @@ const model = {
     },
     {
       name: 'no-control-characters',
+      // The control characters are the thing being kept out, so the rule's warning names the intent rather than a mistake.
+      // eslint-disable-next-line no-control-regex
       holds: (s) => !/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/.test(summaryOf(s)) || 'a control character reached the message',
     },
     {
@@ -471,7 +473,7 @@ for (let i = 0; i < states.length; i += 1) {
         if (target === -1) open[i] = true;
         else out[i].push([label, target]);
       } else if (action.refuses !== false) {
-        let applied = null;
+        let applied;
         try {
           applied = action.apply(state, param);
         } catch {

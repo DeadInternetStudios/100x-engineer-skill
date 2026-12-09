@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { cli, ROOT, sandbox } from './helpers.mjs';
+import { cli, sandbox } from './helpers.mjs';
 
 // The one thing that must not break: a person who runs `100x install` with no flags gets every skill linked into
 // ~/.agents/skills, sees the line that tells them how to call it, and can undo the whole thing with --uninstall.

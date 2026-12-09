@@ -5,7 +5,7 @@ import test from 'node:test';
 import { planText, reach, reachLine, winsNeeded } from '../lib/eval/plan.mjs';
 import { signTest } from '../lib/eval/stats.mjs';
 import { bakeoff, judge, keyOf, OFF, ON, ORDERS, sees } from './bakeoff-helpers.mjs';
-import { cli, ROOT, sandbox } from './helpers.mjs';
+import { cli, sandbox } from './helpers.mjs';
 
 test('winsNeeded is the fewest wins the sign test calls under 0.05, and null when no count of that many pairs can', () => {
   assert.equal(winsNeeded(5), null, 'a clean sweep of 5 is p = 0.0625');

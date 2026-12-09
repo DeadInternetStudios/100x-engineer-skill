@@ -26,6 +26,7 @@ test('SECURITY.md opens with how to report, and has every section a reader looks
     'Supported versions',
     'Scope',
     'Safe harbor',
+    'Security design',
     'What the tool does on your machine',
     'Checking a release',
     'Audit findings, and what changed',
