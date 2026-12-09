@@ -65,10 +65,11 @@ export const BADGES = [
   },
   {
     // The next level of the same site. Baseline Level 1 is a criteria set of its own, not a step of the passing badge: the project answered all
-    // 24 of its criteria, and bestpractices.dev draws the picture from the series, which names its version in the picture itself.
+    // 24 of its criteria. The picture is the project's own baseline status, not the static one for the series, so it changes by itself if a level
+    // is ever taken back; it names its version in the picture itself.
     alt: 'OpenSSF Baseline Level 1',
     row: 'main',
-    markdown: `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/badge_static/baseline-1)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`,
+    markdown: `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`,
   },
   {
     alt: 'OpenSSF Scorecard',

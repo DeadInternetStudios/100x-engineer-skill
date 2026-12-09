@@ -20,7 +20,7 @@
 
 [![ci](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17870/badge)](https://www.bestpractices.dev/projects/17870)
-[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/badge_static/baseline-1)](https://www.bestpractices.dev/projects/17870/baseline-1)
+[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/projects/17870/baseline)](https://www.bestpractices.dev/projects/17870/baseline-1)
 [![release: 0.1.8](../docs/img/badges/release.svg)](https://github.com/DeadInternetStudios/100x-engineer-skill/releases)
 [![node: ≥ 22](../docs/img/badges/node.svg)](https://nodejs.org/)
 [![license: MIT](../docs/img/badges/license.svg)](../LICENSE)
