@@ -62,16 +62,19 @@ test('the page and the README section are what the table renders, so a new app c
 });
 
 test('a count written by hand in the prose fails when the table moves, so a sentence cannot go stale', () => {
-  assert.deepEqual(countProblems(), [], 'the three hand-written counts match the table');
+  assert.deepEqual(countProblems(), [], 'the hand-written counts match the table');
   const files = {
     'README.md': fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'),
     'docs/install.md': fs.readFileSync(path.join(ROOT, 'docs', 'install.md'), 'utf8'),
+    'lib/skill-meta.mjs': fs.readFileSync(path.join(ROOT, 'lib', 'skill-meta.mjs'), 'utf8'),
   };
   const wrong = countProblems((file) => files[file].replace(/(\d+) apps read/, (all, n) => Number(n) + 1 + ' apps read'));
   const bumped = String(sharedCount() + 1);
   assert.ok(wrong.some((problem) => problem.includes('docs/install.md says ' + bumped)), 'a wrong count is named with the file: ' + wrong.join('; '));
   const missing = countProblems(() => 'no number here');
-  assert.equal(missing.length, 3, 'a sentence that lost its number is a problem, not a pass');
+  const known = countProblems((file) => files[file].replace(/knows (\d+) of them/, 'knows 9 of them'));
+  assert.ok(known.some((problem) => problem.startsWith('lib/skill-meta.mjs says 9')), 'the count stamped into every SKILL.md is checked too');
+  assert.equal(missing.length, 4, 'a sentence that lost its number is a problem, not a pass');
 });
 
 test('every row on the page is a row in the table, with the folder the table gives', () => {
@@ -236,7 +239,7 @@ test('an app id works in any case, and a --project install says where the copies
   fs.mkdirSync(project);
   const copied = cli(['install', '--project', project, '--project-apps', 'Claude', '--no-unslop', '--no-bin'], { cwd: project, env: box.env });
   assert.equal(copied.code, 0, copied.err);
-  assert.match(copied.out, /Copied the skills into `\.agents\/skills` and `\.claude\/skills`\./, 'the closing line names the folders it filled');
+  assert.match(copied.out, /Copied the skills into `\.agents[\\/]skills` and `\.claude[\\/]skills`\./, 'the closing line names the folders it filled');
   assert.match(copied.out, /A copy, not a link/, 'and says why it is a copy');
   const dry = cli(['install', '--project', project, '--dry-run', '--no-unslop', '--no-bin'], { cwd: project, env: box.env });
   assert.match(dry.out, /Would copy the skills into/, 'a dry run says would copy, not copied');
@@ -269,5 +272,58 @@ test('a file where a skills folder should be is named and left alone, and the ru
   assert.doesNotMatch(run.err, /EEXIST|ENOTDIR|Error:/, 'no stack trace for a file in the way');
   assert.match(run.out, /is a file, so the skills cannot be linked or copied into it/, 'the run says what it found');
   assert.equal(fs.readFileSync(path.join(box.home, '.claude', 'skills'), 'utf8'), 'a file, not a folder', 'the owner file is untouched');
+  box.cleanup();
+});
+
+test('an identical copy someone else put in the repository is not recorded, so uninstall leaves it', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'theirs');
+  const theirs = path.join(projectSkillsDir(project), '100x');
+  fs.cpSync(path.join(ROOT, 'skills', '100x'), theirs, { recursive: true, dereference: true });
+  const done = install(options(box, { project }));
+  assert.ok(done.events.some((e) => e.kind === 'copy' && e.status === 'present' && e.path === theirs), 'the copy is reported as present, not as one this install made');
+  uninstall(options(box, { project }));
+  assert.ok(fs.existsSync(path.join(theirs, 'SKILL.md')), 'the owner\'s copy survives uninstall');
+  assert.ok(!fs.existsSync(path.join(projectSkillsDir(project), '100x-adhd')), 'the copies this install made are removed');
+  box.cleanup();
+});
+
+test('a copy with a file added that the skills hash skips, such as metadata.json, counts as edited', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'meta');
+  install(options(box, { project }));
+  const dir = path.join(projectSkillsDir(project), '100x');
+  fs.writeFileSync(path.join(dir, 'metadata.json'), '{"mine":true}\n');
+  const removed = uninstall(options(box, { project }));
+  assert.ok(removed.events.some((e) => e.kind === 'copy' && e.status === 'kept' && e.path === dir), 'the edited copy is kept');
+  assert.ok(fs.existsSync(path.join(dir, 'metadata.json')), 'the added file stays');
+  box.cleanup();
+});
+
+test('a file where a project skills folder belongs is reported, not thrown, and a copy replaced by a file is kept', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'blocked');
+  fs.mkdirSync(project);
+  fs.writeFileSync(path.join(project, '.claude'), 'a file');
+  const result = install(options(box, { project, projectApps: ['claude'] }));
+  assert.equal(result.ok, false, 'the run says it did not finish');
+  assert.ok(result.events.some((e) => e.kind === 'dir' && e.status === 'blocked' && e.path === path.join(project, '.claude', 'skills')), 'the blocked folder is named');
+  assert.ok(fs.existsSync(path.join(projectSkillsDir(project), '100x', 'SKILL.md')), 'the shared folder is still filled');
+  const copy = path.join(projectSkillsDir(project), '100x-adhd');
+  fs.rmSync(copy, { recursive: true });
+  fs.writeFileSync(copy, 'now a file');
+  const removed = uninstall(options(box, { project }));
+  assert.ok(removed.events.some((e) => e.kind === 'copy' && e.status === 'kept' && e.path === copy), 'the file is kept');
+  assert.equal(fs.readFileSync(copy, 'utf8'), 'now a file');
+  box.cleanup();
+});
+
+test('after --also all the closing line names the apps it linked, and does not tell the owner to link them again', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.claude'), { recursive: true });
+  const done = cli(['install', '--also', 'all', '--no-unslop', '--no-bin'], { cwd: box.project, env: box.env });
+  assert.equal(done.code, 0, done.err);
+  assert.match(done.out, /`\/100x` in Claude Code/, 'the call form of the app it linked');
+  assert.doesNotMatch(done.out, /Run `100x install --also/, 'no command to link what is linked already');
   box.cleanup();
 });

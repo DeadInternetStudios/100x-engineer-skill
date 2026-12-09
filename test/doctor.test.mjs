@@ -125,7 +125,7 @@ test('doctor reports the links an install made in an app folder, and a lost one 
   const lost = row();
   assert.equal(lost.status, 'warn');
   assert.match(lost.detail, /1 of the \d+ links this install made in 1 app folder is gone/);
-  assert.match(lost.detail, /\.claude\/skills\/100x/);
+  assert.match(lost.detail, /\.claude[\\/]skills[\\/]100x/);
   assert.match(lost.fix, /--also all/);
   box.cleanup();
 });

@@ -19,7 +19,7 @@ A skill folder can carry keys that only some apps read. None of the skills here 
 | Key | Who reads it | Why it is not used here |
 |---|---|---|
 | `allowed-tools` | every app except Kiro CLI and Zencoder | The tool names differ from app to app (Bash, run_shell_command, terminal), so a list written for one app is wrong in another. |
-| `model` | no app in this table states that it selects a model from a skill | A skill chooses no model; the app does, and the app that owns the model is the one a judge runs in. |
+| `model` | Claude Code, for a local skill but not one an MCP server supplies; the open standard does not define it | A model name is one vendor id, so a value written for one app names nothing in another. 100x picks its models with the 100x-setup skill, not in front matter. |
 | `context: fork` | Claude Code only | A skill that needs its own context window is a skill that only runs in one app. |
 | `hooks` | Claude Code, Cline and Kiro CLI only | A hook is a behaviour the skill depends on, and the apps that ignore it run the skill anyway, without the hook. |
 
@@ -125,9 +125,9 @@ These need no flag: every install writes that folder, and the tool says at the e
 
 ## Project and cloud agents
 
-A cloud agent, a CI job or a container usually reads the repository and not the home folder. `100x install --project [<dir>]` copies every skill into `<dir>/.agents/skills`, the folder the shared-agents standard names, and writes a record so `100x install --uninstall --project` removes only what it copied. A copy and not a link, because a repository is opened on other machines, and an edited copy is kept rather than deleted.
+A cloud agent, a CI job or a container usually reads the repository and not the home folder. `100x install --project [<dir>]` copies every skill into `<dir>/.agents/skills`, the folder the shared-agents standard names, and records each copy it made. `100x install --uninstall` removes the whole install, these copies with it, and leaves a copy you edited and a folder it did not make. A copy and not a link, because a repository is opened on other machines.
 
-Eve and PromptScript are project-only. Their row in the shared table has no global folder at all, so a project copy is the only way in.
+Eve and PromptScript are project-only. Their row in the shared table has no global folder at all, so a project copy is the only way in: PromptScript reads `.agents/skills`, which `--project` writes, and Eve reads `agent/skills`, which `--project --project-apps eve` writes.
 
 The skills CLI names some of these apps differently from this table. `--also` takes either spelling, so `--also claude-code` and `--also claude` link the same folder. When a page you found names an app by its skills CLI id, one of these is the row: `claude-code` for Claude Code, `gemini-cli` for Gemini CLI, `github-copilot` for GitHub Copilot, `qwen-code` for Qwen Code, `kiro-cli` for Kiro CLI, `mistral-vibe` for Mistral Vibe, `aider-desk` for AiderDesk, `tabnine-cli` for Tabnine CLI, `minimax-code` for MiniMax Code, `posit-assistant` for Posit Assistant, and the rest are in `lib/apps.mjs`.
 
