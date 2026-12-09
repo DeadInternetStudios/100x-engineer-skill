@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { ALIASES, APPS, appIds, callSource, callText, canonical, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
+import { ALIASES, APPS, appIds, callSource, callText, canonical, installable, ownDir, PORTABLE_KEYS, readsAgents, shownDir } from '../lib/apps.mjs';
 import { check, countProblems, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
 import { install, projectSkillsDir, uninstall } from '../lib/install.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
@@ -239,4 +239,12 @@ test('an app id works in any case, and a --project install says where the copies
   const dry = cli(['install', '--project', project, '--dry-run', '--no-unslop', '--no-bin'], { cwd: project, env: box.env });
   assert.match(dry.out, /Would copy the skills into/, 'a dry run says would copy, not copied');
   box.cleanup();
+});
+test('the page names the front matter an app would ignore, so a new key is a decision and not a slip', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'docs', 'harnesses.md'), 'utf8');
+  for (const row of PORTABLE_KEYS) {
+    assert.match(page, new RegExp('\\\\| ' + '`' + row.key + '`'), 'the page has a row for ' + row.key);
+    assert.match(row.source, /^https:\/\//, row.key + ' names the page that states it');
+  }
+  assert.match(page, /Front matter that does not travel/, 'the section is on the page');
 });

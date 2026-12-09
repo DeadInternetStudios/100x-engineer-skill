@@ -12,6 +12,19 @@ Every one of them is reached by `100x install`: 23 read `~/.agents/skills`, whic
 - **The format.** Every skill here is plain `SKILL.md`: `name` and `description` in the front matter, a body under 500 lines, and the first 200 characters of the description carrying the words that make it fire. No harness-specific key, and no `allowed-tools`, whose tool names differ from app to app and which some apps do not read.
 - **The tool.** The skills call `100x`, which needs Node 22 or newer and git, and nothing an app injects. A judge or a helper is a separate process, so an app that cannot run commands cannot run 100x.
 
+### Front matter that does not travel
+
+A skill folder can carry keys that only some apps read. None of the skills here carries one, because a key an app ignores is a promise the skill breaks silently:
+
+| Key | Who reads it | Why it is not used here |
+|---|---|---|
+| `allowed-tools` | every app except Kiro CLI and Zencoder | The tool names differ from app to app (Bash, run_shell_command, terminal), so a list written for one app is wrong in another. |
+| `model` | no app in this table states that it selects a model from a skill | A skill chooses no model; the app does, and the app that owns the model is the one a judge runs in. |
+| `context: fork` | Claude Code only | A skill that needs its own context window is a skill that only runs in one app. |
+| `hooks` | Claude Code, Cline and Kiro CLI only | A hook is a behaviour the skill depends on, and the apps that ignore it run the skill anyway, without the hook. |
+
+The front matter these skills do carry is `name`, `description`, `license`, `compatibility`, `metadata`, which every app in the tables reads.
+
 ## How the install reaches an app
 
 | Route | What it does | For |
