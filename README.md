@@ -320,7 +320,9 @@ You need an agent that loads `SKILL.md` skills, such as Claude Code, Cursor, Cod
 
 **1. Install the tool and the skills**
 
-The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`, which 17 apps read. If your app is not one of them, run `100x install --also <id>` to link its own folder, or `100x install --also all` for every app whose folder is on this machine. OpenCode already reads that folder, so `100x install --also opencode` only adds its own folder as well. The list of apps and ids is in [docs/harnesses.md](docs/harnesses.md).
+Find your app in [docs/harnesses.md](docs/harnesses.md). If it reads `~/.agents/skills`, `100x install` is enough. If it has a folder of its own, `100x install --also <id>` links that folder too.
+
+The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`, which 17 apps read. OpenCode already reads that folder, so `100x install --also opencode` only adds its own folder as well.
 
 This page holds no install commands of its own. It is part of the release file, so it cannot carry that file's checksum, and a copy of the commands here would run without the check.
 

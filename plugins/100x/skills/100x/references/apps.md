@@ -17,7 +17,7 @@
 | GitHub Copilot | name it in words | `~/.copilot/skills`, and it reads `~/.agents/skills` | folder from its docs, untested here |
 | Antigravity CLI | `agy -p "…"` | `~/.gemini/config/skills` | `-p` ran here as a judge; the folder and the chat are untested, so load the skill by naming its `SKILL.md` in the task |
 
-The other 63 apps the installer knows, with their folders and call forms, are in [docs/harnesses.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/harnesses.md). That page is generated from the same table the installer reads, so a folder named here and a link the installer makes cannot disagree.
+The apps this page does not name, with their folders and call forms, are in [docs/harnesses.md](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/main/docs/harnesses.md). That page is generated from the same table the installer reads, so a folder named here and a link the installer makes cannot disagree.
 
 The call is the skill's name, so the modes are called the same way: `/100x-status` in Cursor, Claude Code and Grok, `$100x-status` in Codex, `/skill:100x-status` in Pi. In opencode, name the skill in words.
 
