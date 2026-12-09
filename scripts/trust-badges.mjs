@@ -2,9 +2,10 @@
 // so a badge is added in the change that shows the gate green, and never before. The copies are written from this list and never by hand,
 // and test/trust-badges.test.mjs fails when one of them differs.
 //
-// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds nothing today. The `security` row is a
-// paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds the
-// gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
+// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds the OpenSSF Best Practices badge the project
+// earned: every criterion of the passing level is answered on bestpractices.dev, and the badge links to the page that lists them. The `security`
+// row is a paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds
+// the gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
 //
 //   node scripts/trust-badges.mjs            write the badges into every copy
 //   node scripts/trust-badges.mjs --check    say which copies differ, and exit 1 when one does
@@ -30,6 +31,9 @@ export const ANCHOR = '[![ci](';
 // SonarCloud names an imported project <owner>_<repository>.
 export const SONAR_KEY = SLUG.replace('/', '_');
 
+// The entry of this project on https://www.bestpractices.dev, where the criteria of the passing level are answered.
+export const OPENSSF_PROJECT = 17870;
+
 export const ROWS = ['main', 'security'];
 
 // The audits skills.sh published for the `100x` skill. The audit-status workflow reads them (`scripts/audit-status.mjs`), judges them against
@@ -51,6 +55,13 @@ export const RETIRED_BADGES = [{ alt: 'Snyk' }];
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.
 // `row` says where it goes: `main` is under the ci badge, `security` is the paragraph of its own.
 export const BADGES = [
+  {
+    // Earned rather than aspirational: bestpractices.dev has every passing criterion answered for this project, and the badge picture is the one
+    // that site draws for it, so it changes by itself if a criterion is ever taken back.
+    alt: 'OpenSSF Best Practices',
+    row: 'main',
+    markdown: `[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`,
+  },
   {
     alt: 'OpenSSF Scorecard',
     row: 'security',
