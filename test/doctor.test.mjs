@@ -114,6 +114,41 @@ test('doctor warns about a link an older install made to a skill this repo dropp
   box.cleanup();
 });
 
+test('doctor reports the links an install made in an app folder, and a lost one is a warning with the fix', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.claude'), { recursive: true });
+  assert.equal(cli(['install', '--also', 'claude', '--no-bin', '--no-unslop'], { cwd: box.project, env: box.env }).code, 0);
+  const row = () => JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env }).out).find((c) => c.name === 'app links');
+  assert.equal(row().status, 'ok');
+  assert.match(row().detail, /this checkout/);
+  fs.rmSync(path.join(box.home, '.claude', 'skills', '100x'), { recursive: true, force: true });
+  const lost = row();
+  assert.equal(lost.status, 'warn');
+  assert.match(lost.detail, /1 of the \d+ links this install made in 1 app folder is gone/);
+  assert.match(lost.detail, /\.claude[\\/]skills[\\/]100x/);
+  assert.match(lost.fix, /--also all/);
+  box.cleanup();
+});
+
+test('a copy in an app folder is an install, so doctor does not call it a lost link', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.claude'), { recursive: true });
+  assert.equal(cli(['install', '--also', 'claude', '--no-bin', '--no-unslop'], { cwd: box.project, env: box.env }).code, 0);
+  const link = path.join(box.home, '.claude', 'skills', '100x');
+  fs.rmSync(link, { force: true });
+  fs.cpSync(path.join(ROOT, 'skills', '100x'), link, { recursive: true });
+  const row = JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env }).out).find((c) => c.name === 'app links');
+  assert.equal(row.status, 'ok');
+  box.cleanup();
+});
+
+test('a machine with no app folder linked has no app links row at all', () => {
+  const box = sandbox();
+  assert.equal(cli(['install', '--no-bin', '--no-unslop'], { cwd: box.project, env: box.env }).code, 0);
+  assert.equal(JSON.parse(cli(['doctor', '--json'], { cwd: box.project, env: box.env }).out).find((c) => c.name === 'app links'), undefined);
+  box.cleanup();
+});
+
 test('a damaged install record is a warning with the fix, not a crash, in doctor and in install', () => {
   const box = sandbox();
   assert.equal(cli(['install', '--no-bin'], { env: box.env }).code, 0);

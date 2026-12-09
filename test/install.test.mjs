@@ -41,16 +41,19 @@ test('the closing line names the apps a default install does not reach, and the 
   assert.match(plain.out, /Installed\. Call the 100x skill with a brief in a new thread of your agent app\.\n/);
   assert.match(plain.out, new RegExp(`\\n${MODES_LINE}\\n`), 'the ending names every mode skill that was linked');
   assert.ok(SKILLS.length >= 9 && SKILLS.includes('100x-status'), 'the repo has the router and each mode as a skill');
-  assert.match(plain.out, /Claude Code and OpenCode are on this machine and read their own skills folder, not ~\/\.agents\/skills\. Run `100x install --also claude,opencode` to link the skills there too\./);
+  // The machine the tests run on has app folders of its own. The sandbox home has only the two this test made, so the closing
+  // line names those and counts nothing else.
+  assert.match(plain.out, /Claude Code is on this machine and reads its own skills folder, not ~\/\.agents\/skills\. Run `100x install --also claude` to link the skills there too\./);
+  assert.match(plain.out, /OpenCode is on this machine and reads ~\/\.agents\/skills, so this install reaches it already\./);
   const linked = install(box, '--also', 'claude');
   assert.match(linked.out, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Claude Code\.\n/);
-  assert.match(linked.out, /OpenCode is on this machine and reads its own skills folder[^\n]*--also opencode`/);
+  assert.match(linked.out, /OpenCode is on this machine and reads ~\/\.agents\/skills[^\n]*/);
   assert.doesNotMatch(linked.out, /Claude Code (and|is)/ , 'a linked app is not listed as missing');
   const alone = sandbox();
   const bare = install(alone).out;
   assert.doesNotMatch(bare, /is on this machine|are on this machine/, 'no app folder, nothing to say about one');
   assert.match(bare, new RegExp(`Installed\\. Call the 100x skill with a brief in a new thread of your agent app\\.\\n${MODES_LINE}\\nNo agent app was found here\\.`));
-  assert.match(bare, /No agent app was found here\. If yours does not read ~\/\.agents\/skills, run `100x install --also claude,codex,grok,opencode,pi,cursor` to link the skills into its folder\./);
+  assert.match(bare, /No agent app was found here\. If yours does not read ~\/\.agents\/skills, run `100x install --also all`, or name its folder with `--also-dir`\./);
   const grok = sandbox();
   const groked = install(grok, '--also', 'grok').out;
   assert.match(groked, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Grok\.\n/, 'Grok starts a skill with a slash, so it is named like Claude Code and Cursor');
@@ -388,7 +391,7 @@ test('--also links the skills into other apps folders too, and uninstall removes
   const mine = path.join(box.dir, 'my-app', 'skills');
   const result = install(box, '--also', 'claude,codex,pi', '--also-dir', mine);
   assert.equal(result.code, 0, result.out + result.err);
-  assert.match(result.out, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Claude Code, `\/skill:100x` in Pi\./);
+  assert.match(result.out, /Installed\. Call the 100x skill with a brief in a new thread\. `\/100x` in Claude Code, `\$100x` in Codex, `\/skill:100x` in Pi\./);
   for (const dir of [['.claude', 'skills'], ['.codex', 'skills'], ['.pi', 'agent', 'skills'], ['.agents', 'skills']]) {
     for (const name of SKILLS) assert.equal(fs.realpathSync(path.join(box.home, ...dir, name)), fs.realpathSync(path.join(ROOT, 'skills', name)));
   }
