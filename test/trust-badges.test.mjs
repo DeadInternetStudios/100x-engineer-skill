@@ -35,9 +35,8 @@ test('the main row shows the two OpenSSF badges this project earned, each linked
   const badge = rowOf('main')[0].markdown;
   assert.ok(badge.includes(`https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge`), 'the picture is the one bestpractices.dev draws for this project, so a criterion taken back changes it');
   assert.ok(badge.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`), 'it links to the project page, where the criteria and their answers are');
-  const baseline = rowOf('main')[1].markdown;
-  assert.ok(baseline.includes('https://www.bestpractices.dev/badge_static/baseline-1'), 'the picture names the criteria set, and its version, in the picture itself');
-  assert.ok(baseline.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`), 'it links to the baseline page, where its 24 criteria and their answers are');
+  // The whole line, not a substring: the picture comes from the criteria set and names its version, and the link opens the page that lists its 24 criteria.
+  assert.equal(rowOf('main')[1].markdown, `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/badge_static/baseline-1)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`);
 });
 
 test('the security row holds the gates that watch the code and two skills.sh audits, and each badge has a row that is known', () => {
