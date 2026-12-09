@@ -1494,3 +1494,41 @@ ts	id	event	commit	hash	note	result
 2026-12-09T01:01:10Z	page-matches-table	add	781f67c	3726d7321b0fa3a1	After the table changes, the page in docs and the README section are what the table renders, and every count written by hand in prose matches it, so no published sentence can go stale	unchecked
 2026-12-09T01:01:10Z	page-matches-table	run	781f67c	3726d7321b0fa3a1	exit 0, 0.1 s	holds
 2026-12-09T01:01:12Z	page-matches-table	mutate	781f67c	3726d7321b0fa3a1	killed 7, survived 1, invalid 0. 8 planted of 310 possible, seed 1. Report in verify/mutation/page-matches-table.txt	killed 7 of 8
+2026-12-09T01:12:27Z	survives-wipe	run	45442c7	3c17cfc5ac0df17c	exit 0, 165.3 s	holds
+2026-12-09T01:15:12Z	survives-wipe	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:12Z	no-cache-links	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:12Z	no-cache-links	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:12Z	links-into-copy	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:13Z	links-into-copy	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:13Z	copy-whole	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:13Z	copy-whole	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:13Z	clone-leaves-pkg	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:13Z	clone-leaves-pkg	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:14Z	dry-run-writes-nothing	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:14Z	dry-run-writes-nothing	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:14Z	rerun-changes-nothing	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:14Z	rerun-changes-nothing	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:14Z	uninstall-restores	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:15Z	uninstall-restores	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:15Z	ends-honestly	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:15Z	ends-honestly	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:15Z	keeps-owners-files	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:15Z	keeps-owners-files	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:15Z	writes-only-its-roots	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:16Z	writes-only-its-roots	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:16Z	failed-copy-leaves-old-install	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:16Z	failed-copy-leaves-old-install	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:16Z	uninstall-twice-changes-nothing	run	45442c7	3c17cfc5ac0df17c	exit 0, 0.1 s	holds
+2026-12-09T01:15:16Z	uninstall-twice-changes-nothing	sync	45442c7	3c17cfc5ac0df17c	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:17Z	ledger-states	run	45442c7	875c5c0799009a6a	exit 0, 7.4 s	holds
+2026-12-09T01:15:24Z	ledger-states	sync	45442c7	875c5c0799009a6a	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:24Z	ledger-status-exit	run	45442c7	a4fd91608caf589d	exit 0, 2.9 s	holds
+2026-12-09T01:15:27Z	ledger-status-exit	sync	45442c7	a4fd91608caf589d	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:27Z	ledger-stale-by-bytes	run	45442c7	7cf2e0456dc5ed21	exit 0, 1.3 s	holds
+2026-12-09T01:15:29Z	ledger-stale-by-bytes	sync	45442c7	7cf2e0456dc5ed21	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:29Z	finish-show-reprints	run	45442c7	4dab929283edf820	exit 0, 3.5 s	holds
+2026-12-09T01:15:32Z	finish-show-reprints	sync	45442c7	4dab929283edf820	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:33Z	finish-show-refuses	run	45442c7	4dab929283edf820	exit 0, 2.2 s	holds
+2026-12-09T01:15:35Z	finish-show-refuses	sync	45442c7	4dab929283edf820	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
+2026-12-09T01:15:35Z	page-matches-table	run	45442c7	3a4ecc5f2a140cb2	exit 0, 0.1 s	holds
+2026-12-09T01:15:35Z	page-matches-table	sync	45442c7	3a4ecc5f2a140cb2	lib/install.mjs and lib/commands/install.mjs gained the project copy route, --also all, the id aliases and the file-in-the-way report; the check was re-run against the code as it is now and still passes	holds
