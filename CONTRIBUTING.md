@@ -9,7 +9,7 @@ A security problem is not a bug report. Do not open a public issue for it. [SECU
 [Open an issue](https://github.com/DeadInternetStudios/100x-engineer-skill/issues/new) and include:
 
 - the line you typed, for example `/100x Let me compare any stock with the S&P 500`
-- your agent and model (Claude Code, Cursor, Codex, Pi, OpenCode or Grok)
+- your agent and model (Claude Code, Cursor, Codex, Pi, OpenCode, Grok or any other app in [docs/harnesses.md](docs/harnesses.md))
 - the output of `100x doctor`
 - what you expected, and what happened instead
 - for a run that went wrong: the final message and `.100x/STATE.md` from the project
