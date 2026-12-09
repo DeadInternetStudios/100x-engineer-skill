@@ -53,12 +53,22 @@ export function writePage() {
 
 // A hash of the page as the picture shows it: its markup and its style. The script is not in a picture, and the times depend on the
 // time zone of the machine, so neither is in the hash. The folder the made-up runs live in depends on the machine too.
+// One pass of the pattern can leave a tag behind when removing one forms another, as in <scr<script></script>ipt>, so it runs until nothing changes.
+const withoutScripts = (html) => {
+  let before;
+  let after = html;
+  do {
+    before = after;
+    after = before.replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, '');
+  } while (after !== before);
+  return after;
+};
+
 export function pageStamp() {
   const entries = fixture();
   const dir = path.dirname(entries[0].path);
   const html = renderGallery(entries, { mode: 'static', generatedAt: new Date('2026-01-01T12:00:00.000Z'), windowLabel: 'so far', all: true });
-  return sha(html
-    .replace(/<script>[\s\S]*?<\/script>/g, '')
+  return sha(withoutScripts(html)
     .replace(/<span>Finished [^<]*<\/span>/g, '')
     .replace(/<p class="meta">Built [^<]*<\/p>/, '')
     .split(pathToFileURL(dir).href).join('FIXTURE')
