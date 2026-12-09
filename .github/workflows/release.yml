@@ -115,5 +115,11 @@ jobs:
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
+      # npm refuses a prerelease without a tag, and latest must stay a stable release: v1.2.0-beta.1 goes to next.
       - name: Publish the checked file to npm
-        run: npm publish dist/*.tgz --provenance --access public
+        env:
+          VERSION_TAG: ${{ github.ref_name }}
+        run: |
+          tag=latest
+          case "$VERSION_TAG" in *-*) tag=next ;; esac
+          npm publish dist/*.tgz --provenance --access public --tag "$tag"

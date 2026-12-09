@@ -121,6 +121,7 @@ function problemsOf(name, text) {
     if (!jobs.npm || JSON.stringify(Object.entries(jobs.npm).sort()) !== JSON.stringify([['contents', 'read'], ['id-token', 'write']])) out.push('release.yml: the npm job must hold contents read and id-token write, and nothing else');
     if (!/^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && vars\.NPM_PUBLISH == 'true'$/m.test(jobBlock(text, 'npm'))) out.push('release.yml: the npm job runs on something other than a tag the owner turned publishing on for');
     if (!/npm publish dist\/\*\.tgz --provenance/.test(jobBlock(text, 'npm'))) out.push('release.yml: npm gets something other than the checked file, or no provenance');
+    if (!/case "\$VERSION_TAG" in \*-\*\) tag=next ;; esac/.test(jobBlock(text, 'npm')) || !/--tag "\$tag"/.test(jobBlock(text, 'npm'))) out.push('release.yml: the npm job publishes a prerelease without the next tag');
     if (!jobs.build || jobs.build.contents !== 'read') out.push('release.yml: the build job does not hold contents: read only');
     const attest = /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+subject-path:\s*\|\n((?: {12}\S.*\n)+)/.exec(text);
     if (!attest) out.push('release.yml: no attest-build-provenance step with a subject-path');
@@ -307,5 +308,6 @@ test('the npm job publishes only the checked release file, with provenance, on a
   assert.deepEqual(problemsOf('release.yml', release), []);
   assert.match(problemsOf('release.yml', release.replace(" && vars.NPM_PUBLISH == 'true'", '')).join('\n'), /the npm job runs on something other than a tag/);
   assert.match(problemsOf('release.yml', release.replace('npm publish dist/*.tgz --provenance', 'npm publish')).join('\n'), /npm gets something other than the checked file/);
+  assert.match(problemsOf('release.yml', release.replace(' --tag "$tag"', '')).join('\n'), /prerelease without the next tag/);
   assert.match(problemsOf('release.yml', release.replace('      contents: read\n      id-token: write\n    steps:\n      - uses: actions/download-artifact', '      contents: write\n      id-token: write\n    steps:\n      - uses: actions/download-artifact')).join('\n'), /the npm job must hold contents read and id-token write/);
 });
