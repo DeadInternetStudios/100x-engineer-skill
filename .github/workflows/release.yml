@@ -96,7 +96,9 @@ jobs:
   # The same file, published to npm, so 'npm install -g 100x-engineer-skill' and npx find it. npm's trusted publishing signs
   # in with this workflow's OIDC token, so no npm token is stored anywhere, and --provenance links the npm package to this
   # workflow and commit. It runs once the owner has made this workflow the package's trusted publisher on npmjs.com and set
-  # the repository variable NPM_PUBLISH to true; until then it is skipped and the GitHub release is the only one.
+  # the repository variable NPM_PUBLISH to true; until then it is skipped and the GitHub release is the only one. The first
+  # version has to be published by hand, because npm sets a trusted publisher only on a package that exists:
+  # docs/contributing.md, 'Publish to npm too'.
   npm:
     if: github.event_name == 'push' && github.ref_type == 'tag' && vars.NPM_PUBLISH == 'true'
     needs: build

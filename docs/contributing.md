@@ -82,4 +82,13 @@ A release is one file, `100x-engineer-skill-<version>.tgz`, built by `.github/wo
 4. Merge to `main`, then push the tag. The workflow builds the file, compares its SHA-256 with the one on the install page and stops when they differ, attests the file and `SHA256SUMS`, and publishes both on the release with the attestation as `100x-engineer-skill-<version>.intoto.jsonl`.
 5. Check the result with `gh attestation verify`, as [docs/install.md](install.md#check-where-a-release-was-built) says.
 
+### Publish to npm too
+
+The `npm` job in the same workflow publishes the checked file to npm, with provenance, once the repository variable `NPM_PUBLISH` is `true`. A tag with a hyphen (`v0.2.0-beta.1`) goes to the `next` tag on npm, every other one to `latest`. npm can set a trusted publisher only on a package that exists, so the first version goes up by hand, once:
+
+1. After a release, download its `.tgz` from the GitHub release and check its SHA-256 against `docs/install.md`.
+2. Sign in to npm with two-factor authentication on and run `npm publish ./100x-engineer-skill-<version>.tgz --access public`. That one version has no provenance.
+3. On npmjs.com, open the package's settings and add a trusted publisher: GitHub Actions, owner `DeadInternetStudios`, repository `100x-engineer-skill`, workflow `release.yml`. Then set publishing access to require two-factor authentication and disallow tokens, so only that workflow can publish.
+4. Set the repository variable `NPM_PUBLISH` to `true` (`gh variable set NPM_PUBLISH --body true`). From the next tag on, the workflow publishes to npm by itself.
+
 The workflow asks for write access only in the job that publishes. Every action it uses is pinned to a commit, and Dependabot opens one pull request a week at most to move them.
