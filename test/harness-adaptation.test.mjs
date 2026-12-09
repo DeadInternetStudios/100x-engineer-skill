@@ -261,3 +261,13 @@ test('a project copy carries the pinned skill too, and does not end by saying no
   assert.doesNotMatch(done.out, /No agent app was found here/, 'a copy into a checkout is not the same as finding no app');
   box.cleanup();
 });
+test('a file where a skills folder should be is named and left alone, and the run still ends', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.claude'));
+  fs.writeFileSync(path.join(box.home, '.claude', 'skills'), 'a file, not a folder');
+  const run = cli(['install', '--also', 'claude', '--no-bin', '--no-unslop'], { cwd: box.project, env: box.env });
+  assert.doesNotMatch(run.err, /EEXIST|ENOTDIR|Error:/, 'no stack trace for a file in the way');
+  assert.match(run.out, /is a file, so the skills cannot be linked or copied into it/, 'the run says what it found');
+  assert.equal(fs.readFileSync(path.join(box.home, '.claude', 'skills'), 'utf8'), 'a file, not a folder', 'the owner file is untouched');
+  box.cleanup();
+});
