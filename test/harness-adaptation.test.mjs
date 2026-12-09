@@ -32,6 +32,8 @@ test('every app in the table names a folder or the shared one, and no two own fo
     if (app.own) {
       const shown = shownDir(id);
       assert.match(shown, /^~\//, id + ' shows a home-relative folder');
+      assert.equal(app.own.at(-1), 'skills', id + ' names a folder that holds skill folders');
+      assert.ok(app.own.every((part) => part && !part.includes('/')), id + ' names one path segment per folder');
       assert.ok(!own.has(shown), id + ' and ' + own.get(shown) + ' name the same folder');
       own.set(shown, id);
     }
