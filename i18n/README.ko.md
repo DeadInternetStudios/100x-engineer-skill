@@ -19,6 +19,7 @@
 ### 이제 “거의 돌아가는” 에이전트 코딩은 그만
 
 [![ci](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17870/badge)](https://www.bestpractices.dev/projects/17870)
 [![릴리스: 0.1.0](../docs/img/badges/release.svg)](https://github.com/DeadInternetStudios/100x-engineer-skill/releases)
 [![node: ≥ 22](../docs/img/badges/node.svg)](https://nodejs.org/)
 [![라이선스: MIT](../docs/img/badges/license.svg)](../LICENSE)
