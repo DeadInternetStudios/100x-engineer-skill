@@ -349,7 +349,7 @@ It asks which plan you're on (Claude Pro, Max or Ultra, or OpenAI Go, Plus or Pr
 /100x Let me compare any stock with the S&P 500 in my stock market research app
 ```
 
-Claude Code, Cursor and Grok start a skill with `/`. Codex uses `$`, as in `$100x-setup` and `$100x`, Pi uses `/skill:`, as in `/skill:100x-setup` and `/skill:100x`, and OpenCode, Gemini CLI, GitHub Copilot and most of the table take the skill name in words, as in 100x-overnight or 100x-mockup. Every app's call form is in [docs/harnesses.md](docs/harnesses.md). Use `/100x-overnight` when you're leaving for the night, or `/100x-mockup` for a first look. On Pi, `/skill:100x-overnight` and `/skill:100x-mockup`.
+Claude Code, Cursor, Grok, Gemini CLI and GitHub Copilot start a skill with `/`. Codex uses `$`, as in `$100x-setup` and `$100x`, Pi uses `/skill:`, as in `/skill:100x-setup` and `/skill:100x`, and OpenCode and Windsurf mention it with `@`, as in `@100x`. Every app's call form, and the page that states it, is in [docs/harnesses.md](docs/harnesses.md). Use `/100x-overnight` when you're leaving for the night, or `/100x-mockup` for a first look. On Pi, `/skill:100x-overnight` and `/skill:100x-mockup`.
 
 ### Other ways to install
 
@@ -371,7 +371,7 @@ The installer only makes shortcuts (symbolic links), a few small files and their
 
 - **17 read `~/.agents/skills`**, the shared folder: Codex, Cursor, Grok, OpenCode, Pi, Gemini CLI and the rest. `100x install` writes it once and they all find the skills.
 - **The others have their own folder.** `100x install --also <id>` links one, and `100x install --also all` links every app whose folder is on this machine.
-- **A cloud or sandboxed agent** gets a copy inside the repository with `100x install --project`, in `<dir>/.agents/skills`.
+- **A cloud or sandboxed agent** gets a copy inside the repository with `100x install --project`, in `<dir>/.agents/skills`. An app opened on a checkout that reads its own folder there takes `--project --project-apps <id>`.
 
 Every row, its folder, its call form and where that came from: [docs/harnesses.md](docs/harnesses.md). A test compares that page with the table, so an app cannot be added to the code without the page moving.
 <!-- harnesses:end -->

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { APPS, appIds, callText, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
+import { APPS, appIds, callSource, callText, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
 import { check, countProblems, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
 import { install, projectSkillsDir, uninstall } from '../lib/install.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
@@ -27,7 +27,8 @@ test('every app in the table names a folder or the shared one, and no two own fo
     const app = APPS[id];
     assert.ok(app.name, id + ' has a name');
     assert.ok(app.own || app.agents || app.project, id + ' names a folder, reads ~/.agents/skills, or is project-only');
-    assert.ok([null, 'slash', 'dollar', 'skill', 'name'].includes(app.call), id + ' has a known call form');
+    assert.ok([null, 'slash', 'dollar', 'skill', 'at', 'name'].includes(app.call), id + ' has a known call form');
+    if (app.call) assert.match(callSource(id) ?? '', /^https:\/\//, id + ' names the page that states its call form');
     if (app.own) {
       const shown = shownDir(id);
       assert.match(shown, /^~\//, id + ' shows a home-relative folder');
@@ -35,6 +36,18 @@ test('every app in the table names a folder or the shared one, and no two own fo
       own.set(shown, id);
     }
   }
+});
+
+test('no call form is printed without the page that states it', () => {
+  const stated = appIds().filter((id) => callText(id));
+  const unstated = appIds().filter((id) => !callText(id));
+  assert.ok(stated.length >= 10, 'the documented apps keep a call form');
+  for (const id of stated) {
+    assert.ok(callSource(id), id + ' prints a call form, so it names a source page');
+    assert.ok(PAGE.includes(callSource(id)), id + ' links its source page on the harness page');
+  }
+  for (const id of unstated) assert.ok(!PAGE.includes('| ' + APPS[id].name + ' (`' + id + '`) | [`'), id + ' is printed as unstated');
+  assert.ok(PAGE.includes('not stated by a source'), 'the page says so where a source is silent');
 });
 
 test('the page and the README section are what the table renders, so a new app cannot land without them', () => {
@@ -127,6 +140,24 @@ test('--project copies every skill into the repository, and uninstall removes on
   assert.ok(removed.events.some((e) => e.kind === 'copy' && e.status === 'kept' && e.path === path.join(dir, '100x')), 'an edited copy is kept');
   assert.ok(!fs.existsSync(path.join(dir, '100x-adhd')), 'an untouched copy is removed');
   assert.ok(fs.existsSync(path.join(dir, '100x')), 'the edited copy stays');
+  box.cleanup();
+});
+
+test('--project-apps copies into the folder an app reads inside a repository, and not into one it does not', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'repo2');
+  fs.mkdirSync(project);
+  const first = install(options(box, { project, projectApps: ['claude', 'windsurf'] }));
+  assert.equal(first.ok, true);
+  for (const dir of [path.join(project, '.claude', 'skills'), path.join(project, '.windsurf', 'skills')]) {
+    assert.ok(fs.existsSync(path.join(dir, '100x', 'SKILL.md')), dir + ' holds the router');
+  }
+  const second = install(options(box, { project, projectApps: ['claude', 'windsurf'] }));
+  assert.equal(second.events.filter((e) => e.kind === 'copy' && e.status !== 'unchanged').length, 0, 'a second run copies nothing again');
+  assert.throws(() => install(options(box, { project, projectApps: ['kimi'] })), /names no folder inside a repository/);
+  assert.throws(() => install(options(box, { project, projectApps: ['nope'] })), /apps in docs\/harnesses\.md/);
+  const removed = uninstall(options(box, { project }));
+  assert.ok(!fs.existsSync(path.join(project, '.claude', 'skills', '100x')), 'uninstall removes the copy it made');
   box.cleanup();
 });
 
