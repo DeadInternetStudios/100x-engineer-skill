@@ -3,7 +3,7 @@
 100x is skill folders plus one command line tool, so it runs in any app that loads `SKILL.md` folders and can run shell commands.
 This page lists the 73 apps this repo installs into. It is generated from `lib/apps.mjs`, so a row cannot say one thing while the table says another.
 
-Every one of them is reached by `100x install`: 17 read `~/.agents/skills`, which every install writes, and the other 56 take a link in their own folder with `--also <id>` or `--also all`.
+Every one of them is reached by `100x install`: 23 read `~/.agents/skills`, which every install writes, and the other 50 take a link in their own folder with `--also <id>` or `--also all`.
 
 ## What compatibility means here
 
@@ -30,22 +30,16 @@ The ids are the ones in the tables below. `100x install --dry-run` prints what i
 | App | Call | Skills folder | Folder from |
 |---|---|---|---|
 | Claude Code (`claude`) | [`/100x`](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | its own docs |
-| Windsurf (`windsurf`) | [`@100x`](https://docs.windsurf.com/de/windsurf/cascade/skills) | `~/.codeium/windsurf/skills` | the shared table |
 | Amp, Replit and Universal (`amp`) | not stated by a source | `~/.config/agents/skills` | the shared table |
 | Antigravity (`antigravity`) | not stated by a source | `~/.gemini/config/skills` | the shared table |
-| Qwen Code (`qwen`) | [`/100x`](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md) | `~/.qwen/skills` | the shared table |
-| Kiro CLI (`kiro`) | [`/100x`](https://kiro.dev/docs/skills/) | `~/.kiro/skills` | the shared table |
 | Junie (`junie`) | not stated by a source | `~/.junie/skills` | the shared table |
 | Roo Code (`roo`) | not stated by a source | `~/.roo/skills` | the shared table |
 | Continue (`continue`) | not stated by a source | `~/.continue/skills` | the shared table |
-| Goose (`goose`) | not stated by a source | `~/.config/goose/skills` | the shared table |
 | OpenHands (`openhands`) | not stated by a source | `~/.openhands/skills` | the shared table |
 | Crush (`crush`) | not stated by a source | `~/.config/crush/skills` | the shared table |
 | AiderDesk (`aider`) | not stated by a source | `~/.aider-desk/skills` | the shared table |
-| Augment (`augment`) | not stated by a source | `~/.augment/skills` | the shared table |
 | Trae (`trae`) | not stated by a source | `~/.trae/skills` | the shared table |
 | Trae CN (`traecn`) | not stated by a source | `~/.trae-cn/skills` | the shared table |
-| Zencoder and Zenflow (`zencoder`) | not stated by a source | `~/.zencoder/skills` | the shared table |
 | CodeBuddy (`codebuddy`) | not stated by a source | `~/.codebuddy/skills` | the shared table |
 | OpenClaw (`openclaw`) | not stated by a source | `~/.openclaw/skills` | the shared table |
 | Tabnine CLI (`tabnine`) | not stated by a source | `~/.tabnine/agent/skills` | the shared table |
@@ -99,8 +93,14 @@ These need no flag: every install writes that folder, and the tool says at the e
 | Pi (`pi`) | [`/skill:100x`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) | `~/.agents/skills` | the shared table |
 | Gemini CLI (`gemini`) | [`/100x`](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) | `~/.agents/skills` | its own docs |
 | GitHub Copilot (`copilot`) | [`/100x`](https://github.com/github/awesome-copilot/blob/main/website/src/content/docs/learning-hub/creating-effective-skills.md) | `~/.agents/skills` | its own docs |
+| Windsurf (`windsurf`) | [`@100x`](https://docs.windsurf.com/de/windsurf/cascade/skills) | `~/.agents/skills` | the shared table |
+| Qwen Code (`qwen`) | [`/100x`](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md) | `~/.agents/skills` | the shared table |
+| Kiro CLI (`kiro`) | [`/100x`](https://kiro.dev/docs/skills/) | `~/.agents/skills` | the shared table |
 | Kilo Code (`kilo`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Droid (`droid`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Goose (`goose`) | [`100x`](https://github.com/block/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md) | `~/.agents/skills` | the shared table |
+| Augment (`augment`) | [`/skill:100x`](https://docs.augmentcode.com/cli/skills) | `~/.agents/skills` | its own docs |
+| Zencoder and Zenflow (`zencoder`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Cline (`cline`) | [`/100x`](https://docs.cline.bot/customization/skills) | `~/.agents/skills` | the shared table |
 | Dexto (`dexto`) | not stated by a source | `~/.agents/skills` | the shared table |
 | fx (`fx`) | not stated by a source | `~/.agents/skills` | the shared table |
@@ -108,7 +108,7 @@ These need no flag: every install writes that folder, and the tool says at the e
 | Loaf (`loaf`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Sarvam Code (`sarvam`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Warp (`warp`) | not stated by a source | `~/.agents/skills` | the shared table |
-| Zed (`zed`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Zed (`zed`) | [`/100x`](https://github.com/zed-industries/zed/blob/main/docs/src/ai/skills.md) | `~/.agents/skills` | the shared table |
 
 ## Project and cloud agents
 
@@ -126,7 +126,7 @@ A repository folder is the shared one for 13 of them. The other 54 read a folder
 
 ## Sources
 
-The 6 rows marked "its own docs" were read from that app's own page. The rest come from the shared table, checked against the compatibility matrix where it has a row. All of them were read on 9 December 2026:
+The 7 rows marked "its own docs" were read from that app's own page. The rest come from the shared table, checked against the compatibility matrix where it has a row. All of them were read on 9 December 2026:
 
 - https://raw.githubusercontent.com/vercel-labs/skills/main/docs/agents.md, the per-app folder table: every row not marked "its own docs"
 - https://agentskills.io/specification, the `SKILL.md` contract every row depends on

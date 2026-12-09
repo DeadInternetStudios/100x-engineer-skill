@@ -66,7 +66,8 @@ test('a count written by hand in the prose fails when the table moves, so a sent
     'docs/install.md': fs.readFileSync(path.join(ROOT, 'docs', 'install.md'), 'utf8'),
   };
   const wrong = countProblems((file) => files[file].replace(/(\d+) apps read/, (all, n) => Number(n) + 1 + ' apps read'));
-  assert.ok(wrong.some((problem) => /docs\/install\.md says 18/.test(problem)), 'a wrong count is named with the file: ' + wrong.join('; '));
+  const bumped = String(sharedCount() + 1);
+  assert.ok(wrong.some((problem) => problem.includes('docs/install.md says ' + bumped)), 'a wrong count is named with the file: ' + wrong.join('; '));
   const missing = countProblems(() => 'no number here');
   assert.equal(missing.length, 3, 'a sentence that lost its number is a problem, not a pass');
 });

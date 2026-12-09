@@ -21,7 +21,7 @@ The apps this page does not name, with their folders and call forms, are in [doc
 
 The call is the skill's name, so the modes are called the same way: `/100x-status` in Cursor, Claude Code, Grok, Gemini CLI and GitHub Copilot, `$100x-status` in Codex, `/skill:100x-status` in Pi, and `@100x-status` in opencode and Windsurf.
 
-`100x install --also claude,codex,grok,opencode,pi,cursor` links the skills into the extra folders, and `--also-dir <folder>` into any other folder an app reads, the Antigravity CLI's `~/.gemini/config/skills` among them. `--also all` takes every app whose folder is on this machine. A skill folder an app does not read is harmless. Cursor, Pi and Grok read `~/.agents/skills`, which every install writes, so their own folder is for an install that skips it; with both folders linked, Pi lists each skill twice.
+`100x install --also claude,codex,grok,opencode,pi,cursor` links the skills into the extra folders, and `--also-dir <folder>` into any other folder an app reads, the Antigravity CLI's `~/.gemini/config/skills` among them. `--also all` takes every app whose folder is on this machine. A skill folder an app does not read is harmless. Many apps read `~/.agents/skills`, which every install writes, Cursor, Pi, Grok, Codex, opencode, Gemini CLI and GitHub Copilot among them, so their own folder is for an install that skips it; with both folders linked, Pi lists each skill twice.
 
 ## In Cursor every helper starts through the SDK
 

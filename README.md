@@ -322,7 +322,7 @@ You need an agent that loads `SKILL.md` skills, such as Claude Code, Cursor, Cod
 
 Find your app in [docs/harnesses.md](docs/harnesses.md). If it reads `~/.agents/skills`, `100x install` is enough. If it has a folder of its own, `100x install --also <id>` links that folder too.
 
-The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`, which 17 apps read. OpenCode already reads that folder, so `100x install --also opencode` only adds its own folder as well.
+The tool comes from a release pinned to one version and one SHA-256. The commands that download it, check the checksum and only then install it are in [Install a pinned release](docs/install.md#install-a-pinned-release), for macOS, Linux and Windows. Run them. The last one, `100x install`, links the skills into `~/.agents/skills`, which 23 apps read. OpenCode already reads that folder, so `100x install --also opencode` only adds its own folder as well.
 
 This page holds no install commands of its own. It is part of the release file, so it cannot carry that file's checksum, and a copy of the commands here would run without the check.
 
@@ -369,7 +369,7 @@ The installer only makes shortcuts (symbolic links), a few small files and their
 
 100x is a plain `SKILL.md` skill, so it runs wherever skills run. The install knows 73 apps, from Claude Code, Cursor, Codex and Grok to Windsurf, Gemini CLI, GitHub Copilot and Qwen Code. One table in `lib/apps.mjs` holds each app folder and call form.
 
-- **17 read `~/.agents/skills`**, the shared folder: Codex, Cursor, Grok, OpenCode, Pi, Gemini CLI and the rest. `100x install` writes it once and they all find the skills.
+- **23 read `~/.agents/skills`**, the shared folder: Codex, Cursor, Grok, OpenCode, Pi, Gemini CLI and the rest. `100x install` writes it once and they all find the skills.
 - **The others have their own folder.** `100x install --also <id>` links one, and `100x install --also all` links every app whose folder is on this machine.
 - **A cloud or sandboxed agent** gets a copy inside the repository with `100x install --project`, in `<dir>/.agents/skills`. An app opened on a checkout that reads its own folder there takes `--project --project-apps <id>`.
 
