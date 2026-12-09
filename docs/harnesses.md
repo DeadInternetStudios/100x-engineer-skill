@@ -8,7 +8,7 @@ Every one of them is reached by `100x install`: 23 read `~/.agents/skills`, whic
 ## What compatibility means here
 
 - **The folder.** A skill is a folder with a `SKILL.md` in it. The app either reads the shared `~/.agents/skills` folder or its own, and the tables below say which.
-- **The call.** A skill starts with a slash (`/100x`), a dollar sign (`$100x`), an at sign (`@100x`) or the `/skill:` prefix that Pi uses. The Call column links the page that states the form; where no source states one, the row says so instead of guessing.
+- **The call.** A skill starts with a slash (`/100x`), a dollar sign (`$100x`), an at sign (`@100x`) or the `/skill:` prefix that Pi uses. The Call column links the page that states the form, which is the app's own page where it states one and a published guide where it does not; where no source states one, the row says so instead of guessing.
 - **The format.** Every skill here is plain `SKILL.md`: `name` and `description` in the front matter, a body under 500 lines, and the first 200 characters of the description carrying the words that make it fire. No harness-specific key, and no `allowed-tools`, whose tool names differ from app to app and which some apps do not read.
 - **The tool.** The skills call `100x`, which needs Node 22 or newer and git, and nothing an app injects. A judge or a helper is a separate process, so an app that cannot run commands cannot run 100x.
 

@@ -248,3 +248,14 @@ test('the page names the front matter an app would ignore, so a new key is a dec
   }
   assert.match(page, /Front matter that does not travel/, 'the section is on the page');
 });
+test('a project copy carries the pinned skill too, and does not end by saying no app was found', () => {
+  const box = sandbox();
+  const project = path.join(box.dir, 'checkout');
+  fs.mkdirSync(project);
+  const done = cli(['install', '--project', project, '--no-bin'], { cwd: project, env: box.env });
+  assert.equal(done.code, 0, done.err);
+  assert.ok(fs.existsSync(path.join(project, '.agents', 'skills', 'unslop-text', 'SKILL.md')), 'the pinned skill is copied, because a cloud checkout has no home folder to link it from');
+  assert.match(done.out, /Commit the folder with the work it supports/, 'the reader is told what to do with files in their checkout');
+  assert.doesNotMatch(done.out, /No agent app was found here/, 'a copy into a checkout is not the same as finding no app');
+  box.cleanup();
+});
