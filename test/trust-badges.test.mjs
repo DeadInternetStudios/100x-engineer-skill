@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, REPORT_PAGES, REPORTS, RETIRED_BADGES, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
+import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, OPENSSF_PROJECT, REPORT_PAGES, REPORTS, RETIRED_BADGES, ROWS, SLUG, SONAR_KEY, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
 const CI = `${ANCHOR}https://github.com/${SLUG}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/${SLUG}/actions/workflows/ci.yml)`;
 const PAGE = ['# title', '', CI, '[![release](x.svg)](y)', '', 'text'].join('\n');
-// The live list has nothing in its main row, so the placement of that row is tested with a list of its own.
+// The placement of the main row is tested with a list of its own, so it does not depend on which badges are live.
 const MAIN = { alt: 'Main one', row: 'main', markdown: '[![Main one](https://example.com/m.svg)](https://example.com/m)' };
 const SIDE = { alt: 'Side one', row: 'security', markdown: '[![Side one](https://example.com/s.svg)](https://example.com/s)' };
 const TWO = [MAIN, SIDE];
@@ -28,6 +28,13 @@ test('the README and each of its 19 translations carry the main badges right und
     assert.ok(!lines.slice(at, end).some((line) => security.includes(line)), `${file}: no security badge sits in the line of the other badges`);
     assert.ok(!lines.some((line) => line.startsWith('[![Snyk](')), `${file}: the Snyk badge is not in the README`);
   }
+});
+
+test('the main row shows the OpenSSF Best Practices badge of this project, earned and linked to the page that lists the criteria', () => {
+  assert.deepEqual(rowOf('main').map((badge) => badge.alt), ['OpenSSF Best Practices'], 'the OpenSSF Best Practices badge is the only badge in the main row');
+  const badge = rowOf('main')[0].markdown;
+  assert.ok(badge.includes(`https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge`), 'the picture is the one bestpractices.dev draws for this project, so a criterion taken back changes it');
+  assert.ok(badge.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`), 'it links to the project page, where the criteria and their answers are');
 });
 
 test('the security row holds the gates that watch the code and two skills.sh audits, and each badge has a row that is known', () => {
@@ -57,9 +64,12 @@ test('each skills.sh audit badge shows the file that audit-status writes for tha
 test('every badge belongs to this repository, and the repository is the one in package.json', () => {
   const { repository } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(String(repository.url).includes(SLUG), `package.json names ${SLUG}`);
+  // bestpractices.dev draws its picture for its own project entry, and that entry names this repository as its repo_url, so its URL cannot hold the slug.
+  const offSite = new Set(['OpenSSF Best Practices']);
   for (const badge of BADGES) {
     const where = decodeURIComponent(badge.markdown).toLowerCase();
-    assert.ok(where.includes(SLUG.toLowerCase()) || where.includes(SONAR_KEY.toLowerCase()), `${badge.alt} points at ${SLUG}, or at ${SONAR_KEY} for SonarCloud`);
+    const home = where.includes(SLUG.toLowerCase()) || where.includes(SONAR_KEY.toLowerCase()) || (offSite.has(badge.alt) && where.includes(`bestpractices.dev/projects/${OPENSSF_PROJECT}`));
+    assert.ok(home, `${badge.alt} points at ${SLUG}, at ${SONAR_KEY} for SonarCloud, or at project ${OPENSSF_PROJECT} on bestpractices.dev`);
     assert.ok(badge.markdown.startsWith(`[![${badge.alt}](https://`), `${badge.alt} is a linked image from https`);
   }
   assert.equal(new Set(BADGES.map((badge) => badge.alt)).size, BADGES.length, 'no two badges share alt text');
@@ -97,7 +107,7 @@ test('withBadges puts the main badges under the ci badge and the security row af
   assert.equal(holds(once, TWO), true);
   assert.equal(holds(PAGE, TWO), false);
   assert.equal(holds(PAGE), false);
-  assert.equal(holds(withBadges(PAGE)), true, 'the live list, with an empty main row, holds after one run too');
+  assert.equal(holds(withBadges(PAGE)), true, 'the live list holds after one run too');
 });
 
 test('withBadges replaces an old copy of a badge wherever it is, removes a retired badge, and keeps every other line', () => {
@@ -117,10 +127,12 @@ test('a security badge that sat in the line of the other badges moves to its own
   assert.equal(holds(fixed), true);
   assert.ok(!fixed.includes('old.example'));
   assert.ok(!fixed.includes('\n\n\n'), 'no two blank lines in a row');
-  const again = ['# title', '', CI, '[![release](x.svg)](y)', '', ...rowOf('security').map((badge) => badge.markdown), '', 'text'].join('\n');
-  assert.equal(withBadges(again), again, 'a page that has the security row keeps it, in the same place');
-  const withMain = ['# title', '', CI, '[![release](x.svg)](y)', '', SIDE.markdown, '', 'text'].join('\n');
-  assert.equal(withBadges(withMain, TWO), withMain.replace(CI, `${CI}\n${MAIN.markdown}`), 'a main badge goes right under the ci badge');
+  const again = ['# title', '', CI, ...rowOf('main').map((badge) => badge.markdown), '[![release](x.svg)](y)', '', ...rowOf('security').map((badge) => badge.markdown), '', 'text'].join('\n');
+  assert.equal(withBadges(again), again, 'a page that has both rows keeps them, in the same place');
+  const withMain = ['# title', '', CI, MAIN.markdown, '[![release](x.svg)](y)', '', SIDE.markdown, '', 'text'].join('\n');
+  assert.equal(withBadges(withMain, TWO), withMain, 'a page that already has the main row keeps it, in the same place');
+  const bare = ['# title', '', CI, '[![release](x.svg)](y)', '', 'text'].join('\n');
+  assert.equal(withBadges(bare, TWO), ['# title', '', CI, MAIN.markdown, '[![release](x.svg)](y)', '', SIDE.markdown, '', 'text'].join('\n'), 'a main badge goes right under the ci badge');
 });
 
 test('withBadges refuses a page with no ci badge, naming the line it looked for', () => {
