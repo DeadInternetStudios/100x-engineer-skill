@@ -473,6 +473,16 @@ test('a list edited by hand into the wrong shape is named in words by finish and
   box.cleanup();
 });
 
+test('a Windows path and a pipe in a feature hint stay inside their cell', () => {
+  const box = sandbox();
+  makeProject(box, { run: runJson({ features: [{ name: 'Prestige', cutHint: 'delete C:\\src\\prestige | and its import' }] }) });
+  const done = finish(box);
+  assert.equal(done.code, 0, done.err + done.out);
+  const line = fs.readFileSync(path.join(box.project, '.100x', 'REPORT.md'), 'utf8').split('\n').find((one) => one.startsWith('| Prestige |'));
+  assert.equal(line, '| Prestige | delete C:\\\\src\\\\prestige \\| and its import |', 'the backslash is escaped before the pipe, so the cell does not split on it');
+  box.cleanup();
+});
+
 test('report words a check whose kind and status are not text, instead of failing on them', () => {
   const box = sandbox();
   makeProject(box, { run: runJson({ mustNotBreak: [{ kind: {}, status: 0, summary: 12 }] }) });
