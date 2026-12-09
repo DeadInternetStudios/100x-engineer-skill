@@ -116,6 +116,8 @@ A cloud agent, a CI job or a container usually reads the repository and not the 
 
 Eve and PromptScript are project-only. Their row in the shared table has no global folder at all, so a project copy is the only way in.
 
+The skills CLI names some of these apps differently from this table. `--also` takes either spelling, so `--also claude-code` and `--also claude` link the same folder. When a page you found names an app by its skills CLI id, one of these is the row: `claude-code` for Claude Code, `gemini-cli` for Gemini CLI, `github-copilot` for GitHub Copilot, `qwen-code` for Qwen Code, `kiro-cli` for Kiro CLI, `mistral-vibe` for Mistral Vibe, `aider-desk` for AiderDesk, `tabnine-cli` for Tabnine CLI, `minimax-code` for MiniMax Code, `posit-assistant` for Posit Assistant, and the rest are in `lib/apps.mjs`.
+
 A repository folder is the shared one for 13 of them. The other 54 read a folder of their own inside a checkout, and 8 name no repository folder at all. `--project` writes the shared folder; `--project --project-apps <id,...>` writes the folder that app reads as well, and `--project-apps all` writes every folder that is not the shared one.
 
 ## What is not claimed

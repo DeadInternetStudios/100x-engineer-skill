@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { APPS, appIds, callSource, callText, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
+import { ALIASES, APPS, appIds, callSource, callText, canonical, installable, ownDir, readsAgents, shownDir } from '../lib/apps.mjs';
 import { check, countProblems, ownCount, sharedCount, total } from '../lib/harness-docs.mjs';
 import { install, projectSkillsDir, uninstall } from '../lib/install.mjs';
 import { cli, ROOT, sandbox } from './helpers.mjs';
@@ -101,6 +101,19 @@ test('the app reference names the same folders and call forms as the table, so t
     if (call) assert.ok(cells[2].includes(call), cells[1] + ' names the call form the table gives: ' + call);
     else assert.match(cells[2], /no form stated/, cells[1] + ' says so where no source states a call form');
   }
+});
+
+test('an app id from the skills CLI works with --also, so a reader can use the spelling they already know', () => {
+  const box = everyAppHome();
+  for (const [alias, id] of Object.entries(ALIASES)) {
+    assert.equal(canonical(alias), id, alias + ' is the other spelling of ' + id);
+    assert.ok(APPS[id], id + ' is in the table');
+  }
+  const spelled = install(options(box, { also: ['claude-code'] }));
+  const folder = path.join(ownDir('claude', box.home), '100x');
+  assert.ok(spelled.events.some((e) => e.kind === 'link' && e.path === folder), 'claude-code links the Claude Code folder');
+  assert.throws(() => install(options(box, { also: ['cursor-something'] })), /apps in docs\/harnesses\.md/);
+  box.cleanup();
 });
 
 test('--also all links every app that has a folder on this machine', () => {
