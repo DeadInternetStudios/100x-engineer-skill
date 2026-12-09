@@ -18,10 +18,11 @@ test('npm install -g from the repository carries what the tool reads at run time
   assert.ok(fs.statSync(path.join(ROOT, pkg.bin['100x'])).isFile());
 });
 
-// The release file is named for the package (scripts/release-pin.mjs refuses any other name) and stays private, so that nothing is published to npm by accident.
+// The release file is named for the package (scripts/release-pin.mjs refuses any other name). npm gets that same file, from the release workflow only.
 test('the package is the one the release file is named for, with one command and the Node it needs', () => {
   assert.equal(pkg.name, '100x-engineer-skill');
-  assert.equal(pkg.private, true, 'a release is a file on GitHub, not a package on npm');
+  assert.equal(pkg.private, undefined, 'the release workflow publishes this file to npm, so the package is not private');
+  assert.equal(pkg.scripts?.prepublishOnly, undefined, 'npm publishes the file the release built, and runs nothing of its own first');
   assert.deepEqual(Object.keys(pkg.bin), ['100x']);
   assert.ok(pkg.version && pkg.engines.node, 'the package has a version and says which Node it needs');
 });

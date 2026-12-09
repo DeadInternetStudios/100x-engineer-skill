@@ -118,6 +118,10 @@ function problemsOf(name, text) {
     if (!/^ {2}publish:/m.test(text) || !jobs.publish) out.push('release.yml: no publish job with its own permissions');
     else if (JSON.stringify(Object.entries(jobs.publish).sort()) !== JSON.stringify([['attestations', 'write'], ['contents', 'write'], ['id-token', 'write']])) out.push('release.yml: publish asks for something other than contents, id-token and attestations write');
     if (jobs.build && writes(jobs.build).length) out.push('release.yml: the build job grants write');
+    if (!jobs.npm || JSON.stringify(Object.entries(jobs.npm).sort()) !== JSON.stringify([['contents', 'read'], ['id-token', 'write']])) out.push('release.yml: the npm job must hold contents read and id-token write, and nothing else');
+    if (!/^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && vars\.NPM_PUBLISH == 'true'$/m.test(jobBlock(text, 'npm'))) out.push('release.yml: the npm job runs on something other than a tag the owner turned publishing on for');
+    if (!/npm publish dist\/\*\.tgz --provenance/.test(jobBlock(text, 'npm'))) out.push('release.yml: npm gets something other than the checked file, or no provenance');
+    if (!/case "\$VERSION_TAG" in \*-\*\) tag=next ;; esac/.test(jobBlock(text, 'npm')) || !/--tag "\$tag"/.test(jobBlock(text, 'npm'))) out.push('release.yml: the npm job publishes a prerelease without the next tag');
     if (!jobs.build || jobs.build.contents !== 'read') out.push('release.yml: the build job does not hold contents: read only');
     const attest = /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+subject-path:\s*\|\n((?: {12}\S.*\n)+)/.exec(text);
     if (!attest) out.push('release.yml: no attest-build-provenance step with a subject-path');
@@ -272,10 +276,10 @@ test('planted: a Scorecard workflow that breaks the publishing rules, and an aud
   assert.match(problemsOf('audit-status.yml', audit.replace('persist-credentials: false', 'persist-credentials: true')).join('\n'), /keeps the token/);
 });
 
-test('the only workflow jobs with write access are the release publish job, the audit-status job and the Scorecard job, each for what it must write', () => {
+test('the only workflow jobs with write access are the release publish and npm jobs, the audit-status job and the Scorecard job, each for what it must write', () => {
   const holders = [];
   for (const name of files()) for (const [job, own] of Object.entries(permissionsOf(read(name)).jobs)) if (writes(own).length) holders.push(`${name}:${job}:${writes(own).sort().join('+')}`);
-  assert.deepEqual(holders.sort(), ['audit-status.yml:audit:contents', 'release.yml:publish:attestations+contents+id-token', 'scorecard.yml:analysis:id-token+security-events']);
+  assert.deepEqual(holders.sort(), ['audit-status.yml:audit:contents', 'release.yml:npm:id-token', 'release.yml:publish:attestations+contents+id-token', 'scorecard.yml:analysis:id-token+security-events']);
 });
 
 test('the ci workflow starts again when a draft is marked ready, cancels an older pull request run, and tells the CodeRabbit gate about drafts', () => {
@@ -297,4 +301,13 @@ test('a workflow that runs a script which does not exist is a problem, in any of
     }
   }
   assert.deepEqual(problemsOf('ci.yml', read('ci.yml').replace('jobs:\n', 'jobs:\n  # node scripts/gone.mjs\n')).filter((line) => /not a file/.test(line)), [], 'a comment is not a command');
+});
+
+test('the npm job publishes only the checked release file, with provenance, on a tag, once the owner turns it on', () => {
+  const release = read('release.yml');
+  assert.deepEqual(problemsOf('release.yml', release), []);
+  assert.match(problemsOf('release.yml', release.replace(" && vars.NPM_PUBLISH == 'true'", '')).join('\n'), /the npm job runs on something other than a tag/);
+  assert.match(problemsOf('release.yml', release.replace('npm publish dist/*.tgz --provenance', 'npm publish')).join('\n'), /npm gets something other than the checked file/);
+  assert.match(problemsOf('release.yml', release.replace(' --tag "$tag"', '')).join('\n'), /prerelease without the next tag/);
+  assert.match(problemsOf('release.yml', release.replace('      contents: read\n      id-token: write\n    steps:\n      - uses: actions/download-artifact', '      contents: write\n      id-token: write\n    steps:\n      - uses: actions/download-artifact')).join('\n'), /the npm job must hold contents read and id-token write/);
 });
