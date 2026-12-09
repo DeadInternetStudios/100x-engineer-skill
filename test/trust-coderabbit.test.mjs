@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { gate, judge, parseArgs } from '../scripts/coderabbit-gate.mjs';
+import { dependencyFilesOnly, gate, judge, parseArgs } from '../scripts/coderabbit-gate.mjs';
 import { ROOT } from './helpers.mjs';
 
 const SCRIPT = path.join(ROOT, 'scripts', 'coderabbit-gate.mjs');
@@ -33,6 +33,61 @@ test('a failed, cancelled or errored review fails, and so does a success that di
   assert.equal(skipped.state, 'failed');
   assert.match(skipped.reason, /A skipped or rate-limited review is not a pass/);
   assert.equal(judge({ checkRuns: [finished({ output: {} })] }).state, 'failed');
+});
+
+const seatSkip = (extra = {}) => finished({ conclusion: 'skipped', output: { title: 'Review skipped: bot user not eligible for review', summary: 'Result: Skipped - Review skipped: bot user not eligible for review. Ask an organization administrator to assign a seat to the bot.', ...extra.output }, ...extra });
+const dependabot = (author, files) => ({ author, files });
+
+test('a skip that names the missing bot seat is marked as one, and is still a failure until the pull request is read', () => {
+  const verdict = judge({ checkRuns: [seatSkip()] });
+  assert.equal(verdict.state, 'failed');
+  assert.equal(verdict.seatSkip, true);
+  assert.match(verdict.reason, /a bot wrote the pull request and no CodeRabbit seat is assigned to it/);
+  assert.equal(judge({ checkRuns: [finished({ output: { title: 'Review skipped', summary: 'Rate limited. Try again later.' } })] }).seatSkip, undefined, 'a rate limit is not the seat skip');
+  assert.equal(judge({ checkRuns: [finished({ conclusion: 'skipped', output: { title: 'Review skipped: review paused' } })] }).seatSkip, undefined, 'a skip for another reason is not the seat skip');
+  assert.match(judge({ checkRuns: [finished({ conclusion: 'skipped', output: { title: 'Review skipped: review paused' } })] }).reason, /ended skipped \("Review skipped: review paused"\)/);
+});
+
+test('the dependabot exception passes only for a dependabot pull request whose every file is a dependency file, and says no review happened', () => {
+  const runs = [seatSkip()];
+  const other = judge({ checkRuns: runs, dependabot: dependabot('someone', ['package-lock.json']) });
+  assert.equal(other.state, 'failed');
+  assert.match(other.reason, /only for a pull request from dependabot\[bot\]/);
+  const readme = judge({ checkRuns: runs, dependabot: dependabot('dependabot[bot]', ['package-lock.json', 'README.md']) });
+  assert.equal(readme.state, 'failed');
+  assert.match(readme.reason, /These are not: README\.md/);
+  const passed = judge({ checkRuns: runs, dependabot: dependabot('dependabot[bot]', ['package-lock.json', '.github/workflows/ci.yml']) });
+  assert.equal(passed.state, 'passed');
+  assert.equal(passed.unreviewed, true);
+  assert.match(passed.reason, /^no review happened\./);
+  assert.match(passed.reason, /package-lock\.json, \.github\/workflows\/ci\.yml/);
+});
+
+test('an empty file list passes nothing, and only the dependency files are on the list', () => {
+  assert.equal(dependencyFilesOnly([]), false, 'a pull request with no files is not a dependency bump');
+  assert.equal(dependencyFilesOnly(['package.json']), true);
+  assert.equal(dependencyFilesOnly(['.clusterfuzzlite/Dockerfile']), true);
+  assert.equal(dependencyFilesOnly(['.github/dependabot.yml']), true);
+  assert.equal(dependencyFilesOnly(['lib/apps.mjs']), false);
+  assert.equal(dependencyFilesOnly(['.github/workflows/ci.yml', 'scripts/gate.mjs']), false);
+});
+
+test('the gate reads the author and the files only after the seat skip, and passes a dependabot bump', async () => {
+  const seen = [];
+  const run = seatSkip();
+  const fetchImpl = async (url) => {
+    const pathname = new URL(url).pathname;
+    seen.push(pathname);
+    if (pathname.endsWith('/check-runs')) return { ok: true, status: 200, json: async () => ({ check_runs: [run] }) };
+    if (pathname.endsWith('/reviews')) return { ok: true, status: 200, json: async () => [] };
+    if (pathname.endsWith('/files')) return { ok: true, status: 200, json: async () => [{ filename: 'package-lock.json' }] };
+    if (pathname.endsWith('/pulls/7')) return { ok: true, status: 200, json: async () => ({ user: { login: 'dependabot[bot]' } }) };
+    throw new Error(`unexpected ${pathname}`);
+  };
+  const verdict = await gate({ repo: 'o/r', sha: SHA, pr: '7', token: 't', fetchImpl, sleep: async () => {}, timeoutMs: 0, intervalMs: 1 });
+  assert.equal(verdict.state, 'passed');
+  assert.equal(verdict.unreviewed, true);
+  assert.deepEqual(seen.map((pathname) => pathname.split('/').slice(-1)[0]), ['check-runs', 'reviews', '7', 'files']);
 });
 
 test('the newest CodeRabbit check of the commit is the one that counts', () => {
