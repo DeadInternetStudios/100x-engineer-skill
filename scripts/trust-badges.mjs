@@ -2,8 +2,9 @@
 // so a badge is added in the change that shows the gate green, and never before. The copies are written from this list and never by hand,
 // and test/trust-badges.test.mjs fails when one of them differs.
 //
-// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds the OpenSSF Best Practices badge the project
-// earned: every criterion of the passing level is answered on bestpractices.dev, and the badge links to the page that lists them. The `security`
+// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds the two badges the project earned on
+// bestpractices.dev: the passing level, whose every criterion is answered, and Baseline Level 1, whose 24 criteria are answered on the same
+// project. Each badge links to the page that lists the criteria it stands for. The `security`
 // row is a paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds
 // the gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
 //
@@ -61,6 +62,13 @@ export const BADGES = [
     alt: 'OpenSSF Best Practices',
     row: 'main',
     markdown: `[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`,
+  },
+  {
+    // The next level of the same site. Baseline Level 1 is a criteria set of its own, not a step of the passing badge: the project answered all
+    // 24 of its criteria, and bestpractices.dev draws the picture from the series, which names its version in the picture itself.
+    alt: 'OpenSSF Baseline Level 1',
+    row: 'main',
+    markdown: `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/badge_static/baseline-1)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`,
   },
   {
     alt: 'OpenSSF Scorecard',

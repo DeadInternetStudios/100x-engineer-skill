@@ -30,11 +30,14 @@ test('the README and each of its 19 translations carry the main badges right und
   }
 });
 
-test('the main row shows the OpenSSF Best Practices badge of this project, earned and linked to the page that lists the criteria', () => {
-  assert.deepEqual(rowOf('main').map((badge) => badge.alt), ['OpenSSF Best Practices'], 'the OpenSSF Best Practices badge is the only badge in the main row');
+test('the main row shows the two OpenSSF badges this project earned, each linked to the page that lists the criteria it stands for', () => {
+  assert.deepEqual(rowOf('main').map((badge) => badge.alt), ['OpenSSF Best Practices', 'OpenSSF Baseline Level 1'], 'the two badges bestpractices.dev gave the project are the main row');
   const badge = rowOf('main')[0].markdown;
   assert.ok(badge.includes(`https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge`), 'the picture is the one bestpractices.dev draws for this project, so a criterion taken back changes it');
   assert.ok(badge.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`), 'it links to the project page, where the criteria and their answers are');
+  const baseline = rowOf('main')[1].markdown;
+  assert.ok(baseline.includes('https://www.bestpractices.dev/badge_static/baseline-1'), 'the picture names the criteria set, and its version, in the picture itself');
+  assert.ok(baseline.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`), 'it links to the baseline page, where its 24 criteria and their answers are');
 });
 
 test('the security row holds the gates that watch the code and two skills.sh audits, and each badge has a row that is known', () => {
@@ -64,8 +67,8 @@ test('each skills.sh audit badge shows the file that audit-status writes for tha
 test('every badge belongs to this repository, and the repository is the one in package.json', () => {
   const { repository } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(String(repository.url).includes(SLUG), `package.json names ${SLUG}`);
-  // bestpractices.dev draws its picture for its own project entry, and that entry names this repository as its repo_url, so its URL cannot hold the slug.
-  const offSite = new Set(['OpenSSF Best Practices']);
+  // bestpractices.dev draws its pictures for its own project entry, and that entry names this repository as its repo_url, so their URLs cannot hold the slug.
+  const offSite = new Set(['OpenSSF Best Practices', 'OpenSSF Baseline Level 1']);
   for (const badge of BADGES) {
     const where = decodeURIComponent(badge.markdown).toLowerCase();
     const home = where.includes(SLUG.toLowerCase()) || where.includes(SONAR_KEY.toLowerCase()) || (offSite.has(badge.alt) && where.includes(`bestpractices.dev/projects/${OPENSSF_PROJECT}`));
