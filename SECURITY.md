@@ -51,6 +51,39 @@ Out of scope:
 
 If you act in good faith we will treat your research as authorized. That means you test only on machines and accounts you own, you do not read or change anyone else's data, you stop when you reach it, and you give us time to fix before you publish. We will not take or support legal action against research that follows this policy. A policy cannot speak for other parties, such as your employer or a service you tested against.
 
+## Security design
+
+This is the design the code follows: what it protects, where the line between trusted and untrusted sits, the rules it keeps to, and the mistakes a tool like this makes, with what stops each one here. It is written from the code; where a test pins a sentence, the test is named.
+
+**What it protects.** The owner's machine and account: files outside the folder the command was given, the settings and credentials of the agent apps, and what leaves the machine. It is not a sandbox and does not claim to be one. An agent, a judge, a run command and a command in `verify/ledger.tsv` run with the permissions of the owner, as Scope says.
+
+**Threat model.** Three attackers are in scope. One can put text where the tool reads it — a project folder, a pull request, a web page a screenshot run opens, a model answer, a skills.sh answer — but cannot already run code as the owner. One controls, or can substitute, a package the tool downloads. One is the owner, or an agent working for them, making a mistake: an uninstall that takes too much, a command run in the wrong folder, a switch that turns off their own protections. An attacker who can already run code as the owner is out of scope, because every command here runs with the owner's permissions.
+
+**The line between trusted and untrusted.** The repository's own code, the settings the owner sets globally, and the pins in `lib/pins.mjs` are trusted. Everything that arrives from outside is data, whatever it says: the contents of a project folder, a value in `.100x/`, `verify/ledger.tsv`, a run command, a screenshot page, a reviewer's findings, a model answer, and a skill folder another publisher installed. The skill text tells the agent that, and the code backs it where it can. A project file is never read for a setting that runs a command: `review.command` is accepted from the global config only (`lib/config.mjs`). A checker's output is cut to one line of plain characters before it reaches a report (`lib/report.mjs`, `lib/review.mjs`). Text quoted into a judge's prompt sits between a begin and an end line whose token is the first 80 bits of the text's own hash, so the text cannot close its own block (`lib/trust.mjs`). A value a screenshot step typed is left out of the saved matrix (`lib/recipe.mjs`). A command in a row of `verify/ledger.tsv` is a shell command, run with the owner's permissions when they run `100x verify run` or `100x verify mutate`, and nothing asks them again: that is why the page listing what the tool runs tells them to read that file first.
+
+**The rules it keeps to.**
+
+- Nothing is downloaded that is not pinned. Every package is an exact version and a SHA-512 integrity hash, npm runs with scripts off, and a package whose hash differs is removed before anything runs it (`lib/pins.mjs`, `test/pins.test.mjs`).
+- A command the tool composes gets an argument array, not a string a shell parses (`lib/proc.mjs`, `lib/git.mjs`). The exceptions are the commands the owner writes themselves — `review.command`, a row of `verify/ledger.tsv`, the run command of a project — which run through a shell, in the folder the owner pointed the command at, by design (`lib/verify.mjs`, `lib/mutate.mjs`).
+- A path is made canonical before it is used, a link at the leaf of a write is refused rather than followed, and the install record refuses to be written through a link (`lib/install.mjs`). A folder in the middle of the path is followed, including a `skills` folder a project has symlinked somewhere else: `100x install --project` writes into what that link resolves to, so run it on a checkout you trust or have read.
+- A removal takes back only what a record says the tool made. `100x install --uninstall` reads the record it wrote, keeps a link or a copy that was edited or replaced, and takes nothing it did not create (`lib/install.mjs`).
+- Anything that starts work by itself is behind a gate. A watchdog needs an end time no more than 7 days away and `watchdog.mode` not `off`; only one is recorded at a time; and the message tells the agent to delete it at the end (`lib/watchdog.mjs`).
+- A credential is read from the environment by the program that needs it, and nothing in `lib/` prints it or writes it to a file (`test/trust.test.mjs`).
+
+**Common errors, and what stops each one.**
+
+| Class | How it shows up | What stops it here | Where |
+|---|---|---|---|
+| A name turned into a path | an app id, a skill name or a folder from a project joined into a path that climbs out of the target | the path is made canonical and checked against the folder the command was given before anything is written | `lib/install.mjs` |
+| A write through a symlink, or a change between the check and the use | a link where a file or a folder is about to be written, pointing outside | `lstat` before the write, no write through a link, and a link in the way is reported and kept. The check narrows the window and does not close it: a tool that runs with the owner's permissions has no stronger claim | `lib/install.mjs` |
+| Argument injection | a value from a project that starts with a dash, or holds a space, reaching a command line | an argument array for every command the tool composes, never a joined string. That stops the shell splitting it, and does not stop the program reading a dash-leading value as an option; on Windows a `.cmd` file and npm are run through `cmd.exe` as one quoted line, because Node cannot start them otherwise | `lib/proc.mjs`, `lib/git.mjs` |
+| Text that gives orders to an agent | a project file, a README or a web page that tells the agent to ignore its instructions | the prompt says project text is data, quotes it between hashed markers, and the skills repeat it. That is a line in a prompt, not a sandbox | `lib/trust.mjs`, `skills/100x/references/trust.md` |
+| Hidden or bidirectional characters | text that reads one way to the owner and another to the agent | `scripts/skill-lint.mjs` fails CI on zero-width, bidi and tag characters in the skills | `scripts/skill-lint.mjs` |
+| A switch that drops the owner's own protections | advice to run an agent with `--setting-sources` or with approvals off | `scripts/skill-lint.mjs` guards both phrases, added after Snyk reported them | `scripts/skill-lint.mjs` |
+| A download piped into a shell | an install line that curls a script and runs it | the lint catches a download piped to a bare shell or interpreter name, and not to a shell named by its full path; every installer here checks a pinned hash instead of running a script it fetched | `scripts/skill-lint.mjs`, `lib/pins.mjs` |
+| A secret in text the tool writes | a token in a report, a log, helper output or a saved screenshot step | no code in `lib/` reads `CURSOR_API_KEY`; a value a `fill` or `type` step typed is left out of the saved steps; the lint guards credential shapes in the skill text. The lint reads the skills only, and nothing redacts a report, a log or `100x helper --out` | `test/trust.test.mjs`, `lib/recipe.mjs`, `scripts/skill-lint.mjs` |
+| A removal that takes too much | an uninstall that deletes a folder the owner made or edited | the installer's record, with a hash of what it made, and a copy that changed is kept | `lib/install.mjs` |
+
 ## What the tool does on your machine
 
 This is written from the code. Where a test pins a sentence to the code, the test is named.

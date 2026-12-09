@@ -121,7 +121,7 @@ function recorded() {
   for (const state of states) {
     const root = build(state.clock, state.night);
     const want = oracle(state.mode, state.clock, state.night);
-    let wrote = false;
+    let wrote;
     try {
       const end = requireEnd(root, config(state.mode), NOW);
       record(root, 'task-1', 20, end);

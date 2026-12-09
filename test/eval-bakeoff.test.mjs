@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
-import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { markRun } from '../lib/eval/blind.mjs';
 import { runProgram } from '../lib/proc.mjs';
-import { ARMS, bakeoff, folder, judge, keyOf, makeReceipt, ON, OFF, ORDERS, page, recordModels, sees, split } from './bakeoff-helpers.mjs';
+import { ARMS, bakeoff, folder, judge, keyOf, makeReceipt, ON, OFF, page, recordModels, sees, split } from './bakeoff-helpers.mjs';
 import { browserSkip, cli, ROOT, sandbox, write } from './helpers.mjs';
 
 // A path as the commands and the agent text write it, with / on every system.
@@ -601,7 +600,7 @@ test('with screenshots the pairs carry a phone and a desktop picture on both sid
   assert.equal(built.code, 0, built.err);
   recordModels(dir, briefs);
   assert.match(built.out, /^Photographing 5 pages, a phone and a desktop screen of each\. A page takes 15 to 20 seconds\.\n/, 'the first line says the wait is coming and how long a page takes');
-  assert.deepEqual([...built.out.matchAll(/^  page (\d) of 5: (.+), \d+ s so far$/gm)].map((m) => `${m[1]} ${m[2]}`), ['1 brief-1/skill-off', '2 brief-1/skill-on', '3 brief-2/skill-off', '4 brief-2/skill-on', `5 the blurred control, from ${plantedSource(dir)}`], 'the pages go in the order of the briefs, and the control last');
+  assert.deepEqual([...built.out.matchAll(/^ {2}page (\d) of 5: (.+), \d+ s so far$/gm)].map((m) => `${m[1]} ${m[2]}`), ['1 brief-1/skill-off', '2 brief-1/skill-on', '3 brief-2/skill-off', '4 brief-2/skill-on', `5 the blurred control, from ${plantedSource(dir)}`], 'the pages go in the order of the briefs, and the control last');
   assert.match(fs.readFileSync(path.join(dir, 'judge', 'pair-01-o1', 'ask.md'), 'utf8'), /A screens folder in each holds screenshots of the opening screen on a phone and on a wide desktop\./);
   const key = keyOf(dir);
   assert.equal(key.rendered, true, 'the key records that the text the pages showed was scanned');
@@ -620,7 +619,7 @@ test('with screenshots the pairs carry a phone and a desktop picture on both sid
   const made = cli(['eval', 'bakeoff', 'gallery', dir, '--out', out], { cwd: box.project, env: box.env });
   assert.equal(made.code, 0, made.err);
   assert.match(made.out, /^Making 2 pictures\. The browser starts first/, 'the gallery says what it is doing before the wait');
-  assert.match(made.out, /\n  picture 2 of 2: brief-\d, \d+ KB\n/, 'and a line follows each picture');
+  assert.match(made.out, /\n {2}picture 2 of 2: brief-\d, \d+ KB\n/, 'and a line follows each picture');
   assert.match(made.out, /\nWrote 2 pictures, 8 full-size screens and report\.md in .*gallery\.\n?$/, 'the closing line comes after the verdict');
   assert.match(made.out, /\nBake-off in .*\nskill-on won 2 of 2 pairs, skill-off won 0, 0 tied\.\nVerdict: not shown\. 2 decisive pairs, 6 are needed\.\n/, 'the gallery prints the same screen as score');
   assert.deepEqual(fs.readdirSync(out).sort(), ['brief-1.jpg', 'brief-2.jpg', 'report.md', 'screens']);
@@ -735,7 +734,7 @@ test('a name a script builds into the page text is refused after the page is pho
   write(sneaky, `<!doctype html><html><head><title>Page</title></head><body><h1 id="h"></h1><script>document.getElementById('h').textContent = 'skill' + '-on';</script></body></html>\n`);
   const refused = cli(['eval', 'bakeoff', 'pairs', dir], { cwd: box.project, env: box.env });
   assert.equal(refused.code, 1);
-  assert.match(refused.err, /The blind is broken\. A judge would see the skill or an arm named in 1 place:\n  arms\/brief-1\/arm-2\/index\.html \(as it rendered\)  skill-on  \(in \d+ judge folders?\)\n/);
+  assert.match(refused.err, /The blind is broken\. A judge would see the skill or an arm named in 1 place:\n {2}arms\/brief-1\/arm-2\/index\.html \(as it rendered\) {2}skill-on {2}\(in \d+ judge folders?\)\n/);
   assert.equal(fs.existsSync(path.join(dir, 'key.json')), false, 'no key is left behind');
   const quiet = cli(['eval', 'bakeoff', 'pairs', dir, '--no-capture'], { cwd: box.project, env: box.env });
   assert.equal(quiet.code, 0, quiet.err);

@@ -38,7 +38,7 @@ export const RULES = [
   {
     id: 'hidden-character',
     why: 'Zero-width, bidi and tag characters hide text from the owner while the agent still reads it.',
-    test: /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/u,
+    test: /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]|[\u{E0000}-\u{E007F}]|[\u{E0100}-\u{E01EF}]/u,
     message: 'holds a zero-width, bidirectional-control or tag character',
   },
   {

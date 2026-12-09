@@ -90,6 +90,8 @@ test('the final message reads the same in another language and another time zone
 
 test('a control code in a value never reaches the message, and a blank step takes no number', () => {
   const text = chatSummary({ ...SAMPLE, title: 'Glow\u001b[2J', moment: 'Tap\u0007 now\u0000done\u009b', tryFirst: ['Open it', '   ', 'Tap Go'] });
+  // The control characters are the thing being kept out, so the rule's warning names the intent rather than a mistake.
+  // eslint-disable-next-line no-control-regex
   assert.ok(!/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/.test(text), 'no control character is left');
   assert.ok(text.includes('The moment: Tap now done'), 'the words stay');
   assert.deepEqual(text.split('\n').filter((line) => /^\d\) /.test(line)), ['1) Open it', '2) Tap Go']);

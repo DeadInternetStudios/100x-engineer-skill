@@ -13,7 +13,7 @@ const files = () => fs.readdirSync(DIR).filter((name) => name.endsWith('.yml')).
 const read = (name) => fs.readFileSync(path.join(DIR, name), 'utf8');
 
 // A small reader for the two things these tests need from a workflow, without a YAML library: the `uses:` lines, and the `permissions:` blocks at the top and under each job.
-const PINNED = /^[\w.-]+\/[\w.\/-]+@[0-9a-f]{40}$/;
+const PINNED = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/;
 const usesOf = (text) => [...text.matchAll(/^\s*(?:-\s+)?uses:\s*(\S+)/gm)].map((hit) => hit[1]);
 
 function permissionsOf(text) {
@@ -182,9 +182,9 @@ test('planted: a tag that moves, a missing attestation and write access at the t
 test('dependabot keeps the pinned actions, the fuzz build image and Jazzer.js current, at most one pull request a week each', () => {
   const text = fs.readFileSync(path.join(ROOT, '.github', 'dependabot.yml'), 'utf8');
   const ecosystems = [...text.matchAll(/package-ecosystem: (\S+)\n\s+directory: (\S+)/g)].map((hit) => `${hit[1]} ${hit[2]}`);
-  assert.deepEqual(ecosystems, ['github-actions /', 'docker /.clusterfuzzlite', 'npm /.clusterfuzzlite']);
-  assert.equal(text.match(/interval: weekly/g).length, 3);
-  assert.equal(text.match(/open-pull-requests-limit: 1/g).length, 3);
+  assert.deepEqual(ecosystems, ['github-actions /', 'docker /.clusterfuzzlite', 'npm /', 'npm /.clusterfuzzlite']);
+  assert.equal(text.match(/interval: weekly/g).length, 4);
+  assert.equal(text.match(/open-pull-requests-limit: 1/g).length, 4);
 });
 
 // ---- the pin check the workflow runs before it publishes ----
@@ -254,8 +254,8 @@ test('the install page pins a version and a checksum that the check can read, an
 test('planted: ci-green that can be skipped, a job it does not wait for, and a workflow that feeds it each fail the check', () => {
   const ci = read('ci.yml');
   assert.match(problemsOf('ci.yml', ci.replace('    if: always()\n    needs: [test,', '    needs: [test,')).join('\n'), /ci-green does not run with if: always\(\)/);
-  assert.match(problemsOf('ci.yml', ci.replace('needs: [test, skill-lint, scorecard, coderabbit]', 'needs: [test, skill-lint, scorecard]')).join('\n'), /ci-green needs \[test, skill-lint, scorecard\]/);
-  assert.match(problemsOf('ci.yml', ci.replace('--expect test,skill-lint,scorecard,coderabbit', '--expect test,skill-lint')).join('\n'), /ci-green expects test,skill-lint/);
+  assert.match(problemsOf('ci.yml', ci.replace('needs: [test, lint, skill-lint, scorecard, coderabbit]', 'needs: [test, lint, skill-lint, scorecard]')).join('\n'), /ci-green needs \[test, lint, skill-lint, scorecard\]/);
+  assert.match(problemsOf('ci.yml', ci.replace('--expect test,lint,skill-lint,scorecard,coderabbit', '--expect test,lint')).join('\n'), /ci-green expects test,lint/);
   assert.match(problemsOf('ci.yml', `${ci}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: true\n`).join('\n'), /ci-green needs/);
   assert.match(problemsOf('ci.yml', ci.replace('      checks: read\n', '')).join('\n'), /coderabbit job does not hold checks: read/);
   assert.match(problemsOf('ci.yml', ci.replace('sha256sum -c -', 'cat')).join('\n'), /downloads the binary without checking its SHA-256/);

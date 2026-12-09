@@ -65,7 +65,7 @@ export async function gate({ repo, sha, pr, token, apiUrl = 'https://api.github.
   };
   const deadline = now() + timeoutMs;
   let last = { state: 'waiting', reason: 'nothing was read yet' };
-  let unreadable = null;
+  let unreadable;
   for (;;) {
     try {
       const checkRuns = await getAll(`/repos/${repo}/commits/${sha}/check-runs`, (body) => body?.check_runs);

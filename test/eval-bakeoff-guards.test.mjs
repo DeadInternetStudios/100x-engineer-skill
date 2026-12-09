@@ -83,7 +83,7 @@ test('the leak scan reads what a file holds, so a name in a file with no extensi
     symlink(path.join(box.dir, 'briefs.json'), path.join(arm, 'link'));
     const linked = attempt();
     assert.equal(linked.code, 1);
-    assert.match(linked.err, /The scan could not read 1 file a judge would be given:\n  arms\/\S+\/arm-\d\/link +it is a symbolic link.*\(in 2 judge folders\)/, 'one link in the arm folder, copied into both judge folders of its pair');
+    assert.match(linked.err, /The scan could not read 1 file a judge would be given:\n {2}arms\/\S+\/arm-\d\/link +it is a symbolic link.*\(in 2 judge folders\)/, 'one link in the arm folder, copied into both judge folders of its pair');
     assert.match(linked.err, /link {2}it is a symbolic link/);
     fs.rmSync(path.join(arm, 'link'));
   }

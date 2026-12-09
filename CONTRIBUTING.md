@@ -33,16 +33,20 @@ While you work:
 
 ```bash
 npm run test:fast                  # after every change
+npm run lint                       # after every change, once npm install has put the linter in node_modules
 ```
+
+The linter is development only: nothing 100x runs at any time needs it, and the install page's commands work on a clone with no `node_modules`.
 
 Before you open a pull request:
 
 ```bash
 npm test                           # every test, including the browser ones
+npm run lint                       # the JavaScript against eslint.config.mjs
 node bin/100x.mjs validate --prose # skill structure, links, command names, prose
 ```
 
-Then open a pull request. Keep it to one change and say how you checked it. CI runs the fast tests and the validator on Ubuntu and macOS with Node 22 and 24.
+Then open a pull request. Keep it to one change and say how you checked it. CI runs the fast tests and the validator on Ubuntu and macOS with Node 22 and 24, and the linter on Ubuntu with Node 22.
 
 ## Where things live
 

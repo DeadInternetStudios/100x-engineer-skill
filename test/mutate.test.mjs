@@ -503,7 +503,7 @@ const CHECK_THROUGH_A_DEPENDENCY = [
 
 test('a failing run is kept without the project its copy links node_modules from or the folder above the copy, and a folder that only starts like the home folder stays as it was', () => {
   const env = {};
-  const { box, verify, run } = toy({ check: CHECK_THROUGH_A_DEPENDENCY, env });
+  const { box, run } = toy({ check: CHECK_THROUGH_A_DEPENDENCY, env });
   // A home folder written with a slash at its end, as HOME often is, and the folders that begin with its name.
   env.HOME = box.home + path.sep;
   env.USERPROFILE = env.HOME;

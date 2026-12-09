@@ -53,8 +53,8 @@ test('the text command hands --help to its own tool', () => {
 test('the two report commands say which report each one makes, so the word report is not read as one command', () => {
   const box = sandbox();
   const list = cli(['help'], { cwd: box.project, env: box.env }).out;
-  assert.match(list, /\n  report +Rebuild this run's own REPORT\.md and REPORT\.html\. The page with every run is made by morning\./);
-  assert.match(list, /\n  morning +The report page with every finished run, the one the owner opens by saying report\./);
+  assert.match(list, /\n {2}report +Rebuild this run's own REPORT\.md and REPORT\.html\. The page with every run is made by morning\./);
+  assert.match(list, /\n {2}morning +The report page with every finished run, the one the owner opens by saying report\./);
   assert.match(cli(['help', 'report'], { cwd: box.project, env: box.env }).out, /The page with every finished run is made by 100x morning\./);
   box.cleanup();
 });

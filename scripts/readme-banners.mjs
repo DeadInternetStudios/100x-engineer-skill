@@ -41,7 +41,7 @@ const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, s
 const MONO = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // In a right-to-left card, a run of Latin text (a command, a product name) is isolated so its slash and plus stay where they belong.
-const ltr = (s, dir) => (dir === 'rtl' ? esc(s).replace(/[\/A-Za-z0-9][\x20-\x7E·]*[A-Za-z0-9+]/g, (run) => `<bdi dir=ltr>${run}</bdi>`) : esc(s));
+const ltr = (s, dir) => (dir === 'rtl' ? esc(s).replace(/[/A-Za-z0-9][\x20-\x7E·]*[A-Za-z0-9+]/g, (run) => `<bdi dir=ltr>${run}</bdi>`) : esc(s));
 const page = (label, title, line, sign, dir = 'ltr') => `<!doctype html><meta charset=utf-8><style>
 *{margin:0;box-sizing:border-box;border-radius:0}
 body{background:${C.bg}}

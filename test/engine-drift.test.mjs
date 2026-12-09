@@ -21,7 +21,7 @@ function project(files, rows) {
   }
   return { box, verify };
 }
-const noteOf = (out) => out.split('\n').filter((line) => /older engine|^  \S+  engine \d|^Engine \d/.test(line)).join('\n');
+const noteOf = (out) => out.split('\n').filter((line) => /older engine|^ {2}\S+ {2}engine \d|^Engine \d/.test(line)).join('\n');
 
 test('the version of an engine is the number below its line, one for a copy made before there was a number, and none for a file with no engine', () => {
   assert.equal(engineVersion(SHIPPED), SHIPPED_VERSION);

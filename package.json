@@ -13,6 +13,7 @@
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "test:fast": "node scripts/test-fast.mjs",
+    "lint": "eslint .",
     "trust": "node scripts/trust.mjs",
     "validate": "node bin/100x.mjs validate",
     "validate:spec": "node scripts/validate-spec.mjs",
@@ -48,5 +49,9 @@
     "formal-verification",
     "prototype",
     "ai-agents"
-  ]
+  ],
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0"
+  }
 }
