@@ -440,6 +440,7 @@ Give it a clock and it keeps working in rounds until the time is up. Each round 
 | Page | What is in it |
 |---|---|
 | [Install, in full](docs/install.md) | every install option, and every file the installer touches |
+| [Harnesses](docs/harnesses.md) | every app that loads a `SKILL.md`, its skills folder, and how it calls a skill |
 | [Using 100x](docs/using.md) | a night away, the report page, the helper skill |
 | [Formal verification](docs/verification.md) | the six properties, the ledger, what verified means, and how blocks add up to a system |
 | [Pipeline and final message](docs/pipeline.md) | every step in full, and what `100x finish` checks |

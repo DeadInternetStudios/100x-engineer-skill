@@ -224,3 +224,19 @@ test('the skills follow the portable contract: no harness keys, a body under 500
     assert.match(description.slice(0, 200), /100x/, name + ' names itself in the first 200 characters of its description');
   }
 });
+test('an app id works in any case, and a --project install says where the copies went', () => {
+  const box = sandbox();
+  fs.mkdirSync(path.join(box.home, '.claude'), { recursive: true });
+  const done = cli(['install', '--also', 'Claude', '--no-unslop', '--no-bin'], { cwd: box.project, env: box.env });
+  assert.equal(done.code, 0, done.err);
+  assert.ok(fs.existsSync(path.join(box.home, '.claude', 'skills', '100x')), 'the capitalised id links the same folder');
+  const project = path.join(box.dir, 'repo');
+  fs.mkdirSync(project);
+  const copied = cli(['install', '--project', project, '--project-apps', 'Claude', '--no-unslop', '--no-bin'], { cwd: project, env: box.env });
+  assert.equal(copied.code, 0, copied.err);
+  assert.match(copied.out, /Copied the skills into `\.agents\/skills` and `\.claude\/skills`\./, 'the closing line names the folders it filled');
+  assert.match(copied.out, /A copy, not a link/, 'and says why it is a copy');
+  const dry = cli(['install', '--project', project, '--dry-run', '--no-unslop', '--no-bin'], { cwd: project, env: box.env });
+  assert.match(dry.out, /Would copy the skills into/, 'a dry run says would copy, not copied');
+  box.cleanup();
+});
