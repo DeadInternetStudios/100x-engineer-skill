@@ -42,38 +42,31 @@ The ids are the ones in the tables below. `100x install --dry-run` prints what i
 
 | App | Call | Skills folder | Folder from |
 |---|---|---|---|
-| Claude Code (`claude`) | [`/100x`](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | its own docs |
+| Adal (`adal`) | not stated by a source | `~/.adal/skills` | the shared table |
+| AiderDesk (`aider`) | not stated by a source | `~/.aider-desk/skills` | the shared table |
 | Amp, Replit and Universal (`amp`) | not stated by a source | `~/.config/agents/skills` | the shared table |
 | Antigravity (`antigravity`) | not stated by a source | `~/.gemini/config/skills` | the shared table |
-| Junie (`junie`) | not stated by a source | `~/.junie/skills` | the shared table |
-| Roo Code (`roo`) | not stated by a source | `~/.roo/skills` | the shared table |
-| Continue (`continue`) | not stated by a source | `~/.continue/skills` | the shared table |
-| OpenHands (`openhands`) | not stated by a source | `~/.openhands/skills` | the shared table |
-| Crush (`crush`) | not stated by a source | `~/.config/crush/skills` | the shared table |
-| AiderDesk (`aider`) | not stated by a source | `~/.aider-desk/skills` | the shared table |
-| Trae (`trae`) | not stated by a source | `~/.trae/skills` | the shared table |
-| Trae CN (`traecn`) | not stated by a source | `~/.trae-cn/skills` | the shared table |
-| CodeBuddy (`codebuddy`) | not stated by a source | `~/.codebuddy/skills` | the shared table |
-| OpenClaw (`openclaw`) | not stated by a source | `~/.openclaw/skills` | the shared table |
-| Tabnine CLI (`tabnine`) | not stated by a source | `~/.tabnine/agent/skills` | the shared table |
-| Qoder (`qoder`) | not stated by a source | `~/.qoder/skills` | the shared table |
-| Qoder CN (`qodercn`) | not stated by a source | `~/.qoder-cn/skills` | the shared table |
-| Command Code (`commandcode`) | not stated by a source | `~/.commandcode/skills` | the shared table |
 | AstrBot (`astrbot`) | not stated by a source | `~/.astrbot/data/skills` | the shared table |
 | Autohand Code (`autohand`) | not stated by a source | `~/.autohand/skills` | the shared table |
 | Bob (`bob`) | not stated by a source | `~/.bob/skills` | the shared table |
-| CodeArts Agent (`codearts`) | not stated by a source | `~/.codeartsdoer/skills` | the shared table |
-| Codemaker (`codemaker`) | not stated by a source | `~/.codemaker/skills` | the shared table |
+| Claude Code (`claude`) | [`/100x`](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | its own docs |
 | Code Studio (`codestudio`) | not stated by a source | `~/.codestudio/skills` | the shared table |
+| CodeArts Agent (`codearts`) | not stated by a source | `~/.codeartsdoer/skills` | the shared table |
+| CodeBuddy (`codebuddy`) | not stated by a source | `~/.codebuddy/skills` | the shared table |
+| Codemaker (`codemaker`) | not stated by a source | `~/.codemaker/skills` | the shared table |
+| Command Code (`commandcode`) | not stated by a source | `~/.commandcode/skills` | the shared table |
+| Continue (`continue`) | not stated by a source | `~/.continue/skills` | the shared table |
 | Cortex (`cortex`) | not stated by a source | `~/.snowflake/cortex/skills` | the shared table |
+| Crush (`crush`) | not stated by a source | `~/.config/crush/skills` | the shared table |
 | Deep Agents (`deepagents`) | not stated by a source | `~/.deepagents/agent/skills` | the shared table |
 | Devin for Terminal (`devin`) | not stated by a source | `~/.config/devin/skills` | the shared table |
 | Firebender (`firebender`) | not stated by a source | `~/.firebender/skills` | the shared table |
 | ForgeCode (`forge`) | not stated by a source | `~/.forge/skills` | the shared table |
 | Hermes Agent (`hermes`) | not stated by a source | `~/.hermes/skills` | the shared table |
+| iFlow CLI (`iflow`) | not stated by a source | `~/.iflow/skills` | the shared table |
 | inference.sh (`inferencesh`) | not stated by a source | `~/.inferencesh/skills` | the shared table |
 | Jazz (`jazz`) | not stated by a source | `~/.jazz/skills` | the shared table |
-| iFlow CLI (`iflow`) | not stated by a source | `~/.iflow/skills` | the shared table |
+| Junie (`junie`) | not stated by a source | `~/.junie/skills` | the shared table |
 | Kimchi (`kimchi`) | not stated by a source | `~/.config/kimchi/harness/skills` | the shared table |
 | Kode (`kode`) | not stated by a source | `~/.kode/skills` | the shared table |
 | Lingma (`lingma`) | not stated by a source | `~/.lingma/skills` | the shared table |
@@ -84,14 +77,21 @@ The ids are the ones in the tables below. `100x install --dry-run` prints what i
 | Mux (`mux`) | not stated by a source | `~/.mux/skills` | the shared table |
 | Neovate (`neovate`) | not stated by a source | `~/.neovate/skills` | the shared table |
 | Ona (`ona`) | not stated by a source | `~/.ona/skills` | the shared table |
+| OpenClaw (`openclaw`) | not stated by a source | `~/.openclaw/skills` | the shared table |
+| OpenHands (`openhands`) | not stated by a source | `~/.openhands/skills` | the shared table |
 | Pochi (`pochi`) | not stated by a source | `~/.pochi/skills` | the shared table |
 | Posit Assistant (`posit`) | not stated by a source | `~/.posit/assistant/skills` | the shared table |
+| Qoder (`qoder`) | not stated by a source | `~/.qoder/skills` | the shared table |
+| Qoder CN (`qodercn`) | not stated by a source | `~/.qoder-cn/skills` | the shared table |
 | Reasonix (`reasonix`) | not stated by a source | `~/.reasonix/skills` | the shared table |
+| Roo Code (`roo`) | not stated by a source | `~/.roo/skills` | the shared table |
 | Rovo Dev (`rovodev`) | not stated by a source | `~/.rovodev/skills` | the shared table |
+| Tabnine CLI (`tabnine`) | not stated by a source | `~/.tabnine/agent/skills` | the shared table |
 | Terramind (`terramind`) | not stated by a source | `~/.terramind/skills` | the shared table |
 | Tinycloud (`tinycloud`) | not stated by a source | `~/.tinycloud/skills` | the shared table |
+| Trae (`trae`) | not stated by a source | `~/.trae/skills` | the shared table |
+| Trae CN (`traecn`) | not stated by a source | `~/.trae-cn/skills` | the shared table |
 | ZCode (`zcode`) | not stated by a source | `~/.zcode/skills` | the shared table |
-| Adal (`adal`) | not stated by a source | `~/.adal/skills` | the shared table |
 
 ## Apps that read `~/.agents/skills`
 
@@ -99,29 +99,29 @@ These need no flag: every install writes that folder, and the tool says at the e
 
 | App | Call | Skills folder | Folder from |
 |---|---|---|---|
+| Augment (`augment`) | [`/skill:100x`](https://docs.augmentcode.com/cli/skills) | `~/.agents/skills` | its own docs |
+| Cline (`cline`) | [`/100x`](https://docs.cline.bot/customization/skills) | `~/.agents/skills` | the shared table |
 | Codex (`codex`) | [`$100x`](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills` | its own docs |
 | Cursor (`cursor`) | [`/100x`](https://cubic.dev/blog/cursor-skills) | `~/.agents/skills` | its own docs |
-| Grok (`grok`) | [`/100x`](https://docs.grok.com/build/features/skills-plugins-marketplaces) | `~/.agents/skills` | the shared table |
-| OpenCode (`opencode`) | [`@100x`](https://opencode.ai/docs/skills/) | `~/.agents/skills` | its own docs |
-| Pi (`pi`) | [`/skill:100x`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) | `~/.agents/skills` | the shared table |
+| Dexto (`dexto`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Droid (`droid`) | not stated by a source | `~/.agents/skills` | the shared table |
+| fx (`fx`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Gemini CLI (`gemini`) | [`/100x`](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) | `~/.agents/skills` | its own docs |
 | GitHub Copilot (`copilot`) | [`/100x`](https://github.com/github/awesome-copilot/blob/main/website/src/content/docs/learning-hub/creating-effective-skills.md) | `~/.agents/skills` | its own docs |
-| Windsurf (`windsurf`) | [`@100x`](https://docs.windsurf.com/de/windsurf/cascade/skills) | `~/.agents/skills` | the shared table |
-| Qwen Code (`qwen`) | [`/100x`](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md) | `~/.agents/skills` | the shared table |
-| Kiro CLI (`kiro`) | [`/100x`](https://kiro.dev/docs/skills/) | `~/.agents/skills` | the shared table |
-| Kilo Code (`kilo`) | not stated by a source | `~/.agents/skills` | the shared table |
-| Droid (`droid`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Goose (`goose`) | [`100x`](https://github.com/block/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md) | `~/.agents/skills` | the shared table |
-| Augment (`augment`) | [`/skill:100x`](https://docs.augmentcode.com/cli/skills) | `~/.agents/skills` | its own docs |
-| Zencoder and Zenflow (`zencoder`) | not stated by a source | `~/.agents/skills` | the shared table |
-| Cline (`cline`) | [`/100x`](https://docs.cline.bot/customization/skills) | `~/.agents/skills` | the shared table |
-| Dexto (`dexto`) | not stated by a source | `~/.agents/skills` | the shared table |
-| fx (`fx`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Grok (`grok`) | [`/100x`](https://docs.grok.com/build/features/skills-plugins-marketplaces) | `~/.agents/skills` | the shared table |
+| Kilo Code (`kilo`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Kimi Code CLI (`kimi`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Kiro CLI (`kiro`) | [`/100x`](https://kiro.dev/docs/skills/) | `~/.agents/skills` | the shared table |
 | Loaf (`loaf`) | not stated by a source | `~/.agents/skills` | the shared table |
+| OpenCode (`opencode`) | [`@100x`](https://opencode.ai/docs/skills/) | `~/.agents/skills` | its own docs |
+| Pi (`pi`) | [`/skill:100x`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) | `~/.agents/skills` | the shared table |
+| Qwen Code (`qwen`) | [`/100x`](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md) | `~/.agents/skills` | the shared table |
 | Sarvam Code (`sarvam`) | not stated by a source | `~/.agents/skills` | the shared table |
 | Warp (`warp`) | not stated by a source | `~/.agents/skills` | the shared table |
+| Windsurf (`windsurf`) | [`@100x`](https://docs.windsurf.com/de/windsurf/cascade/skills) | `~/.agents/skills` | the shared table |
 | Zed (`zed`) | [`/100x`](https://github.com/zed-industries/zed/blob/main/docs/src/ai/skills.md) | `~/.agents/skills` | the shared table |
+| Zencoder and Zenflow (`zencoder`) | not stated by a source | `~/.agents/skills` | the shared table |
 
 ## Project and cloud agents
 
