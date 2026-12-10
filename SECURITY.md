@@ -149,7 +149,7 @@ What an attestation proves: this file was built by this workflow from this commi
 
 ## Audit findings, and what changed
 
-On 2026-11-28 skills.sh published audits of the `100x` skill: Socket passed it, Gen Agent Trust Hub warned and Snyk failed it. What each finding named, and what is different now:
+On 2026-11-28 skills.sh published audits of the `100x` skill: Socket passed it, Gen Agent Trust Hub warned and Snyk failed it. Snyk read the skill again on 2026-12-09 and reported two findings, W011 and W013, each a low risk of 0.10 and tiered Medium overall: the critical comment about avoiding a scanner, and the unsigned release, are gone. What each finding named, and what is different now:
 
 **Snyk E004, critical: a comment about avoiding a scanner**
 
