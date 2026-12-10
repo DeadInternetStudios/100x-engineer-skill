@@ -30,17 +30,19 @@ test('the README and each of its 19 translations carry the main badges right und
   }
 });
 
-test('the main row shows the two OpenSSF badges this project earned, each linked to the page that lists the criteria it stands for', () => {
-  assert.deepEqual(rowOf('main').map((badge) => badge.alt), ['OpenSSF Best Practices', 'OpenSSF Baseline Level 1'], 'the two badges bestpractices.dev gave the project are the main row');
-  const badge = rowOf('main')[0].markdown;
-  assert.ok(badge.includes(`https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge`), 'the picture is the one bestpractices.dev draws for this project, so a criterion taken back changes it');
-  assert.ok(badge.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`), 'it links to the project page, where the criteria and their answers are');
-  // The whole line, not a substring: the picture is this project's own baseline status, so losing a level changes it, and the link opens the page that lists its 24 criteria.
-  assert.equal(rowOf('main')[1].markdown, `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`);
+test('one OpenSSF badge stands for both levels this project earned, and it sits in the security row', () => {
+  const openssf = BADGES.filter((badge) => badge.alt.startsWith('OpenSSF Best Practices'));
+  assert.equal(openssf.length, 1, 'the passing level and Baseline Level 1 are one badge, not two');
+  assert.equal(openssf[0].row, 'security', 'it is a security badge, so it sits with the others');
+  // The whole line, not a substring: the words are hand-kept, so a level taken back has to be taken out of this file too.
+  assert.equal(openssf[0].markdown, `[![OpenSSF Best Practices](https://img.shields.io/badge/OpenSSF_Best_Practices-Passing_%C2%B7_Baseline_1-brightgreen)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`);
+  assert.ok(openssf[0].markdown.includes(`](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`), 'it links to the project page, where every criterion and its answer are');
+  assert.deepEqual(RETIRED_BADGES.map((badge) => badge.alt).includes('OpenSSF Baseline Level 1'), true, 'the badge that used to show Baseline Level 1 alone is removed from every copy');
+  assert.equal(rowOf('main').length, 0, 'the main row holds no badge now that every one of them is about security');
 });
 
 test('the security row holds the gates that watch the code and two skills.sh audits, and each badge has a row that is known', () => {
-  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Scorecard', 'SonarCloud quality gate', 'CodeRabbit reviews', 'Gen Agent Trust Hub', 'Socket Security']);
+  assert.deepEqual(rowOf('security').map((badge) => badge.alt), ['OpenSSF Best Practices', 'OpenSSF Scorecard', 'SonarCloud quality gate', 'CodeRabbit reviews', 'Gen Agent Trust Hub', 'Socket Security']);
   assert.ok(!BADGES.some((badge) => badge.alt === 'Snyk'), 'the Snyk badge is not shown in the README');
   for (const badge of BADGES) assert.ok(ROWS.includes(badge.row), `${badge.alt} is in a known row`);
   assert.equal(rowOf('main').length + rowOf('security').length, BADGES.length, 'every badge is in one row');
@@ -66,8 +68,9 @@ test('each skills.sh audit badge shows the file that audit-status writes for tha
 test('every badge belongs to this repository, and the repository is the one in package.json', () => {
   const { repository } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(String(repository.url).includes(SLUG), `package.json names ${SLUG}`);
-  // bestpractices.dev draws its pictures for its own project entry, and that entry names this repository as its repo_url, so their URLs cannot hold the slug.
-  const offSite = new Set(['OpenSSF Best Practices', 'OpenSSF Baseline Level 1']);
+  // bestpractices.dev draws its pictures for its own project entry, and that entry names this repository as its repo_url, so the badge about it
+  // points there and its URL cannot hold the slug.
+  const offSite = new Set(['OpenSSF Best Practices']);
   for (const badge of BADGES) {
     const where = decodeURIComponent(badge.markdown).toLowerCase();
     const home = where.includes(SLUG.toLowerCase()) || where.includes(SONAR_KEY.toLowerCase()) || (offSite.has(badge.alt) && where.includes(`bestpractices.dev/projects/${OPENSSF_PROJECT}`));
@@ -116,7 +119,7 @@ test('withBadges replaces an old copy of a badge wherever it is, removes a retir
   const stale = ['# title', '', '[![CodeRabbit reviews](https://old.example/badge)](https://old.example)', CI, 'text', '[![OpenSSF Scorecard](https://old.example/s)](https://old.example)', '[![Snyk](https://old.example/snyk)](https://old.example)'].join('\n');
   const fixed = withBadges(stale);
   assert.equal(holds(fixed), true);
-  assert.deepEqual(RETIRED_BADGES, [{ alt: 'Snyk' }]);
+  assert.deepEqual(RETIRED_BADGES, [{ alt: 'Snyk' }, { alt: 'OpenSSF Baseline Level 1' }]);
   assert.ok(!fixed.includes('Snyk'), 'the retired Snyk badge is removed');
   assert.ok(!fixed.includes('old.example'), 'the old lines are gone');
   assert.ok(fixed.includes('\ntext'), 'the other lines stay');
