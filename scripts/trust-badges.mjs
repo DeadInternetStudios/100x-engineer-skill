@@ -2,11 +2,11 @@
 // so a badge is added in the change that shows the gate green, and never before. The copies are written from this list and never by hand,
 // and test/trust-badges.test.mjs fails when one of them differs.
 //
-// Two rows. The `main` row sits right under the `ci` badge, in the same line of badges, and holds the two badges the project earned on
-// bestpractices.dev: the passing level, whose every criterion is answered, and Baseline Level 1, whose 24 criteria are answered on the same
-// project. Each badge links to the page that lists the criteria it stands for. The `security`
-// row is a paragraph of its own under that line, so the badges about security stay together and the row does not wrap into the others. It holds
-// the gates that watch the code (Scorecard, SonarCloud, CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
+// Two rows. The `main` row would sit right under the `ci` badge, in the same line of badges, and it is empty: every badge this file writes
+// stands for a security judgement, so they all go in the `security` row, a paragraph of its own under that line, and the row does not wrap into
+// the others. That row holds one badge for the two levels the project earned on bestpractices.dev (the passing level, whose every criterion is
+// answered, and Baseline Level 1, whose 24 criteria are answered on the same project), the gates that watch the code (Scorecard, SonarCloud,
+// CodeRabbit) and two of the audits skills.sh published for the `100x` skill.
 //
 //   node scripts/trust-badges.mjs            write the badges into every copy
 //   node scripts/trust-badges.mjs --check    say which copies differ, and exit 1 when one does
@@ -21,8 +21,8 @@ export const SLUG = 'DeadInternetStudios/100x-engineer-skill';
 
 export const USAGE = `Usage: node scripts/trust-badges.mjs [--check]
 
-Writes the trust badges of README.md and of every translation in i18n/: the main ones under the ci badge, and the security row as a
-paragraph of its own under the line of badges.
+Writes the trust badges of README.md and of every translation in i18n/: the security row as a paragraph of its own under the line of
+badges.
 With --check it changes nothing and prints the files that differ.
 Exit 0: every copy has the badges, or they were just written. Exit 1: --check found a copy without them.`;
 
@@ -51,25 +51,20 @@ export const AUDITS = Object.entries(REPORT_PAGES).map(([key, page]) => ({
 
 // Badges that used to be shown and are still recognised, so `withBadges` removes them from every copy instead of leaving them behind.
 // Snyk is no longer read by audit-status nor published to the badges branch.
-export const RETIRED_BADGES = [{ alt: 'Snyk' }];
+// Baseline Level 1 used to be a badge of its own; the one OpenSSF badge now names both levels it stands for.
+export const RETIRED_BADGES = [{ alt: 'Snyk' }, { alt: 'OpenSSF Baseline Level 1' }];
 
 // `alt` is the text a reader and a screen reader get. A line of a copy that starts with `[![<alt>](` is this badge, whatever the rest says.
 // `row` says where it goes: `main` is under the ci badge, `security` is the paragraph of its own.
 export const BADGES = [
   {
-    // Earned rather than aspirational: bestpractices.dev has every passing criterion answered for this project, and the badge picture is the one
-    // that site draws for it, so it changes by itself if a criterion is ever taken back.
+    // One badge for the two levels the project holds on bestpractices.dev, because two pictures said the same thing in two places and pushed
+    // the line of badges wide. Earned rather than aspirational: every passing criterion is answered there, and all 24 criteria of Baseline
+    // Level 1 are answered on the same project. The picture is drawn by shields.io from the words below, so this file is the only place they
+    // can drift: the link is the live record, and the test fails if the words change without this comment.
     alt: 'OpenSSF Best Practices',
-    row: 'main',
-    markdown: `[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/badge)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`,
-  },
-  {
-    // The next level of the same site. Baseline Level 1 is a criteria set of its own, not a step of the passing badge: the project answered all
-    // 24 of its criteria. The picture is the project's own baseline status, not the static one for the series, so it changes by itself if a level
-    // is ever taken back; it names its version in the picture itself.
-    alt: 'OpenSSF Baseline Level 1',
-    row: 'main',
-    markdown: `[![OpenSSF Baseline Level 1](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT}/baseline-1)`,
+    row: 'security',
+    markdown: `[![OpenSSF Best Practices](https://img.shields.io/badge/OpenSSF_Best_Practices-Passing_%C2%B7_Baseline_1-brightgreen)](https://www.bestpractices.dev/projects/${OPENSSF_PROJECT})`,
   },
   {
     alt: 'OpenSSF Scorecard',
