@@ -7,7 +7,12 @@ import { cli, ROOT, sandbox, SH, write } from './helpers.mjs';
 import { makeProject } from './projects.mjs';
 
 const DOC = fs.readFileSync(path.join(ROOT, 'skills', '100x', 'references', 'apps.md'), 'utf8');
-const TEMPLATES = Object.fromEntries([...DOC.matchAll(/^### (\S+)\n[\s\S]*?```sh\n([\s\S]*?)\n```/gm)].map((m) => [m[1], m[2].trim()]));
+// One section per app, so a section with no shell block (agy, whose line lives in docs/judge-agy.md) is simply absent.
+const TEMPLATES = Object.fromEntries(DOC.split(/^### /m).slice(1).map((section) => {
+  const name = section.slice(0, section.search(/\s/));
+  const block = section.match(/```sh\n([\s\S]*?)\n```/);
+  return block ? [name, block[1].trim()] : null;
+}).filter(Boolean));
 const TASK = 'You are the independent reviewer.\nSecond line with "quotes" and $dollars.';
 // The program a template runs, when it is not named like the template. The Cursor template runs 100x itself, which starts the helper through the SDK.
 const PROGRAM = { cursor: '100x' };
@@ -26,7 +31,17 @@ function stubApps(box) {
 const run = (command, env, bin) => spawnSync(SH, ['-c', command], { env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, ...env }, encoding: 'utf8' });
 
 test('the documented apps are the ones the test knows about', () => {
-  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['agy', 'claude', 'codex', 'cursor', 'gemini', 'opencode']);
+  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['claude', 'codex', 'cursor', 'gemini', 'opencode']);
+});
+
+// The agy settings were moved to docs/judge-agy.md because the only write rule that version honors is write_file(*). A skill is a page an
+// agent reads, so no template in it may turn approvals off or grant a write the app cannot narrow.
+test('no template turns approvals off or grants a wildcard write', () => {
+  for (const [name, template] of Object.entries(TEMPLATES)) {
+    assert.ok(!template.includes('dangerously-skip-permissions'), `${name} turns approvals off`);
+    assert.ok(!template.includes('write_file'), `${name} grants a write the app cannot narrow`);
+  }
+  assert.match(DOC, /\[docs\/judge-agy\.md\]\(https:\/\/github\.com\/DeadInternetStudios\/100x-engineer-skill\/blob\/main\/docs\/judge-agy\.md\)/, 'the agy section says where the line went');
 });
 
 for (const [name, template] of Object.entries(TEMPLATES)) {
