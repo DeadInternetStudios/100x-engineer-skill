@@ -30,7 +30,8 @@ export const CARD = {
   out: path.join(ROOT, 'docs', 'img', 'brand', 'social-preview.png'),
   wordmark: '100x',
   label: 'ENGINEER SKILL',
-  byline: '18 months of engineering research and development at Cursor / SpaceX',
+  // The owner writes the company as SpaceXSI. It is not a slip and should not be tidied into SpaceX.
+  byline: '18 months of engineering research and development at Cursor / SpaceXSI',
   intro: 'A systematic approach to making coding agents reliable',
   // The integer OpenSSF Scorecard reports for this repository, from api.scorecard.dev. Pinned rather than fetched:
   // the card has to draw the same bytes on a machine with no network. A drop in the score is an edit here.

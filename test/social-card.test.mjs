@@ -24,7 +24,7 @@ test('the social preview is the 1280 by 640 PNG GitHub asks for, and small enoug
 test('the card carries the mask, the wordmark, who built it, and the three things it does', () => {
   assert.equal(CARD.wordmark, '100x', 'the name as the README and the command write it');
   assert.equal(CARD.label, 'ENGINEER SKILL');
-  assert.equal(CARD.byline, '18 months of engineering research and development at Cursor / SpaceX');
+  assert.equal(CARD.byline, '18 months of engineering research and development at Cursor / SpaceXSI');
   assert.equal(CARD.intro, 'A systematic approach to making coding agents reliable');
   // The number is pinned, so a card cannot keep claiming a score the project no longer holds.
   assert.deepEqual(CARD.scorecard, { label: 'OpenSSF Scorecard', score: 9 });
