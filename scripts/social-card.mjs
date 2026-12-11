@@ -42,12 +42,12 @@ export const CARD = {
   ],
 };
 
-const C = { sky: '#04070e', ink: '#f2f9ff', byline: '#eef6ff', intro: '#9db4cc', point: '#c3d4e6', label: '#8ccfee', glow: 'rgba(70,160,235,.36)' };
+const C = { sky: '#04070e', ink: '#f2f9ff', byline: '#eef6ff', intro: '#9db4cc', point: '#c3d4e6', label: '#8ccfee', glow: 'rgba(70,160,235,.36)', seal: '#5cf29a', sealInk: '#d9ffe8' };
 const SANS = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'].join(',');
 const MONO = ['SF Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'].join(',');
 
 // A shield with a tick, drawn rather than fetched: the real badge is a PNG that would bring its own palette.
-const SHIELD = '<svg viewBox="0 0 24 26" fill=none><path d="M12 1.6 22 5v7.6c0 6.1-4.3 10.6-10 12.9C6.3 23.2 2 18.7 2 12.6V5z" stroke="#8ccfee" stroke-width="1.6" stroke-linejoin="round" fill="rgba(140,207,238,.10)"/><path d="M7.4 12.9 10.7 16.2 16.8 9.6" stroke="#8ccfee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SHIELD = '<svg viewBox="0 0 24 26" fill=none><path d="M12 1.6 22 5v7.6c0 6.1-4.3 10.6-10 12.9C6.3 23.2 2 18.7 2 12.6V5z" stroke="#5cf29a" stroke-width="1.6" stroke-linejoin="round" fill="rgba(92,242,154,.20)"/><path d="M7.4 12.9 10.7 16.2 16.8 9.6" stroke="#5cf29a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Film grain, so the wide dark field does not band on a cheap screen. It sits under the type.
 const GRAIN = '<svg class=grain width=1280 height=640><filter id=n><feTurbulence type=fractalNoise baseFrequency=0.85 numOctaves=3 stitchTiles=stitch/><feColorMatrix type=saturate values=0/></filter><rect width=1280 height=640 filter=url(#n)/></svg>';
@@ -63,10 +63,10 @@ export const page = (mask) => ['<!doctype html><meta charset=utf-8><style>',
   '.head{display:flex;align-items:baseline;gap:24px}',
   '.word{font:900 104px/1 ' + SANS + ';letter-spacing:-.05em;color:' + C.ink + '}',
   '.label{font:700 26px/1 ' + MONO + ';letter-spacing:.26em;color:' + C.label + '}',
-  '.chip{display:inline-flex;align-items:center;gap:11px;align-self:flex-start;margin-top:22px;padding:8px 16px 8px 11px;border:1px solid rgba(140,207,238,.30);border-radius:999px;background:rgba(140,207,238,.07)}',
+  '.chip{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;margin-top:22px;padding:10px 19px 10px 13px;border:1px solid rgba(92,242,154,.85);border-radius:0;background:rgba(78,224,138,.20)}',
   '.chip svg{width:17px;height:19px;display:block;flex:none}',
-  '.chip .k{font:700 13px/1 ' + MONO + ';letter-spacing:.20em;color:' + C.label + '}',
-  '.chip .v{font:700 17px/1 ' + MONO + ';color:' + C.ink + '}',
+  '.chip .k{font:700 13px/1 ' + MONO + ';letter-spacing:.20em;color:' + C.seal + '}',
+  '.chip .v{font:700 17px/1 ' + MONO + ';color:' + C.sealInk + '}',
   '.who{font:700 37px/1.2 ' + SANS + ';color:' + C.byline + ';margin-top:24px}',
   '.what{font:400 30px/1.28 ' + SANS + ';color:' + C.intro + ';margin-top:16px}',
   '.points{list-style:none;margin:32px 0 0;padding:0}',
