@@ -2,9 +2,10 @@
 // beside the result. One picture, 1280 by 640, the size GitHub asks for its social preview:
 //
 //   surface  the social preview, uploaded once in Settings, and kept here so it can be drawn again
-//   rules    three things only. The mask, the wordmark, and the line that says what the tool promises
+//   rules    four things: the mask on the right, the wordmark and its label, who built it, and what it does in three lines
+//   layout   copy on the left, mark on the right, both on the card's own centre line. A card is read at about half size in a
+//            timeline, so the type is set large and the margins are small. Nothing here is printed
 //   color    the card is a night sky, not a splash screen: near-black with a cold glow behind the mask
-//   type     the wordmark is sans and large, the line is sans in capitals, wide, with no full stop
 //
 // The mask is the brand mark in docs/img/brand/mask.png, inlined as a data URL so the page needs no file requests.
 // The picture is drawn at twice the size and reduced to 1280 by 640, which keeps the pixel edges of the mask sharp
@@ -20,19 +21,27 @@ import { resolvePlaywright } from '../lib/playwright.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MASK = path.join(ROOT, 'docs', 'img', 'brand', 'mask.png');
 
-// The three things on the card. The test pins them, so the picture and the words cannot drift apart.
+// The words on the card. The test pins them, so the picture and the sentences cannot drift apart.
+// The wordmark is set as 100x rather than 100\u00d7 because it is the name the README, the command and the
+// package use; the multiplication sign reads as a measurement on a card this size.
 export const CARD = {
   width: 1280,
   height: 640,
   out: path.join(ROOT, 'docs', 'img', 'brand', 'social-preview.png'),
-  wordmark: '100\u00d7',
+  wordmark: '100x',
   label: 'ENGINEER SKILL',
-  line: 'VERIFIED BY CONSTRUCTION',
+  byline: '18 months of engineering research and development at Cursor / SpaceX',
+  intro: 'A systematic approach to making coding agents reliable',
+  points: [
+    'Automatically formalize requirements into internal invariants',
+    'Eliminate endless back-and-forth with agents',
+    'Solve the last 10% of complex engineering work',
+  ],
 };
 
-const C = { sky: '#04070e', ink: '#f2f9ff', glow: 'rgba(60,150,220,.32)', label: '#8ccfee', line: '#e6eef7' };
-const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+const C = { sky: '#04070e', ink: '#f2f9ff', byline: '#eef6ff', intro: '#9db4cc', point: '#c3d4e6', label: '#8ccfee', glow: 'rgba(70,160,235,.36)' };
+const SANS = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'].join(',');
+const MONO = ['SF Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'].join(',');
 
 // Film grain, so the wide dark field does not band on a cheap screen. It sits under the type.
 const GRAIN = '<svg class=grain width=1280 height=640><filter id=n><feTurbulence type=fractalNoise baseFrequency=0.85 numOctaves=3 stitchTiles=stitch/><feColorMatrix type=saturate values=0/></filter><rect width=1280 height=640 filter=url(#n)/></svg>';
@@ -40,19 +49,28 @@ const GRAIN = '<svg class=grain width=1280 height=640><filter id=n><feTurbulence
 export const page = (mask) => ['<!doctype html><meta charset=utf-8><style>',
   '*{margin:0;box-sizing:border-box}',
   'html,body{background:' + C.sky + '}',
-  '#card{width:' + CARD.width + 'px;height:' + CARD.height + 'px;position:relative;overflow:hidden;background:' + C.sky + '}',
-  '.glow{position:absolute;left:50%;top:190px;width:1200px;height:780px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,' + C.glow + ',rgba(20,60,120,.14) 55%,transparent 78%)}',
-  '.hero{position:absolute;left:50%;top:46px;width:300px;height:300px;transform:translateX(-50%);z-index:2}',
-  '.hero img{width:100%;height:100%;image-rendering:pixelated;filter:grayscale(1) brightness(1.06)}',
-  '.tint{position:absolute;inset:0;background:linear-gradient(200deg,rgba(150,220,255,.9),rgba(40,110,200,.5) 55%,rgba(10,20,60,.6));mix-blend-mode:screen;-webkit-mask-image:url(' + mask + ');mask-image:url(' + mask + ');-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:.7}',
-  '.num,.tag,.line{position:absolute;left:0;right:0;text-align:center;z-index:5}',
-  '.num{top:376px;font:900 112px/1 ' + SANS + ';letter-spacing:-.045em;color:' + C.ink + '}',
-  '.tag{top:500px;font:700 14px/1 ' + MONO + ';letter-spacing:.54em;color:' + C.label + ';text-indent:.54em}',
-  '.line{top:530px;font:600 34px/1.2 ' + SANS + ';letter-spacing:.10em;color:' + C.line + ';text-indent:.10em}',
-  '.grain{position:absolute;inset:0;opacity:.055;z-index:4}',
+  '#card{width:' + CARD.width + 'px;height:' + CARD.height + 'px;position:relative;overflow:hidden;background:' + C.sky + ';font-family:' + SANS + '}',
+  '.glow{position:absolute;inset:0;background:radial-gradient(closest-side at 79% 46%,' + C.glow + ',rgba(24,70,140,.20) 52%,rgba(4,7,14,0) 78%)}',
+  '.hero{position:absolute;left:862px;top:140px;width:360px;height:360px;z-index:2}',
+  '.hero img{width:100%;height:100%;image-rendering:pixelated;filter:grayscale(1) brightness(1.06) drop-shadow(0 0 90px rgba(70,160,235,.5))}',
+  '.copy{position:absolute;left:68px;top:0;height:100%;width:786px;display:flex;flex-direction:column;justify-content:center;z-index:3}',
+  '.head{display:flex;align-items:baseline;gap:24px}',
+  '.word{font:900 104px/1 ' + SANS + ';letter-spacing:-.05em;color:' + C.ink + '}',
+  '.label{font:700 26px/1 ' + MONO + ';letter-spacing:.26em;color:' + C.label + '}',
+  '.who{font:700 37px/1.2 ' + SANS + ';color:' + C.byline + ';margin-top:28px}',
+  '.what{font:400 30px/1.28 ' + SANS + ';color:' + C.intro + ';margin-top:16px}',
+  '.points{list-style:none;margin:32px 0 0;padding:0}',
+  '.points li{position:relative;font:400 29px/1.28 ' + SANS + ';color:' + C.point + ';padding-left:36px;margin-bottom:16px}',
+  '.points li::before{content:"";position:absolute;left:0;top:.52em;width:11px;height:11px;border-radius:1px;background:#4fb2e8}',
+  '.grain{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.05}',
   '</style><div id=card><div class=glow></div>',
-  '<div class=hero><img src=' + mask + '><div class=tint></div></div>',
-  '<div class=num>' + CARD.wordmark + '</div><div class=tag>' + CARD.label + '</div><div class=line>' + CARD.line + '</div>',
+  '<div class=hero><img src=' + mask + '></div>',
+  '<div class=copy>',
+  '<div class=head><span class=word>' + CARD.wordmark + '</span><span class=label>' + CARD.label + '</span></div>',
+  '<div class=who>' + CARD.byline + '</div>',
+  '<div class=what>' + CARD.intro + '</div>',
+  '<ul class=points>' + CARD.points.map((t) => '<li>' + t + '</li>').join('') + '</ul>',
+  '</div>',
   GRAIN,
   '</div>'].join('');
 

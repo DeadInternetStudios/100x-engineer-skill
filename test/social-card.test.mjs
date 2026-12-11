@@ -19,14 +19,23 @@ test('the social preview is the 1280 by 640 PNG GitHub asks for, and small enoug
   assert.ok(bytes.length < 1000000, `GitHub takes up to 1 MB, this is ${bytes.length} bytes`);
 });
 
-test('the card carries the mask, the wordmark and one line in capitals with no full stop', () => {
-  assert.equal(CARD.wordmark, '100\u00d7');
+// The words are pinned word for word: the picture is the first thing a reader sees, and a card that says something the
+// README does not is worse than no card. The three lines are pinned as a set because the card holds exactly three.
+test('the card carries the mask, the wordmark, who built it, and the three things it does', () => {
+  assert.equal(CARD.wordmark, '100x', 'the name as the README and the command write it');
   assert.equal(CARD.label, 'ENGINEER SKILL');
-  assert.equal(CARD.line, 'VERIFIED BY CONSTRUCTION');
-  assert.match(CARD.line, /^[A-Z ]+$/, 'capitals only');
-  assert.ok(!CARD.line.endsWith('.'), 'no full stop');
+  assert.equal(CARD.byline, '18 months of engineering research and development at Cursor / SpaceX');
+  assert.equal(CARD.intro, 'A systematic approach to making coding agents reliable');
+  assert.deepEqual(CARD.points, [
+    'Automatically formalize requirements into internal invariants',
+    'Eliminate endless back-and-forth with agents',
+    'Solve the last 10% of complex engineering work',
+  ]);
   const html = page('data:image/png;base64,AA==');
-  for (const word of [CARD.wordmark, CARD.label, CARD.line]) assert.ok(html.includes(word), `the page draws ${word}`);
-  assert.ok(!html.includes('ONE PROMPT'), 'nothing sits under the line');
+  for (const word of [CARD.wordmark, CARD.label, CARD.byline, CARD.intro, ...CARD.points]) {
+    assert.ok(html.includes(word), `the page draws ${word}`);
+  }
+  assert.ok(!html.includes('VERIFIED BY CONSTRUCTION'), 'the line the card used to carry is gone');
+  assert.ok(!html.includes('ONE PROMPT'), 'nothing sits under the last line');
   assert.ok(!html.includes('13 SKILLS'), 'no footer on the card');
 });
