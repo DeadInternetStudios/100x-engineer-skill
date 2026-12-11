@@ -23,6 +23,8 @@ npm run validate:spec         # the same thirteen skills through `skills-ref`, t
 100x doctor --deep            # the install on this machine, including a real browser launch
 ```
 
+The card GitHub shows when a link to this repository is unfurled is `docs/img/brand/social-preview.png`, drawn by `node scripts/social-card.mjs`. GitHub takes 1280 by 640 and no more than 1 MB, and has no API for it, so the upload is by hand in Settings; `test/social-card.test.mjs` holds the file to that size and to the words on it, so a rebuild that drifts fails in `npm test`.
+
 The picture of the report page at the top of this file is stamped with the page it was drawn from. `npm test` fails when the page changes and the picture does not. `node scripts/readme-picture.mjs <page.html>` redraws it from a page the command in the `morning` row above wrote, and stamps it.
 
 ## The trust checks
