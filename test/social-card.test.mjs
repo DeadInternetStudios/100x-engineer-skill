@@ -26,6 +26,8 @@ test('the card carries the mask, the wordmark, who built it, and the three thing
   assert.equal(CARD.label, 'ENGINEER SKILL');
   assert.equal(CARD.byline, '18 months of engineering research and development at Cursor / SpaceX');
   assert.equal(CARD.intro, 'A systematic approach to making coding agents reliable');
+  // The number is pinned, so a card cannot keep claiming a score the project no longer holds.
+  assert.deepEqual(CARD.scorecard, { label: 'OPENSSF SCORECARD', score: 9 });
   assert.deepEqual(CARD.points, [
     'Automatically formalize requirements into internal invariants',
     'Eliminate endless back-and-forth with agents',
@@ -35,6 +37,8 @@ test('the card carries the mask, the wordmark, who built it, and the three thing
   for (const word of [CARD.wordmark, CARD.label, CARD.byline, CARD.intro, ...CARD.points]) {
     assert.ok(html.includes(word), `the page draws ${word}`);
   }
+  assert.ok(html.includes('OPENSSF SCORECARD'), 'the scorecard chip is drawn');
+  assert.ok(html.includes(CARD.scorecard.score + '/10'), 'the chip shows the score out of ten');
   assert.ok(!html.includes('VERIFIED BY CONSTRUCTION'), 'the line the card used to carry is gone');
   assert.ok(!html.includes('ONE PROMPT'), 'nothing sits under the last line');
   assert.ok(!html.includes('13 SKILLS'), 'no footer on the card');
