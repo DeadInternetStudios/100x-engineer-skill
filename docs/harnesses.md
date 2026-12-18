@@ -127,7 +127,7 @@ These need no flag: every install writes that folder, and the tool says at the e
 
 A cloud agent, a CI job or a container usually reads the repository and not the home folder. `100x install --project [<dir>]` copies every skill into `<dir>/.agents/skills`, the folder the shared-agents standard names, and records each copy it made. `100x install --uninstall` removes the whole install, these copies with it, and leaves a copy you edited and a folder it did not make. A copy and not a link, because a repository is opened on other machines.
 
-Eve and PromptScript are project-only. Their row in the shared table has no global folder at all, so a project copy is the only way in: PromptScript reads `.agents/skills`, which `--project` writes, and Eve reads `agent/skills`, which `--project --project-apps eve` writes.
+Eve and PromptScript are project-only. Their rows in the shared table have no global folder at all, so a project copy is the only way in: PromptScript reads `.agents/skills`, which `--project` writes, and Eve reads `agent/skills`, which `--project --project-apps eve` writes.
 
 The skills CLI names some of these apps differently from this table. `--also` takes either spelling, so `--also claude-code` and `--also claude` link the same folder. When a page you found names an app by its skills CLI id, one of these is the row: `claude-code` for Claude Code, `gemini-cli` for Gemini CLI, `github-copilot` for GitHub Copilot, `qwen-code` for Qwen Code, `kiro-cli` for Kiro CLI, `mistral-vibe` for Mistral Vibe, `aider-desk` for AiderDesk, `tabnine-cli` for Tabnine CLI, `minimax-code` for MiniMax Code, `posit-assistant` for Posit Assistant, and the rest are in `lib/apps.mjs`.
 
