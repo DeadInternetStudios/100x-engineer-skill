@@ -1,6 +1,6 @@
 # What 100x writes from a one-line request
 
-The request was one line: `Let me compare any stock with the S&P 500 in my stock market research app` Below is the prompt 100x writes from it before it builds anything, saved as `.100x/project.md`. It is an illustrated example for a research app we made up, and it passes `100x prompt check` ("14 written, 0 marked none, 9 asks"). Back to the [README](../../README.md).
+The request was one line: `Let me compare any stock with the S&P 500 in my stock market research app`. Below is the prompt 100x writes from it before it builds anything, saved as `.100x/project.md`. It is an illustrated example for a research app we made up, and it passes `100x prompt check` ("14 written, 0 marked none, 9 asks"). Back to the [README](../../README.md).
 
 Each part changes what the builder does. The rules settle the trade-offs. The asks end in something you can open or run, and two of them are tests that must first be shown to fail. The judge questions are what the second model presses on.
 
