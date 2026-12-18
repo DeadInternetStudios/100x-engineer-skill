@@ -163,7 +163,7 @@ What this does not do: it does not prove properties you never wrote down, and a 
 | red | the failing run on a planted bug, which must hold a FAIL line. `100x verify mutate` writes it with a header that binds it to the command, and a file typed by hand is accepted and named as typed by hand |
 | status, checked_at, commit | the last result, when, and at which commit |
 
-A row is **holds** (green, current, and it has failed once on a planted bug), **stale** (the covered code changed after the last sync), **broken** (the last run failed), **unproven** (green but never seen failing) or **unchecked** (never run). A green run does not move the sync. Only `100x verify sync` does, and only after a green run on the code as it is now and a written note.
+A row **holds** (green, current, and it has failed once on a planted bug), **stale** (the covered code changed after the last sync), **broken** (the last run failed), **unproven** (green but never seen failing) or **unchecked** (never run). A green run does not move the sync. Only `100x verify sync` does, and only after a green run on the code as it is now and a written note.
 
 | Command | What it does |
 |---|---|
