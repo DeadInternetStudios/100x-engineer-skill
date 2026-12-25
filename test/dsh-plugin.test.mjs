@@ -198,6 +198,7 @@ test('the Windows launcher escapes literal percent signs in paths', () => {
     const shimDir = env.PATH.split(';')[0];
     const command = fs.readFileSync(path.join(shimDir, '100x.cmd'), 'utf8');
     const escaped = (value) => value.replaceAll('%', '%%');
+    assert.ok(command.includes('setlocal DisableDelayedExpansion'), 'cmd must not drop literal ! characters in paths');
     assert.ok(command.includes(`"${escaped(execPath)}" "${escaped(path.join(packageRoot, 'bin', '100x.mjs'))}" %*`));
     assert.ok(command.includes(`set "X100_CURSOR_LOGS=${escaped(path.join(shimDir, 'cursor-logs'))}"`));
     assert.equal(fs.statSync(path.join(shimDir, 'cursor-logs')).isDirectory(), true);

@@ -38,6 +38,7 @@ export function installCliShim({ packageRoot, env = process.env, execPath = proc
       // %* preserves the argument quoting the caller gave the batch file.
       const command = [
         '@echo off',
+        'setlocal DisableDelayedExpansion',
         'set "ELECTRON_RUN_AS_NODE=1"',
         `set "X100_CURSOR_LOGS=${batchLiteral(logsDir)}"`,
         `"${batchLiteral(execPath)}" "${batchLiteral(cli)}" %*`,

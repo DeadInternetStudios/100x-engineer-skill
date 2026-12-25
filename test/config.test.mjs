@@ -217,6 +217,10 @@ test('the fallback reviewer has its own options and is null until set', () => {
   assert.equal(json(box, ['config', 'target', 'fallback']).providerInstanceId, 'cursor');
   cli(['config', 'role', 'fallback', '--model', 'claude-opus-5-5', '--option', 'effort=high', '--global'], { cwd: box.project, env: box.env });
   assert.deepEqual(json(box, ['review-call', '--json']).fallbackTarget, { providerInstanceId: 'cursor', model: 'claude-opus-5-5', options: { effort: 'high' } });
+  cli(['config', 'role', 'review', '--provider', 'other-app', '--model', 'muse-wonder-1.0', '--local'], { cwd: box.project, env: box.env });
+  assert.equal(fallback('--model', 'claude-opus-5-5', '--provider', 'other-app', '--global').code, 1, 'global fallback does not follow a local review override');
+  assert.equal(fallback('--model', 'claude-opus-5-5', '--provider', 'cursor', '--global').code, 0, 'global fallback compares against the global review provider');
+  assert.equal(json(box, ['config', 'target', 'fallback']).providerInstanceId, 'other-app', 'the effective fallback still follows the local review provider');
   cli(['config', 'role', 'fallback', '--clear', '--global'], { cwd: box.project, env: box.env });
   assert.equal(json(box, ['config', 'target', 'fallback']), null);
   box.cleanup();
