@@ -133,7 +133,11 @@ test('installCliShim puts a working 100x command first on PATH and restores it',
     assert.ok(shimDir.startsWith(dir));
     const command = process.platform === 'win32' ? path.join(shimDir, '100x.cmd') : path.join(shimDir, '100x');
     assert.equal(fs.existsSync(command), true);
-    if (process.platform !== 'win32') assert.equal(fs.statSync(command).mode & 0o111, 0o111);
+    if (process.platform !== 'win32') {
+      const mode = fs.statSync(command).mode;
+      assert.equal(mode & 0o100, 0o100); // owner can run the shim
+      assert.equal(mode & 0o077, 0); // no access for anyone else
+    }
     const run = process.platform === 'win32'
       ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${command}" --help`], { env, encoding: 'utf8', windowsVerbatimArguments: true })
       : spawnSync(command, ['--help'], { env, encoding: 'utf8' });

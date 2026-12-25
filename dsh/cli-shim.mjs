@@ -30,8 +30,8 @@ export function installCliShim({ packageRoot, env = process.env, execPath = proc
     } else {
       const command = ['#!/bin/sh', 'export ELECTRON_RUN_AS_NODE=1', `exec ${shQuote(execPath)} ${shQuote(cli)} "$@"`, ''].join('\n');
       const file = path.join(dir, '100x');
-      fs.writeFileSync(file, command, { mode: 0o755 });
-      fs.chmodSync(file, 0o755);
+      fs.writeFileSync(file, command, { mode: 0o700 });
+      fs.chmodSync(file, 0o700);
     }
     previous = env.PATH;
     const separator = platform === 'win32' ? ';' : ':';
