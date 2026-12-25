@@ -92,7 +92,12 @@ test('the adapter maps the real DSH subagent interface and does not invent Curso
     'wait_agent',
     'review-verify',
     'unknown',
+    'X100_CURSOR_LOGS',
     'list_subagent_models',
+    'exactly one permitted provider',
+    'contextWindow',
+    'Do not drop',
+    'fallback role shares the judge',
     '100x-solo',
   ]) assert.ok(DSH_ADAPTER.includes(required), `adapter missing ${required}`);
   assert.equal(DSH_ADAPTER.includes('${'), false);
@@ -136,6 +141,12 @@ test('installCliShim puts a working 100x command first on PATH and restores it',
     assert.ok(shimDir.startsWith(dir));
     const command = process.platform === 'win32' ? path.join(shimDir, '100x.cmd') : path.join(shimDir, '100x');
     assert.equal(fs.existsSync(command), true);
+    const logsDir = path.join(shimDir, 'cursor-logs');
+    assert.equal(fs.statSync(logsDir).isDirectory(), true);
+    assert.deepEqual(fs.readdirSync(logsDir), [], 'review-verify sees an empty Cursor-log folder');
+    const script = fs.readFileSync(command, 'utf8');
+    assert.ok(script.includes('X100_CURSOR_LOGS'));
+    assert.ok(script.includes(logsDir));
     if (process.platform !== 'win32') {
       const mode = fs.statSync(command).mode;
       assert.equal(mode & 0o100, 0o100); // owner can run the shim
@@ -151,6 +162,47 @@ test('installCliShim puts a working 100x command first on PATH and restores it',
     assert.equal(fs.existsSync(shimDir), false);
     cleanup();
     assert.equal(env.PATH, originalPath);
+  } finally {
+    discard(dir);
+  }
+});
+
+test('installCliShim removes only its own PATH entry and keeps later modifications', () => {
+  const dir = temp();
+  try {
+    const originalPath = process.env.PATH ?? '';
+    const env = { ...process.env, PATH: originalPath };
+    const cleanup = installCliShim({ packageRoot: ROOT, env, tmpRoot: dir });
+    const shimDir = env.PATH.split(path.delimiter)[0];
+    const before = path.join(dir, 'before');
+    const after = path.join(dir, 'after');
+    env.PATH = `${before}${path.delimiter}${env.PATH}${path.delimiter}${after}`;
+    cleanup();
+    assert.equal(env.PATH, `${before}${path.delimiter}${originalPath}${path.delimiter}${after}`);
+    assert.equal(env.PATH.includes(shimDir), false);
+    assert.equal(fs.existsSync(shimDir), false);
+  } finally {
+    discard(dir);
+  }
+});
+
+test('the Windows launcher escapes literal percent signs in paths', () => {
+  const dir = temp();
+  try {
+    const packageRoot = path.join(dir, '100x %root%');
+    fs.mkdirSync(path.join(packageRoot, 'bin'), { recursive: true });
+    fs.writeFileSync(path.join(packageRoot, 'bin', '100x.mjs'), '');
+    const execPath = 'C:\\tools\\node %home%\\node.exe';
+    const env = {};
+    const cleanup = installCliShim({ packageRoot, env, execPath, platform: 'win32', tmpRoot: dir });
+    const shimDir = env.PATH.split(';')[0];
+    const command = fs.readFileSync(path.join(shimDir, '100x.cmd'), 'utf8');
+    const escaped = (value) => value.replaceAll('%', '%%');
+    assert.ok(command.includes(`"${escaped(execPath)}" "${escaped(path.join(packageRoot, 'bin', '100x.mjs'))}" %*`));
+    assert.ok(command.includes(`set "X100_CURSOR_LOGS=${escaped(path.join(shimDir, 'cursor-logs'))}"`));
+    assert.equal(fs.statSync(path.join(shimDir, 'cursor-logs')).isDirectory(), true);
+    cleanup();
+    assert.equal(Object.hasOwn(env, 'PATH'), false);
   } finally {
     discard(dir);
   }
