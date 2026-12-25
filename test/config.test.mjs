@@ -226,6 +226,23 @@ test('the fallback reviewer has its own options and is null until set', () => {
   box.cleanup();
 });
 
+test('a null global review section can still be repaired by config role', () => {
+  const box = sandbox();
+  cli(['init', '--no-git'], { cwd: box.project, env: box.env });
+  fs.mkdirSync(path.join(box.home, '.100x'), { recursive: true });
+  fs.writeFileSync(path.join(box.home, '.100x', 'config.json'), JSON.stringify({ review: null }));
+  const fallback = (args) => cli(['config', 'role', 'fallback', ...args], { cwd: box.project, env: box.env });
+  const before = fallback(['--model', 'claude-opus-5-5', '--provider', 'cursor', '--global']);
+  assert.equal(before.code, 1);
+  assert.match(before.err, /shares the review role's provider, which is not set yet/);
+  const repaired = cli(['config', 'role', 'review', '--provider', 'cursor', '--model', 'muse-wonder-1.0', '--global'], { cwd: box.project, env: box.env });
+  assert.equal(repaired.code, 0, repaired.err);
+  const accepted = fallback(['--model', 'claude-opus-5-5', '--provider', 'cursor', '--global']);
+  assert.equal(accepted.code, 0, accepted.err);
+  assert.equal(json(box, ['config', 'target', 'fallback']).providerInstanceId, 'cursor');
+  box.cleanup();
+});
+
 test('role refuses a missing model, an unknown role, a bad option, both scopes and clearing the reviewer', () => {
   const box = sandbox();
   cli(['init', '--no-git'], { cwd: box.project, env: box.env });
