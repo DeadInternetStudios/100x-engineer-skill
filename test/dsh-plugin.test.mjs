@@ -127,7 +127,10 @@ test('a malformed shipped skill fails loudly instead of disappearing', () => {
 test('installCliShim puts a working 100x command first on PATH and restores it', () => {
   const dir = temp();
   try {
-    const env = { PATH: '/original/path' };
+    // Keep the real environment so Windows can find the interpreter for its
+    // .cmd shim. The test still checks that its own PATH is restored exactly.
+    const originalPath = process.env.PATH ?? '';
+    const env = { ...process.env, PATH: originalPath };
     const cleanup = installCliShim({ packageRoot: ROOT, env, tmpRoot: dir });
     const shimDir = env.PATH.split(path.delimiter)[0];
     assert.ok(shimDir.startsWith(dir));
@@ -139,15 +142,15 @@ test('installCliShim puts a working 100x command first on PATH and restores it',
       assert.equal(mode & 0o077, 0); // no access for anyone else
     }
     const run = process.platform === 'win32'
-      ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${command}" --help`], { env, encoding: 'utf8', windowsVerbatimArguments: true })
+      ? spawnSync('cmd.exe', ['/d', '/s', '/c', `call "${command}" --help`], { env, encoding: 'utf8', windowsVerbatimArguments: true })
       : spawnSync(command, ['--help'], { env, encoding: 'utf8' });
-    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr);
     assert.match(run.stdout, /100x\. One-thread prototype pipeline\./);
     cleanup();
-    assert.equal(env.PATH, '/original/path');
+    assert.equal(env.PATH, originalPath);
     assert.equal(fs.existsSync(shimDir), false);
     cleanup();
-    assert.equal(env.PATH, '/original/path');
+    assert.equal(env.PATH, originalPath);
   } finally {
     discard(dir);
   }
