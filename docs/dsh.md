@@ -39,6 +39,8 @@ dsh plugin --profile desktop remove 100x-engineer-skill
 
 DSH does not expose another app's subagent log format, so `100x review-verify` cannot tell which model DSH actually ran. The bundle isolates the check from local Cursor logs and therefore gets unknown. The review note records the route that was requested and that the app did not verify it. A run should not report a verified model for a DSH child.
 
+A context window lock is not one of the options a DSH subagent route can take. The adapter refuses it rather than launch with a weaker lock. 100x then follows its normal fallback path; when no compatible reviewer is available, the run records itself as unreviewed.
+
 The skill adapter uses DSH's public tools and skill-provider interface as they were in `0.3.0-rc.4`. Those interfaces can change in a later DSH release. The package declares only the `0.3.x` line as supported.
 
 ## For maintainers
