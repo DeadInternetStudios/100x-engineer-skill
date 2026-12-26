@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { cli, sandbox } from './helpers.mjs';
+import { cli, sandbox, write } from './helpers.mjs';
 import { startRow } from '../lib/decisions.mjs';
 import { makeProject, PROJECT_MD, runJson } from './projects.mjs';
 
@@ -570,5 +570,86 @@ test('the closing done row of a run that logged nothing before its finish starts
   const again = finish(box, '--show');
   assert.equal(again.code, 0, again.err);
   assert.match(statusOf(box), /\nRun +FINISHED /);
+  box.cleanup();
+});
+
+// The gate of the must-not-break stage (2026-12-25: a run shot two of its three polish passes and left code no rule covered, and heard of
+// both at the finish, after the judge had come and gone).
+const gate = (box, ...args) => cli(['finish', '--check', '--stage', 'must-not-break', ...args], { cwd: box.project, env: box.env });
+const shots = (box, label) => path.join(box.project, '.100x', 'shots', label);
+const loops = (box, label) => path.join(box.project, '.100x', 'loops', label);
+
+test('the must-not-break stage asks for the pictures of every polish pass before the review', () => {
+  const box = sandbox();
+  makeProject(box);
+  const ready = gate(box);
+  assert.equal(ready.code, 0, ready.err);
+  assert.match(ready.out, /\nready for the review\n$/, 'the last line is the verdict of the stage');
+  assert.doesNotMatch(ready.out, /lineup|judge|moment|pitch/, 'nothing of the stages after it is asked');
+  fs.rmSync(shots(box, 'pass-2'), { recursive: true });
+  const missing = gate(box);
+  assert.equal(missing.code, 1);
+  assert.match(missing.out, /^error polish pass-2 has no pictures\. A project with a screen shoots each pass, `100x shots <url> --label pass-2`\. A project with no screen records why with `100x run set matrixSkipped "<reason>"`\n/m);
+  cli(['run', 'set', 'matrixSkipped', 'a command line tool, nothing to shoot'], { cwd: box.project, env: box.env });
+  const skipped = gate(box);
+  assert.equal(skipped.code, 0, skipped.out);
+  assert.doesNotMatch(skipped.out, /no pictures/, 'a project with no screen says so once and shoots nothing');
+  fs.rmSync(shots(box, 'pass-3'), { recursive: true });
+  fs.rmSync(loops(box, 'pass-3'), { recursive: true });
+  const fewer = gate(box);
+  assert.equal(fewer.code, 1);
+  assert.match(fewer.out, /^error run\.json says 3 polish passes but \.100x holds 2 passes \(pass-1, pass-2\)\. /m);
+  box.cleanup();
+});
+
+test('the stage asks for a property or a waiver for every changed code file, and a waiver ends the question', () => {
+  const box = sandbox();
+  makeProject(box);
+  const git = (...args) => execFileSync('git', args, { cwd: box.project, env: box.env, encoding: 'utf8' });
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  write(path.join(box.project, 'src', 'rules.mjs'), 'export const fee = (cents) => Math.floor(cents * 0.03);\n');
+  const uncovered = gate(box);
+  assert.equal(uncovered.code, 1);
+  assert.match(uncovered.out, /^error verify\. 1 changed code file has no rule and no waiver in the project: src\/rules\.mjs\. 100x verify gaps says what to do\n/m, 'an error here, where a waiver is one command away, and a warning at the finish');
+  assert.equal(cli(['verify', 'waive', 'src/rules.mjs', '--why', 'copy and layout, nothing to state'], { cwd: box.project, env: box.env }).code, 0);
+  const waived = gate(box);
+  assert.equal(waived.code, 0, waived.out);
+  assert.match(waived.out, /warn {2}verify\. 1 code file is waived, so no property was written for it: src\/rules\.mjs/, 'the waiver shows, so the report can say so');
+  box.cleanup();
+});
+
+test('the stage takes a mockup as it is and refuses any other stage name or a --stage without --check', () => {
+  const box = sandbox();
+  makeProject(box, { run: MOCKUP, matrix: {}, checkFiles: {}, loops: false });
+  assert.equal(gate(box).code, 0);
+  const other = cli(['finish', '--check', '--stage', 'review'], { cwd: box.project, env: box.env });
+  assert.equal(other.code, 1);
+  assert.match(other.err, /--stage takes must-not-break, the stage a --check stops at/);
+  const alone = cli(['finish', '--stage', 'must-not-break'], { cwd: box.project, env: box.env });
+  assert.equal(alone.code, 1);
+  assert.match(alone.err, /--stage names the stage a --check stops at/);
+  const shown = cli(['finish', '--show', '--stage', 'must-not-break'], { cwd: box.project, env: box.env });
+  assert.equal(shown.code, 1);
+  assert.match(shown.err, /--show prints the final message of a finished run again, and takes no other flag/);
+  box.cleanup();
+});
+
+test('a polish tag counts under the name of its run, as in 100x/<run>/polish-1', () => {
+  const box = sandbox();
+  makeProject(box);
+  const git = (...args) => execFileSync('git', args, { cwd: box.project, env: box.env, encoding: 'utf8' });
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  git('add', '-A');
+  git('commit', '-qm', 'the run');
+  const before = finish(box, '--check');
+  assert.match(before.out, /run\.json says 3 polish passes but git has 0 polish tags/, 'no tag, no count');
+  for (const pass of [1, 2, 3]) git('tag', `100x/glow/polish-${pass}`);
+  const after = finish(box, '--check');
+  assert.equal(after.code, 0, after.err + after.out);
+  assert.doesNotMatch(after.out, /polish tags/, 'the last part of the name decides, so two runs in one repository do not trip each other');
   box.cleanup();
 });
