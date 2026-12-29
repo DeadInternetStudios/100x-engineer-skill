@@ -34,8 +34,8 @@ The same checkout can be installed again. The installer reports `unchanged` for 
 
 Each release has one file, `100x-engineer-skill-<version>.tgz`. The commands below verify SHA-256 and install only on a match. Stop if any command fails. Use a new empty directory for the download. No clone is needed.
 
-- Version: `0.2.0`
-- SHA-256: `cac676c7317f21c1a6bfa846460b706181edfcc3fbe3ac9e8b719312a50d8ed1`
+- Version: `0.2.1`
+- SHA-256: `2286ed98e34abe15a410508d62112cd2da23667eb697448a2f5bfcecd7fecbc5`
 
 **Using the Claude marketplace plugin?** Skip the standalone commands below. [Use the CLI-only steps](#cli-only-for-the-claude-marketplace). Check that the release above matches the plugin before you download anything. If it differs, wait for a matching verified release.
 
@@ -44,23 +44,23 @@ Each release has one file, `100x-engineer-skill-<version>.tgz`. The commands bel
 On macOS and Linux:
 
 ```bash
-curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.0/100x-engineer-skill-0.2.0.tgz &&
-echo "cac676c7317f21c1a6bfa846460b706181edfcc3fbe3ac9e8b719312a50d8ed1  100x-engineer-skill-0.2.0.tgz" | shasum -a 256 -c - &&
-npm install -g --ignore-scripts ./100x-engineer-skill-0.2.0.tgz &&
+curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz &&
+echo "2286ed98e34abe15a410508d62112cd2da23667eb697448a2f5bfcecd7fecbc5  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
+npm install -g --ignore-scripts ./100x-engineer-skill-0.2.1.tgz &&
 x100_npm_root="$(npm root -g)" &&
 node "$x100_npm_root/100x-engineer-skill/bin/100x.mjs" install --also claude
 ```
 
-The check prints `100x-engineer-skill-0.2.0.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
+The check prints `100x-engineer-skill-0.2.1.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
 
 On Windows, in PowerShell:
 
 ```powershell
 & {
-  curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.0/100x-engineer-skill-0.2.0.tgz
+  curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz
   if ($LASTEXITCODE -ne 0) { throw 'Download failed. Nothing was installed.' }
-  $x100Archive = '.\100x-engineer-skill-0.2.0.tgz'
-  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'cac676c7317f21c1a6bfa846460b706181edfcc3fbe3ac9e8b719312a50d8ed1') {
+  $x100Archive = '.\100x-engineer-skill-0.2.1.tgz'
+  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne '2286ed98e34abe15a410508d62112cd2da23667eb697448a2f5bfcecd7fecbc5') {
     throw 'The checksum does not match. Nothing was installed.'
   }
   npm install -g --ignore-scripts $x100Archive
@@ -85,23 +85,23 @@ Before starting, compare your plugin version with the [pinned release](#install-
 On macOS and Linux:
 
 ```bash
-curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.0/100x-engineer-skill-0.2.0.tgz &&
-echo "cac676c7317f21c1a6bfa846460b706181edfcc3fbe3ac9e8b719312a50d8ed1  100x-engineer-skill-0.2.0.tgz" | shasum -a 256 -c - &&
-npm install -g --ignore-scripts ./100x-engineer-skill-0.2.0.tgz &&
+curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz &&
+echo "2286ed98e34abe15a410508d62112cd2da23667eb697448a2f5bfcecd7fecbc5  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
+npm install -g --ignore-scripts ./100x-engineer-skill-0.2.1.tgz &&
 x100_npm_root="$(npm root -g)" &&
 node "$x100_npm_root/100x-engineer-skill/bin/100x.mjs" claude version
 ```
 
-The check prints `100x-engineer-skill-0.2.0.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
+The check prints `100x-engineer-skill-0.2.1.tgz: OK`. Each line runs only if the one before it worked, so a wrong checksum stops the chain and nothing is installed. If the check fails, on either system, delete the file and download it again. If it fails a second time, do not run it, and open an issue.
 
 On Windows, in PowerShell:
 
 ```powershell
 & {
-  curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.0/100x-engineer-skill-0.2.0.tgz
+  curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz
   if ($LASTEXITCODE -ne 0) { throw 'Download failed. Nothing was installed.' }
-  $x100Archive = '.\100x-engineer-skill-0.2.0.tgz'
-  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'cac676c7317f21c1a6bfa846460b706181edfcc3fbe3ac9e8b719312a50d8ed1') {
+  $x100Archive = '.\100x-engineer-skill-0.2.1.tgz'
+  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne '2286ed98e34abe15a410508d62112cd2da23667eb697448a2f5bfcecd7fecbc5') {
     throw 'The checksum does not match. Nothing was installed.'
   }
   npm install -g --ignore-scripts $x100Archive
