@@ -75,8 +75,8 @@ test('Example apps follows Let it cook with two static coming-soon pictures', ()
       assert.ok(alt?.includes(label), `${file}: the ${name} alt text says ${label}`);
 
       const svg = read(path.join(path.dirname(file), url));
-      const captions = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(([, text]) => text.replace(/<[^>]*>/g, ''));
-      assert.ok(captions.some((caption) => caption.includes(label)), `${url}: the illustration says ${label}`);
+      const captions = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, caption]) => caption);
+      assert.ok(captions.includes(label), `${url}: the illustration says ${label}`);
       assert.doesNotMatch(svg, /@keyframes|\banimation\s*:|<animate|<a\b/i, `${url}: the illustration is static and has no click target`);
     }
   }

@@ -25,7 +25,8 @@ export const hashFile = (file) => {
 
 export function freshDirectory(directory) {
   fs.mkdirSync(directory, { mode: 0o700 });
-  assert.equal(fs.statSync(directory).mode & 0o077, 0, 'Use a private filesystem with POSIX permissions');
+  const stat = fs.lstatSync(directory);
+  assert.ok(stat.isDirectory() && !(stat.mode & 0o077), 'Use a private directory with POSIX permissions');
   return directory;
 }
 

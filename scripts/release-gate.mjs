@@ -36,9 +36,9 @@ const completed = (entry) => entry?.status === 'completed' && entry.conclusion =
 const account = (user) => user?.login?.toLowerCase();
 const repository = (record) => record?.full_name?.toLowerCase();
 
-function gitHub({ repo, token, apiUrl, fetchImpl }) {
+function gitHub({ repo, token, fetchImpl }) {
   async function get(route) {
-    const response = await fetchImpl(`${apiUrl}/repos/${repo}${route}`, {
+    const response = await fetchImpl(`https://api.github.com/repos/${repo}${route}`, {
       headers: {
         accept: 'application/vnd.github+json',
         authorization: `Bearer ${token}`,
@@ -183,10 +183,10 @@ async function verifyReviews(api, revision, pull) {
   return ownerApproval(api, pull, owners, reviews, requiredCount);
 }
 
-export async function verifyRelease({ repo, ref, sha, event, token, apiUrl = 'https://api.github.com', fetchImpl = fetch }) {
+export async function verifyRelease({ repo, ref, sha, event, token, fetchImpl = fetch }) {
   requireEvidence(event === 'push' && TAG.test(ref) && SHA.test(sha), 'A release requires a pushed v<version> tag with a full commit SHA.');
   requireEvidence(/^[\w.-]+\/[\w.-]+$/.test(repo ?? '') && !!token, 'GitHub repository and read token are required.');
-  const api = gitHub({ repo, token, apiUrl, fetchImpl });
+  const api = gitHub({ repo, token, fetchImpl });
   const [{ revision, tagObject }, main] = await Promise.all([tagTarget(api, ref), api.get('/git/ref/heads/main')]);
   requireEvidence(sha === revision || sha === tagObject, 'The remote release tag no longer matches the workflow event.');
   requireEvidence(main?.ref === 'refs/heads/main' && main.object?.type === 'commit' && main.object.sha === revision,
@@ -204,10 +204,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       sha: process.env.GITHUB_SHA,
       event: process.env.GITHUB_EVENT_NAME,
       token: process.env.GITHUB_TOKEN,
-      apiUrl: process.env.GITHUB_API_URL,
     });
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `revision=${result.revision}\ntag-object=${result.tagObject}\n`);
-    console.log(`Release revision ${result.revision} passed CI run ${result.run} and pull request #${result.pull} reviews from CodeRabbit and ${result.approved.join(', ')}.`);
+    console.log(`Release revision ${result.revision} passed CI run ${result.run} and pull request #${result.pull} reviews from CodeRabbit and ${plain(result.approved.join(', '))}.`);
   } catch (error) {
     console.error(`Release gate failed. ${plain(error.message)}`);
     process.exitCode = 1;

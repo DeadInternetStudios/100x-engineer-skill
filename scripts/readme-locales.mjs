@@ -259,10 +259,18 @@ export function build(check) {
   return changed;
 }
 
+function artworkSourceLabel(label) {
+  const emphasis = label.match(/^<tspan\b[^>]+>([^<]+)<\/tspan>([^<]*)$/);
+  const text = emphasis ? emphasis[1] + emphasis[2] : label;
+  return text.replace(/&(amp|quot);/g, (_, entity) => entity === 'amp' ? '&' : '"')
+    .replace(' · src/cart.mjs', '').replace(/^\[(.*)\]$/, '$1');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--source')) {
     // The words on the cards, by the key they have under "artwork" in a locale file.
-    const artwork = Object.fromEntries([...templates.keys()].flatMap(file => slots(file).map(([label, key]) => [key, label.split(/<[^>]+>/).join('').replaceAll('&amp;', '&').replaceAll('&quot;', '"').replace(' · src/cart.mjs', '').replace(/^\[(.*)\]$/, '$1')])));
+    const artwork = Object.fromEntries([...templates.keys()].flatMap(file =>
+      slots(file).map(([label, key]) => [key, artworkSourceLabel(label)])));
     console.log(JSON.stringify({source:revision, text:source, artwork, descriptions}, null, 2));
   } else {
     const check = process.argv.includes('--check');

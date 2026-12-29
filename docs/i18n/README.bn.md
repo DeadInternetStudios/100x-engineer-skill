@@ -5,7 +5,7 @@
     <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="../img/readme/bn/100x.lg.still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="../img/readme/bn/100x.sm.still.svg">
     <source media="(min-width: 760px)" srcset="../img/readme/bn/100x.lg.svg">
-    <img src="../img/readme/bn/100x.sm.svg" width="840" alt="100x Engineer Skill · যা শুরু করেছেন, তা শেষ করুন · Cursor/SpaceXSI-তে 18 মাসের গবেষণা ও উন্নয়ন · রাতে শহরের রাস্তায় আলোকিত সেলুন ও Guy Fawkes-এর মুখোশ">
+    <img src="../img/readme/bn/100x.sm.svg" width="840" alt="100x Engineer Skill · শুরু করা কাজ শেষ করুন · Cursor/SpaceXSI-তে 18 মাসের গবেষণা ও উন্নয়ন · রাতে শহরের রাস্তায় আলোকিত সেলুন ও Guy Fawkes-এর মুখোশ">
   </picture>
 </p>
 

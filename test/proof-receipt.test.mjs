@@ -298,9 +298,15 @@ test('a failing try that edits files cannot show the old bug', (t) => {
 });
 
 test('a command that exits zero after the Git index breaks must be retried', (t) => {
-  const { box, at, proof, fix } = repo();
+  const { box, at, proof, run, fix } = repo();
   t.after(box.cleanup);
-  const index = fs.readFileSync(at('.git/index'));
+  // Keep the same cached stat data after the same-size edit, regardless of timestamp resolution.
+  run('config', 'core.checkStat', 'minimal');
+  run('config', 'core.trustctime', 'false');
+  const cartTime = Math.floor(fs.statSync(at('cart.mjs')).mtimeMs / 1000);
+  const indexFile = at('.git/index');
+  fs.utimesSync(indexFile, cartTime, cartTime);
+  const index = fs.readFileSync(indexFile);
   const helper = path.join(box.dir, 'break-index.mjs');
   fs.writeFileSync(helper, `import fs from 'node:fs';
 const once = new URL('./once', import.meta.url);
@@ -312,7 +318,8 @@ if (!fs.existsSync(once)) {
   proof('start', 'fix', 'discount');
   tried(proof, '--before');
   fix();
-  tried(proof);
+  fs.utimesSync(at('cart.mjs'), cartTime, cartTime);
+  assert.equal(tried(proof).code, 0);
   const result = proof('try', 'use the fixed cart', '--run', CART + ' && node "' + helper + '"');
   assert.equal(result.code, 1, result.out + result.err);
   assert.match(result.out, /Git comparison unavailable[\s\S]*100x proof again/);
@@ -321,7 +328,8 @@ if (!fs.existsSync(once)) {
   const recorded = JSON.parse(fs.readFileSync(path.join(dir, 'proof.json'), 'utf8')).tries.at(-1);
   assert.equal(recorded.passed, false);
   assert.match(fs.readFileSync(path.join(dir, recorded.output), 'utf8'), /total 15\n[\s\S]*\[exit 0\]/);
-  fs.writeFileSync(at('.git/index'), index);
+  fs.writeFileSync(indexFile, index);
+  fs.utimesSync(indexFile, cartTime + 1, cartTime + 1);
   const done = proof('done', '--not-checked', 'nothing');
   refuses(done, /Git comparison unavailable for "use the fixed cart"[\s\S]*100x proof again/);
   assert.doesNotMatch(done.err, /files changed/i);

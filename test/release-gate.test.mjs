@@ -72,7 +72,7 @@ function fixture() {
   const calls = [];
   async function fetchImpl(url) {
     const request = new URL(url);
-    assert.equal(request.origin, 'https://api.github.test');
+    assert.equal(request.origin, 'https://api.github.com');
     assert.match(request.pathname, new RegExp(`^/repos/${REPO}/`));
     const route = request.pathname.slice(`/repos/${REPO}`.length);
     calls.push(route);
@@ -87,7 +87,7 @@ function fixture() {
     if (!response) return { ok: false, status: 404 };
     return { ok: true, json: async () => typeof response === 'function' ? response(request.searchParams) : response };
   }
-  const verify = (fields = {}) => verifyRelease({ repo: REPO, sha: SHA, ref: REF, event: 'push', token: 'fixture', apiUrl: 'https://api.github.test', fetchImpl, ...fields });
+  const verify = (fields = {}) => verifyRelease({ repo: REPO, sha: SHA, ref: REF, event: 'push', token: 'fixture', fetchImpl, ...fields });
   return { responses, calls, pull, run, jobs, check, review, verify };
 }
 

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { SPONSOR } from '../scripts/readme-banners.mjs';
+import { BENCHMARK_NOTICE } from '../scripts/trust-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
 const EMAIL = 'numbers@deadinternet.com';
@@ -34,6 +35,7 @@ test('one responsive sponsor banner follows the opening actions and links to the
     const sponsorHeading = locale?.text.sponsors ?? '## Sponsors wanted';
     const quickStart = locale?.text.start ?? '## Quick start';
     const cook = locale?.text.cookHead ?? '## Let it cook';
+    const benchmarkNotice = locale?.text.benchmarkNotice ?? BENCHMARK_NOTICE;
 
     const urls = [...readme.matchAll(/(?:srcset|src)="([^"]+\/sponsor\.(?:lg|sm)\.svg)"/g)].map(([, url]) => url);
     assert.deepEqual(urls, [wide, narrow], `${file}: one desktop banner and one fallback`);
@@ -62,7 +64,9 @@ test('one responsive sponsor banner follows the opening actions and links to the
     const nav = [...readme.matchAll(/^.+$/gm)].find(([line]) =>
       line.includes(`](#${slug(cook)})`) && line.includes(`](#${slug(quickStart)})`));
     assert.ok(nav, `${file}: opening actions are present`);
-    assert.match(readme.slice(nav.index + nav[0].length, link.index), /^\s*(?:<p\b[^>]*>\s*)?$/, `${file}: the banner is directly after the actions`);
+    const [notice, ...afterNotice] = readme.slice(nav.index + nav[0].length, link.index).trimStart().split('\n');
+    assert.equal(notice, benchmarkNotice, `${file}: the benchmark notice follows the actions`);
+    assert.match(afterNotice.join('\n'), /^\s*(?:<p\b[^>]*>\s*)?$/, `${file}: the banner follows the benchmark notice`);
     const opening = readme.indexOf('<div align="center">');
     const title = readme.indexOf('\n# 100x ENGINEER SKILL\n');
     const setup = readme.indexOf('`$100x-setup`');
@@ -76,8 +80,7 @@ test('one responsive sponsor banner follows the opening actions and links to the
 
     for (const url of urls) {
       const svg = read(path.join(path.dirname(file), url));
-      const labels = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)]
-        .map(([, text]) => text.replace(/<[^>]*>/g, '')).join(' ');
+      const labels = [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text);
       assert.ok(labels.includes(label) && labels.includes(placeholder), `${url}: both sponsor labels are visible`);
       assert.doesNotMatch(svg, /@keyframes|\banimation\s*:|<animate/i, `${url}: the banner is static`);
     }

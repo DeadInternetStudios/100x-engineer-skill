@@ -14,9 +14,9 @@ const pages = ['README.md', ...fs.readdirSync(path.join(ROOT, 'docs/i18n'))
 // mask in every README crop, including translated and reduced-motion cards.
 const shopSign = svg => svg.match(/<g id="shop-sign">[\s\S]*?<\/g><\/g><\/g>/)?.[0];
 const reviewedSign = shopSign(read('docs/img/share/100x-1280x640.svg'));
-assert.ok(reviewedSign, 'Missing shop sign in the reviewed share card');
 
 test('every page selects a static storefront before the moving variant at both widths', () => {
+  assert.ok(reviewedSign, 'Missing shop sign in the reviewed share card');
   assert.equal(pages.length, 20);
   for (const page of pages) {
     const header = read(page).match(/<picture>([\s\S]+?)<\/picture>/)?.[1];

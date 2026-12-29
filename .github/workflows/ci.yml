@@ -67,7 +67,7 @@ jobs:
       - run: npm run lint
       # Keep the five fast jobs independent of browsers. Check the README and
       # sharing artwork once on the runner that installs development tools.
-      - run: node node_modules/playwright/cli.js install chromium --only-shell
+      - run: ./node_modules/.bin/playwright install chromium --only-shell
       - run: node --test test/visual/readme.mjs test/visual/cards.mjs test/visual/lettering.mjs
 
   # Text of the skills against a short list of findings that scanners have reported before. A guard, not a scanner.

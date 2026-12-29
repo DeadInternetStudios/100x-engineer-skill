@@ -375,6 +375,20 @@ test('archive and tree inspection refuse unexpected material, corruption, altere
   assert.throws(() => scanTree(project, method), /Review and commit/);
 });
 
+test('archive inspection rejects a symbolic link before reading its target', (t) => {
+  const { dir } = workspace(t);
+  const target = path.join(dir, 'archive');
+  const alias = path.join(dir, '100x-engineer-skill-0.0.0.tgz');
+  fs.writeFileSync(target, 'fixture');
+  try {
+    fs.symlinkSync(target, alias);
+  } catch (error) {
+    if (process.platform === 'win32' && ['EPERM', 'EACCES'].includes(error.code)) return t.skip('Windows runner cannot create symbolic links');
+    throw error;
+  }
+  assert.throws(() => auditArchive(alias, method), /Expected a regular npm archive/);
+});
+
 function setDraft(kit, session, scratch, attempt = 1) {
   const record = synthetic(session, kit, attempt);
   const run = record.run;
@@ -460,7 +474,7 @@ test('separate read-only approvals bind measurements, evidence and clearances wi
   const rel = clearance(kit, record.run);
   const cleared = readJson(path.join(dest, rel));
   cleared.owner = owner;
-  Object.assign(cleared.publication, { approvedForSummary: true, publicStop: 'Example stop', publicFirstFailure: 'Sanitized observation', exclusions: 'All raw files' });
+  Object.assign(cleared.publication, { approvedForSummary: true, publicStop: 'Example stop', publicFirstFailure: '- Observation with *markers*', exclusions: 'All raw files' });
   fs.writeFileSync(path.join(dest, rel), json(cleared));
   clearance(kit, record.run, true);
   assert.throws(() => clearance(kit, record.run, true), /EEXIST/);
@@ -471,7 +485,7 @@ test('separate read-only approvals bind measurements, evidence and clearances wi
   const files = Object.keys(inventory(out)).sort();
   assert.deepEqual(files, ['README-block.md', 'docs/comparison.md', 'docs/examples/benchmark-7-apps/01-P-1.md', methodPath].sort());
   const report = read(path.join(out, 'docs/comparison.md'));
-  assert.match(report, /Sanitized observation/);
+  assert.ok(report.includes('\\- Observation with \\*markers\\*'));
   assert.doesNotMatch(report, /private approval evidence|private raw observation|private note/);
   assert.equal(report.split('\n').filter((s) => /^\| 0\d-[PKC] \|/.test(s)).length, 18);
   const approvals = forPublication(kit, recordsOf(kit));

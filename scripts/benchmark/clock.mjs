@@ -81,7 +81,7 @@ function summarize(events, now = new Date()) {
     if (!Object.hasOwn(transitions[event], state)) {
       throw new Error(`Cannot ${event} a clock in state ${state}.`);
     }
-    const atMs = typeof at === 'string' ? Date.parse(at) : NaN;
+    const atMs = typeof at === 'string' ? Date.parse(at) : Number.NaN;
     if (!Number.isFinite(atMs) || new Date(atMs).toISOString() !== at) {
       throw new Error(`Invalid timestamp on clock log line ${line}.`);
     }
@@ -110,7 +110,7 @@ function summarize(events, now = new Date()) {
     state = transitions[event][state];
   }
 
-  const endMs = stoppedAt ? lastMs : (now instanceof Date ? now.getTime() : NaN);
+  const endMs = stoppedAt ? lastMs : (now instanceof Date ? now.getTime() : Number.NaN);
   if (!Number.isFinite(endMs) || endMs < lastMs) {
     throw new Error('The current time is invalid or precedes the last clock event.');
   }

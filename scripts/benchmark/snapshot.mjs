@@ -10,6 +10,7 @@ const statOptions = { bigint: true };
 const noFollow = constants.O_NOFOLLOW ?? 0;
 const readFlags = constants.O_RDONLY | noFollow | (constants.O_NONBLOCK ?? 0);
 const writeFlags = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | noFollow;
+const byName = (a, b) => a < b ? -1 : Number(a !== b);
 const directoryExclusions = new Map([
   ...['.100x', '.codex', '.agent-state', '.dsh'].map((name) => [name, 'agent-state']),
   ...['node_modules', 'bower_components', '.venv', 'venv'].map((name) => [name, 'dependencies']),
@@ -75,7 +76,7 @@ function filesystemNames(directory) {
     return name;
   });
   assertDirectory(directory);
-  return names.sort();
+  return names.sort(byName);
 }
 
 function childEntry(parent, name) {
@@ -121,7 +122,7 @@ function sensitiveName(name) {
   const lower = name.toLowerCase();
   return (/^\.env(?:\.|$)/.test(lower) && !/\.(?:example|sample|template)$/.test(lower)) ||
     ['.netrc', '.npmrc', '.pypirc', '.git-credentials', 'id_rsa', 'id_ed25519', 'id_ecdsa'].includes(lower) ||
-    /(?:credentials|secrets)(?:\.|$)|\.(?:pem|key|p12|pfx|keystore)$/.test(lower);
+    /(?:credentials|secrets)(?:\.|$)/.test(lower) || /\.(?:pem|key|p12|pfx|keystore)$/.test(lower);
 }
 
 function scanProject(root) {
@@ -374,15 +375,15 @@ function gitStatus(state, files, excluded) {
   return {
     ...metadata,
     basis: 'raw-worktree-versus-index',
-    modified: modified.sort(),
-    deleted: deleted.sort(),
+    modified: modified.sort(byName),
+    deleted: deleted.sort(byName),
     untracked: files.filter(({ path }) => !tracked.has(path)).map(({ path }) => path),
-    unmerged: [...unmerged].sort(),
+    unmerged: [...unmerged].sort(byName),
   };
 }
 
 function fileOrder(a, b) {
-  return a.path < b.path ? -1 : Number(a.path !== b.path);
+  return byName(a.path, b.path);
 }
 
 function snapshotId(files) {

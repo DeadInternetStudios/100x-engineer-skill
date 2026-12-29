@@ -14,7 +14,7 @@ const colors = [
   '10112e 1b183c 2f214a 493057 663355 8d4258 9f2b46 c3263e f54147 ff7454',
   'ff9c58 ffb960 ffe385 0e2043 14325b 125587 157ca0 26b2ba 53dde5 96fbfa',
   'd6ffff 345887 8b797a ba644a d1875b 236679 2a928e cdcbd4 ffe9cf 482047',
-].join(' ').split(' ').map(c => parseInt(c, 16));
+].join(' ').split(' ').map(c => Number.parseInt(c, 16));
 registerPalette('cape', buildPalette({ colors }));
 const stack = layerStack({ planes: [{ name: 'mid', z: .76 }, { name: 'far', z: .94 }], near: 1,
   haze: { color: [.046, .044, .24], near: [.008, .016, .055], to: .13 } });

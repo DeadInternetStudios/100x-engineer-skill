@@ -155,7 +155,7 @@ test('init and init --fresh leave missing run.json as a clean validation error',
     const before = snapshot(box);
     for (const out of checks(box, { status: 1 })) {
       assert.match(out, /^error \.100x\/run\.json does not exist\. Create it with .*100x run set title/m);
-      assert.doesNotMatch(out, /^ready |TypeError|at checkStage/m);
+      assert.doesNotMatch(out, /(?:^ready )|TypeError|at checkStage/m);
       assert.deepEqual(snapshot(box), before);
     }
     if (!flags.length) cli(box, ['run', 'set', 'title', 'test']);

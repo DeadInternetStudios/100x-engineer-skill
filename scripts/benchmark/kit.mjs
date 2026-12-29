@@ -48,10 +48,10 @@ function writeTemplates(dir, method, identity, fixtures) {
 export function createKit(archive, destination, checkout = root) {
   const method = parseMethod(read(path.join(checkout, methodPath)));
   const source = scanTree(checkout, method);
-  const pack = auditArchive(archive, method);
+  const { packed, ...pack } = auditArchive(archive, method);
   assert.match(pack.version, /^\d+\.\d+\.\d+$/, 'Use the tested stable candidate');
   assert.match(source.revision, /^[a-f0-9]{40,64}$/);
-  const expected = packageFiles(checkout).map((file) => file.split(path.sep).join('/')).sort();
+  const expected = packageFiles(checkout).map((file) => file.split(path.sep).join('/')).sort((a, b) => a < b ? -1 : Number(a !== b));
   assert.deepEqual(pack.files.map((file) => file.path), expected, 'Packed paths differ from the checkout package inventory');
   for (const file of pack.files) {
     const target = fromRoot(checkout, file.path);
@@ -59,8 +59,6 @@ export function createKit(archive, destination, checkout = root) {
     const mode = fs.statSync(target).mode & 0o111 ? 0o755 : 0o644;
     assert.equal(file.mode, mode, 'Normalize the packed mode for ' + file.path);
   }
-  const bytes = fs.readFileSync(archive);
-  assert.equal(sha(bytes), pack.sha256, 'Archive changed during inspection');
   const identity = {
     name: pack.name, version: pack.version, sha256: pack.sha256, revision: source.revision,
     protocol: sha(method.text), source: 'Local npm pack candidate from the reviewed checkout',
@@ -68,7 +66,7 @@ export function createKit(archive, destination, checkout = root) {
   };
   const dir = newKitDirectory(destination);
   put(dir, 'method.md', method.text);
-  put(dir, 'release/' + pack.name, bytes);
+  put(dir, 'release/' + pack.name, packed);
   put(dir, 'release/' + pack.name + '.sha256', pack.sha256 + '  ' + pack.name + '\n');
   put(dir, 'release/package-files.json', json(pack.files));
   put(dir, 'release/overlap.json', json({

@@ -1,9 +1,9 @@
 // Read ordinary npm pack archives in memory. Never unpack or execute anything from a candidate.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { git } from '../../lib/git.mjs';
 import { sha } from './files.mjs';
 
 export const methodPath = 'docs/examples/benchmark-7-apps.md';
@@ -12,6 +12,7 @@ const privatePath = (file) => file.startsWith('scripts/benchmark/') || file === 
 const product = /^(?:bin|lib|skills|vendor|evals|dsh)\//;
 const other = ['package.json', 'LICENSE', 'NOTICE.md', 'README.md', 'docs/upstream.md', 'scripts/install.sh'];
 const normalize = (s) => s.toLowerCase().replace(/[\W_]+/g, ' ').trim();
+const MAX_ARCHIVE_BYTES = 128 * 1024 * 1024;
 
 function probeStrings(method) {
   return [
@@ -38,11 +39,15 @@ function inspectText(report, file, bytes, probes) {
 }
 
 export function scanTree(root, method) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trimEnd();
-  assert.equal(git('status', '--porcelain', '--untracked-files=normal'), '', 'Review and commit the source before freezing');
-  const report = { revision: git('rev-parse', 'HEAD'), inspected: 0, related: [], exact: [] };
+  const query = (...args) => {
+    const result = git(root, args, { trim: false });
+    assert.notEqual(result, null, 'Could not inspect the reviewed Git checkout');
+    return result.trimEnd();
+  };
+  assert.equal(query('status', '--porcelain', '--untracked-files=normal'), '', 'Review and commit the source before freezing');
+  const report = { revision: query('rev-parse', 'HEAD'), inspected: 0, related: [], exact: [] };
   const needles = probeStrings(method);
-  for (const file of git('ls-files', '-z').split('\0').filter(Boolean)) {
+  for (const file of query('ls-files', '-z').split('\0').filter(Boolean)) {
     if (privatePath(file)) continue;
     const target = path.join(root, file);
     if (!fs.lstatSync(target).isFile()) continue;
@@ -53,9 +58,35 @@ export function scanTree(root, method) {
   return report;
 }
 
+function readArchive(archive) {
+  const expected = fs.lstatSync(archive, { bigint: true });
+  assert.ok(expected.isFile() && expected.size <= BigInt(MAX_ARCHIVE_BYTES), 'Expected a regular npm archive no larger than 128 MiB');
+  const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+  const descriptor = fs.openSync(archive, flags);
+  try {
+    const stat = fs.fstatSync(descriptor, { bigint: true });
+    assert.ok(stat.isFile() && stat.dev === expected.dev && stat.ino === expected.ino && stat.size === expected.size,
+      'Archive changed during inspection');
+    const size = Number(stat.size);
+    const buffer = Buffer.alloc(size + 1);
+    let length = 0;
+    while (length < buffer.length) {
+      const read = fs.readSync(descriptor, buffer, length, buffer.length - length, null);
+      if (!read) break;
+      length += read;
+    }
+    assert.equal(length, size, 'Archive changed during inspection');
+    return buffer.subarray(0, length);
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
 export function auditArchive(archive, method) {
-  const packed = fs.readFileSync(archive);
-  const bytes = gunzipSync(packed, { maxOutputLength: 128 * 1024 * 1024 });
+  const name = path.basename(archive);
+  assert.match(name, /^100x-engineer-skill-[\w.+-]+\.tgz$/, 'Use the versioned npm pack archive');
+  const packed = readArchive(archive);
+  const bytes = gunzipSync(packed, { maxOutputLength: MAX_ARCHIVE_BYTES });
   const files = [];
   const paths = new Set();
   const report = { related: [], exact: [] };
@@ -68,7 +99,7 @@ export function auditArchive(archive, method) {
     const octal = (at, size) => {
       const field = read(at, size);
       assert.match(field, /^[0-7]+$/, 'Bad tar entry');
-      return parseInt(field, 8);
+      return Number.parseInt(field, 8);
     };
     const sum = header.reduce((n, byte, i) => n + (i >= 148 && i < 156 ? 32 : byte), 0);
     assert.equal(sum, octal(148, 8), 'Corrupt tar header');
@@ -92,9 +123,9 @@ export function auditArchive(archive, method) {
   }
   assert.ok(offset + 1024 <= bytes.length && !bytes.subarray(offset).some(Boolean), 'Unexpected trailing data');
   assert.equal(pkg?.name, '100x-engineer-skill');
-  assert.equal(path.basename(archive), pkg.name + '-' + pkg.version + '.tgz');
+  assert.equal(name, pkg.name + '-' + pkg.version + '.tgz');
   for (const file of ['bin/100x.mjs', 'skills/100x/SKILL.md', 'skills/100x-setup/SKILL.md', 'skills/100x-cook/SKILL.md']) assert.ok(paths.has(file.toLowerCase()), 'Missing ' + file);
   assert.deepEqual(report.exact, [], 'A scored brief or probe occurs in the package');
   files.sort((a, b) => a.path < b.path ? -1 : Number(a.path !== b.path));
-  return { name: path.basename(archive), version: pkg.version, sha256: sha(packed), files, ...report };
+  return { name, version: pkg.version, sha256: sha(packed), files, packed, ...report };
 }

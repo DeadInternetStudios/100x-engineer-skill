@@ -136,14 +136,16 @@ export const REPORT_LINKS = [
   'https://www.skills.sh/deadinternetstudios/100x-engineer-skill/100x/security/socket',
 ];
 
+export const BENCHMARK_NOTICE = '**Benchmark 1 coming this week**';
+
 export function studioHolds(text, checks) {
   const title = '<div align="center">\n\n# 100x ENGINEER SKILL\n\n';
   const [cover, rest, extra] = text.split(title);
   if (!rest || extra !== undefined || !/^<!--[^>]+-->\n\n<p align="center">\s*<picture>\s*(?:<source [^>]+>\s*)*<img [^>]+>\s*<\/picture>\s*<\/p>\n\n$/.test(cover)) return false;
   // Keep the sponsor sign separate from the award and the three live rows.
-  const [hook, story, purpose, claim, setup, nav, sponsor, top, ...body] = rest.split('\n\n');
-  if (!top || !/^\*\*[^*<>]+\*\*$/.test(hook)) return false;
-  const opening = [hook, story, purpose, claim, setup, nav].join('\n\n');
+  const [hook, story, purpose, claim, setup, nav, notice, sponsor, top, ...body] = rest.split('\n\n');
+  if (!top || !/^\*\*[^*<>]+\*\*$/.test(hook) || notice !== BENCHMARK_NOTICE) return false;
+  const opening = [hook, story, purpose, claim, setup, nav, notice].join('\n\n');
   if (/[<>]/.test(opening.replaceAll('<br>', '')) ||
       !/^[^<>]+<br>[^<>]+$/.test(purpose) || setup.split('<br>').length !== 4 ||
       !claim.includes('](docs/examples/fix-receipt.md#historical-receipt)') ||

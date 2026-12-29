@@ -24,7 +24,7 @@ const OPEN = /(?:^|\s)open(?:\s|=|$)/i;
 const withoutTags = (markdown) => markdown.replace(/<[^>\n]+>/g, blank);
 const LINKS = /!?\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const FULL_STOP = /[.。．｡।۔][\p{Pe}\p{Pf}"']*$/u;
-const plainLabel = (label) => label.replace(LINKS, '$1').replace(/<[^>]+>|&nbsp;|[*_`]/g, '').trim();
+const plainLabel = (label) => withoutTags(label.replace(LINKS, '$1')).replaceAll('&nbsp;', ' ').replace(/[*_`]/g, '').trim();
 const OS_NAME = /\b(?:mac(?:\s*os(?:\s*x)?)?|windows|linux|ubuntu|unix|darwin|freebsd|chromeos|android|ios|wsl)\b|\boperating systems?\b|윈도우|리눅스|ウィンドウズ|リナックス|ويندوز|لينكس|विंडोज़?|लिनक्स|উইন্ডোজ|লিনাক্স|วินโดวส์|ลินุกซ์|Линукс|Винд(?:оус|овс)|視窗系統|视窗系统|操作系統|操作系统/iu;
 
 // The exercise asks people to work in a disposable copy. Match that instruction in its own language.

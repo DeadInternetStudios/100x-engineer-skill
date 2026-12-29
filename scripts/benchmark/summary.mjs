@@ -89,9 +89,9 @@ const tokens = (r) => value(r.tokens.total) + ' (' + r.tokens.coverage + ')';
 // Free text enters a public copy only from dedicated, owner-reviewed fields. Do not copy raw records or evidence.
 function clean(text) {
   assert.ok(typeof text === 'string' && text.trim() && text.length <= 500, 'Supply a concise reviewed public description');
-  assert.ok(!/(?:^|\s)(?:\.{0,2}\/|~\/)|(?:\w+\.)+(?:com|org|net|io|dev|app)\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b[A-Z0-9._%+-]+@|:\/\/|&#/iu.test(text), 'Remove links, addresses and paths from reviewed text');
-  assert.ok(!/[\p{C}<>`|[\]\\@]|(?:https?:|file:|\/(?:Users|home|var|etc|tmp)\/|[a-z]:\/|\.\.\/)|(?:sk-|gh[pousr]_|github_pat_|Bearer\s|BEGIN [A-Z ]*KEY|password\s*=|secret\s*=)/iu.test(text), 'Withhold private or active material');
-  return text.replace(/([*_~])/g, '\\$1').replace(/^([#>+-])/, '\\$1');
+  assert.ok(!/(?:^|\s)(?:\.{0,2}\/|~\/)|\b\w+\.(?:com|org|net|io|dev|app)\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|@|:\/\/|&#/iu.test(text), 'Remove links, addresses and paths from reviewed text');
+  assert.ok(!/[\p{C}<>`|[\]\\]|(?:https?:|file:|\/(?:Users|home|var|etc|tmp)\/|[a-z]:\/|\.\.\/)|(?:sk-|gh[pousr]_|github_pat_|Bearer\s|BEGIN [A-Z ]*KEY|password\s*=|secret\s*=)/iu.test(text), 'Withhold private or active material');
+  return text.replace(/(?:[\\*_~]|^[#+-])/g, '\\$&');
 }
 
 function publicationRow(record, digest) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { ANCHOR, AUDITS, BADGES, BADGES_RAW, COPIES, OPENSSF_PROJECT, REPORT_PAGES, REPORTS, RETIRED_BADGES, ROWS, SLUG, SONAR_KEY, STUDIO_ROWS, REPORT_LINKS, TRENDSHIFT, studioHolds, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
+import { ANCHOR, AUDITS, BADGES, BADGES_RAW, BENCHMARK_NOTICE, COPIES, OPENSSF_PROJECT, REPORT_PAGES, REPORTS, RETIRED_BADGES, ROWS, SLUG, SONAR_KEY, STUDIO_ROWS, REPORT_LINKS, TRENDSHIFT, studioHolds, holds, rowOf, withBadges } from '../scripts/trust-badges.mjs';
 import { ROOT } from './helpers.mjs';
 
 const CI = `${ANCHOR}https://github.com/${SLUG}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/${SLUG}/actions/workflows/ci.yml)`;
@@ -40,6 +40,8 @@ test('two buttons and two rows after the first actions preserve the reports and 
     assert.equal(studioHolds(duplicate, reports), false, 'extra break at ' + index);
   }
   assert.equal(studioHolds(text.replace('1100px', '720px'), reports), false);
+  assert.equal(studioHolds(text.replace(`${BENCHMARK_NOTICE}\n\n`, ''), reports), false, 'missing benchmark notice');
+  assert.equal(studioHolds(text.replace(BENCHMARK_NOTICE, '**Benchmark 2 coming this week**'), reports), false, 'changed benchmark notice');
   assert.equal(studioHolds(text.replace('#sponsors-wanted', '#quick-start'), reports), false);
   assert.equal(studioHolds(text.replace('sponsor.lg.svg', 'sponsor.sm.svg'), reports), false);
   assert.equal(studioHolds(text.replace('sponsor.sm.svg', 'sponsor.lg.svg'), reports), false);

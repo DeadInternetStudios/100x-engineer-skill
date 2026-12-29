@@ -65,7 +65,9 @@ export function inspectEnvironment({ project, home, env, prefix, manifest, syste
     entries(path.join(git, 'hooks')).every((name) => name.endsWith('.sample')), 'fresh empty repository');
   const cfg = path.join(git, 'config');
   const gitText = get(cfg)?.isFile() ? fs.readFileSync(cfg, 'utf8') : '';
-  test(/^\s*name\s*=\s*Example Operator\s*$/mi.test(gitText) && /^\s*email\s*=\s*operator@example\.invalid\s*$/mi.test(gitText) &&
+  const configLines = gitText.split('\n').map((line) => line.trim());
+  test(configLines.some((line) => /^name\s*=\s*Example Operator$/i.test(line)) &&
+    configLines.some((line) => /^email\s*=\s*operator@example\.invalid$/i.test(line)) &&
     !/hooksPath|fsmonitor|include|remote |insteadOf|credential|filter /i.test(gitText), 'synthetic local Git identity and ordinary config');
   for (let dir = folder; ; dir = path.dirname(dir)) {
     if (dir !== base) test(![...extra, '.claude', '.agents', '.100x', 'node_modules', ...(dir === folder ? [] : ['.git'])].some((name) => has(path.join(dir, name))), 'ancestor instructions or tools');
@@ -102,7 +104,7 @@ export function inspectEnvironment({ project, home, env, prefix, manifest, syste
     const names = manifest.flatMap(({ path: file }) => file.match(/^skills\/([^/]+)\/SKILL\.md$/)?.slice(1) ?? []).sort();
     test(names.length === 14 && ['100x', '100x-setup', '100x-cook'].every((name) => names.includes(name)), 'incomplete manifest');
     for (const dir of folders) {
-      const expected = [...names, 'unslop-text'].sort();
+      const expected = [...names, 'unslop-text'].sort((a, b) => a < b ? -1 : Number(a !== b));
       test(equal(entries(dir), expected) && expected.every((name) => {
         const target = path.join(repo, name === 'unslop-text' ? 'vendor' : 'skills', name);
         return real(path.join(dir, name)) === real(target) && get(path.join(target, 'SKILL.md'))?.isFile();

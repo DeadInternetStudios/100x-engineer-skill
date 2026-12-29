@@ -24,7 +24,7 @@ export function assertReadmeInstallPolicy(text, file, verifiedVersion = VERIFIED
   const markdown = text.replaceAll('\r\n', '\n');
   const installPage = file === 'README.md' ? 'docs/install.md' : '../install.md';
   const target = `${installPage}#install-a-pinned-release`;
-  const prose = markdown.replace(FENCES, '').replace(/<!--[\s\S]*?-->/g, '');
+  const prose = markdown.replace(FENCES, '\n').replace(/<!--[\s\S]*?-->/g, ' ');
   const links = [...prose.matchAll(/(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)/g)].map((match) => match[1]);
   assert.ok(links.includes(target), `${file} links to the pinned release at ${target}`);
   assert.doesNotMatch(markdown, SHA256, `${file} keeps release checksums on ${installPage}`);

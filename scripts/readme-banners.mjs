@@ -131,7 +131,7 @@ async function fitCopy(tab) {
     const copy = document.querySelector('.copy');
     const bounds = copy.getBoundingClientRect();
     const title = copy.querySelector('.title');
-    let size = parseInt(getComputedStyle(title).fontSize, 10);
+    let size = Number.parseInt(getComputedStyle(title).fontSize, 10);
     while (size > 30 && title.scrollWidth > title.clientWidth + 1) title.style.fontSize = `${--size}px`;
     if (title.scrollWidth > title.clientWidth + 1) title.style.whiteSpace = 'normal';
 

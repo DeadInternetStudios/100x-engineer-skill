@@ -161,7 +161,8 @@ function validateGrades(record, method, session) {
     assert.equal(record.grades, null, 'Do not grade a rehearsal, missing cell or invalid attempt');
     return;
   }
-  assert.deepEqual(Object.keys(record.grades ?? {}).sort(), [...checks].sort(), 'Each applicable grade is required');
+  const graded = Object.keys(record.grades ?? {});
+  assert.ok(graded.length === checks.length && graded.every((key) => checks.includes(key)), 'Each applicable grade is required');
   for (const key of checks) {
     const result = record.grades[key];
     if (template[key].grade === 'N/A') {

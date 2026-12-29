@@ -14,7 +14,7 @@ const CORE = ['100x', '100x-setup', '100x-cook'];
 const CLAUDE_CALL = /`\/100x` in Claude Code/;
 const CLAUDE_FIX = /`100x install --also claude`/;
 const npmName = WINDOWS ? 'npm.cmd' : 'npm';
-const npm = [path.dirname(process.execPath), ...(process.env.PATH ?? '').split(path.delimiter)].filter(path.isAbsolute)
+const npm = [path.dirname(process.execPath), ...(process.env.PATH ?? '').split(path.delimiter)].filter((dir) => path.isAbsolute(dir))
   .map((dir) => path.join(dir, npmName)).find((file) => fs.existsSync(file));
 
 function run(file, args, options, status = 0) {

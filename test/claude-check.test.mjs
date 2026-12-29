@@ -44,7 +44,7 @@ function sandbox(t) {
   return { temp, project, home, run, put };
 }
 
-function expect(result, status, message) {
+function assertCheck(result, status, message) {
   assert.equal(result.status, status, result.output);
   assert.match(result.output, message);
   assert.doesNotMatch(result.output, /PRIVATE_|OPAQUE_|HTTP_SECRET/);
@@ -64,10 +64,10 @@ test('fresh checks nested local JSON fields and omits the values from its output
     results: [{ list: ['PRIVATE_ITEM'] }],
   }));
   const ok = await run('fresh', file, '--max-age-hours=.5', '--field', 'meta.collectedAt', '--array', 'results.0.list');
-  expect(ok, 0, /pass {2}not-empty/);
+  assertCheck(ok, 0, /pass {2}not-empty/);
   assert.doesNotMatch(ok.output, /\d{4}-\d{2}-\d{2}/);
   put('snapshot.json', JSON.stringify({ updated_at: Date.now() - 500 }));
-  expect(await run('fresh', './snapshot.json'), 0, /pass {2}fresh/);
+  assertCheck(await run('fresh', './snapshot.json'), 0, /pass {2}fresh/);
   assert.deepEqual(fs.readdirSync(home), []);
 });
 
@@ -96,7 +96,7 @@ test('fresh fails on stale, future, malformed and empty data without echoing inp
     [['fresh', 'future.json', '--field', 'updated_at', '--field', 'PRIVATE_DUPLICATE'], /supported options/],
     [['fresh', 'future.json', '--PRIVATE_UNKNOWN'], /supported options/],
   ];
-  await Promise.all(cases.map(async ([args, message]) => expect(await run(...args), 1, message)));
+  await Promise.all(cases.map(async ([args, message]) => assertCheck(await run(...args), 1, message)));
 });
 
 test('fresh confines reads to visible regular project files and visible own JSON keys', async (t) => {
@@ -123,10 +123,10 @@ test('fresh confines reads to visible regular project files and visible own JSON
   ];
   const fields = ['_PRIVATE_KEY', 'profile.__proto__.updated_at', 'profile.constructor', 'profile.apiKey'];
   const positive = await run('fresh', 'data.json');
-  expect(positive, 0, /pass {2}fresh/);
+  assertCheck(positive, 0, /pass {2}fresh/);
   await Promise.all([
-    ...inputs.map(async (input) => expect(await run('fresh', input), 1, /project|local/)),
-    ...fields.map(async (field) => expect(await run('fresh', 'data.json', '--field', field), 1, /visible, non-sensitive JSON keys/)),
+    ...inputs.map(async (input) => assertCheck(await run('fresh', input), 1, /project|local/)),
+    ...fields.map(async (field) => assertCheck(await run('fresh', 'data.json', '--field', field), 1, /visible, non-sensitive JSON keys/)),
   ]);
   assert.equal(fs.existsSync(marker), false);
 });
@@ -162,7 +162,7 @@ test('fresh and assets make zero requests, including to a local redirect or SVG 
     [['fresh', 'snapshot.json'], 0, /pass {2}fresh/],
     [['assets', 'media'], 0, /pass {2}opens/],
   ];
-  await Promise.all(cases.map(async ([args, status, message]) => expect(await run(...args), status, message)));
+  await Promise.all(cases.map(async ([args, status, message]) => assertCheck(await run(...args), status, message)));
   assert.deepEqual(requests, []);
 });
 
@@ -221,7 +221,7 @@ test('assets check headers, image size, duplicate content, frame dimensions, and
     [['deep'], 1, /up to 32 levels deep/],
     [['valid', '--max-kb', 'Infinity'], 1, /positive number/],
   ];
-  await Promise.all(cases.map(async ([args, status, message]) => expect(await run('assets', ...args), status, message)));
+  await Promise.all(cases.map(async ([args, status, message]) => assertCheck(await run('assets', ...args), status, message)));
 });
 
 test('assets reject linked files or scanned folders without disclosing their names', async (t) => {
@@ -234,5 +234,5 @@ test('assets reject linked files or scanned folders without disclosing their nam
   fs.linkSync(outside, path.join(project, 'media-hard/OPAQUE_HARD.gif'));
   fs.symlinkSync(temp, path.join(project, 'OPAQUE_OUTSIDE_FOLDER'), 'dir');
   const cases = ['media', 'media-hard', 'OPAQUE_OUTSIDE_FOLDER', '..'];
-  await Promise.all(cases.map(async (folder) => expect(await run('assets', folder), 1, /links|visible path/)));
+  await Promise.all(cases.map(async (folder) => assertCheck(await run('assets', folder), 1, /links|visible path/)));
 });
