@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "bridge": "Đọc README tiếng Việt",
   "text": {
     "hook": "**Một sản phẩm hoàn thiện đáng giá hơn 100 bản demo**",
@@ -19,7 +19,7 @@
     "cookIntro": "Đưa cho Cook một ứng dụng đang làm dở hoặc một ý tưởng mới. Cook tìm những gì khách hàng cần, xây phần còn thiếu rồi thử làm theo README trên một bản sao mới.",
     "cookCost": "Cook có thể mất nhiều giờ và dùng một phần đáng kể hạn mức trong gói của bạn. Theo mặc định, Cook yêu cầu 3 lượt chỉnh giao diện và trải nghiệm sử dụng có đánh giá, cùng tối đa 5 vòng đánh giá thông thường. Bạn có thể chỉnh các con số này trong phần thiết lập.",
     "cookStop": "Việc đánh giá có thể kéo dài tối đa 15 vòng. Cook dừng khi công việc đã sẵn sàng phát hành, khi 3 lượt kiểm tra trước khi phát hành liên tiếp không mang lại cải thiện, hoặc khi còn quá ít thời gian. Nếu bạn không đặt thời hạn, Cook không bắt đầu đếm giờ.",
-    "preview": "Khi dùng các kỹ năng độc lập, dịch vụ lưu trữ có thể tự động xuất bản bản xem trước nếu bạn đã đăng nhập. Plugin Claude giữ các bản dựng trên máy. Để tắt bản xem trước, chạy `100x config set deploy.preview off --global` rồi dùng `100x config` để xem có cấu hình ghi đè ở cấp dự án hay không. Việc triển khai lên môi trường chính thức cần được bạn cho phép rõ ràng.",
+    "preview": "Khi dùng các kỹ năng độc lập, dịch vụ lưu trữ có thể tự động xuất bản bản xem trước nếu bạn đã đăng nhập. Plugin Claude giữ các bản dựng trên máy. Để tắt bản xem trước theo mặc định, chạy `100x config set deploy.preview off --global`. Trong dự án, chạy `100x config get deploy.preview` để kiểm tra cài đặt đang áp dụng. Việc triển khai lên môi trường chính thức cần được bạn cho phép rõ ràng.",
     "existing": "**Đã bắt đầu rồi?** [Mở một bản sao sạch của dự án](docs/finish-an-app.md). Trong Claude Code, chỉ gửi lệnh. Trong Codex, dùng `$100x-cook`.",
     "firstCook": "**Bắt đầu từ đầu?** Mở một dự án mới, còn trống. Dùng `/100x-mockup` để xem bản đầu tiên sau khoảng 15 phút mà không qua đánh giá độc lập, hoặc gửi dòng này để xây dựng bản đầy đủ.",
     "cookWhy": "Với người thợ cắt tóc, có một phép thử quan trọng trước thứ Sáu. Nếu hai người cùng đặt lịch cuối cùng, chỉ một người được đặt thành công. [Các bước kiểm tra](skills/100x/references/product.md) · [Chi phí](#what-it-costs) · [Quyền hạn](#what-it-touches)",
@@ -98,7 +98,7 @@
     "phrases": "### Cụm từ chỉ số lượng",
     "numbers": "Thêm những cụm này vào tin nhắn để thay đổi một lần chạy. Chúng hoạt động với `/100x`, `/100x-cook` và `/100x-overnight`. Trong `/100x-cook`, thời gian là một giới hạn, và nó dừng sớm hơn khi đã xong. Những từ khác, như \"nhanh\" hay \"gấp\", không có tác dụng gì.",
     "phraseHead": "| Bạn viết | Điều gì xảy ra |",
-    "versions": "| `3 versions` | Tạo 3 phiên bản của ý tưởng, rồi hoàn thiện phiên bản tốt nhất. Có thể dùng số bất kỳ |",
+    "versions": "| `3 versions` | Tạo 3 phiên bản của ý tưởng, rồi hoàn thiện phiên bản tốt nhất. Có thể chọn từ 1 đến 12 phiên bản |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Dùng hết khoảng thời gian đã định. Lượt chạy không kết thúc sớm |",
     "rounds": "| `5 rounds of judging` | Chạy đúng số vòng đánh giá đã ghi |",
     "agentsMax": "| `max 5 subagents` | Tối đa 5 tác nhân con cùng lúc. Mặc định dùng 1 trợ lý |",

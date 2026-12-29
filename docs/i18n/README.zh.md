@@ -71,7 +71,7 @@ Cook 可能需要几个小时，用掉相当一部分套餐额度。默认安排
 
 评审累计最多可到 15 轮。达到发布标准、连续三次发布前验收都没有进展，或剩余时间太少时，流程就会停止。设置截止时间后，Cook 才会开始计时。
 
-使用独立安装的技能时，登录托管平台后预览版可能会自动发布。Claude 插件将构建过程保留在本地。要关闭自动预览，请运行 `100x config set deploy.preview off --global`，再用 `100x config` 检查项目是否覆盖了这项设置。部署到生产环境需要你明确许可。
+使用独立安装的技能时，登录托管平台后预览版可能会自动发布。Claude 插件将构建过程保留在本地。要默认关闭预览，请运行 `100x config set deploy.preview off --global`。在项目目录中运行 `100x config get deploy.preview`，检查实际生效的设置。部署到生产环境需要你明确许可。
 
 **项目做了一半？** [打开一份干净的项目副本](../finish-an-app.md)。在 Claude Code 里单独发送下方命令。在 Codex 里用 `$100x-cook`。
 
@@ -298,7 +298,7 @@ Claude Code、Cursor、Grok、Gemini CLI 和 GitHub Copilot 用 `/` 启动技能
 
 | 你输入什么 | 运行方式 |
 |---|---|
-| `3 versions` | 做出同一想法的 3 个版本，再把最好的一个做完。数字可自定 |
+| `3 versions` | 做出同一想法的 3 个版本，再把最好的一个做完。可指定 1 至 12 个版本 |
 | `for 10 hours`、`for 2 days`、`until 6am` | 运行到指定时间，用满整个时段 |
 | `5 rounds of judging` | 按指定轮数评审 |
 | `max 5 subagents` | 同时最多运行 5 个子智能体。默认使用 1 个助手 |

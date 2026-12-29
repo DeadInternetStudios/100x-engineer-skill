@@ -56,11 +56,13 @@ export function put(root, relative, bytes, editable = false) {
   fs.writeFileSync(file, bytes, { flag: 'wx', mode: editable ? 0o600 : 0o400 });
 }
 
-export function inventory(root, dir = '') {
+export function inventory(root, dir = '', emptyDirectories) {
   const result = {};
   const visit = (prefix) => {
     const folder = prefix ? fromRoot(root, prefix) : root;
-    for (const name of fs.readdirSync(folder).sort()) {
+    const names = fs.readdirSync(folder).sort();
+    if (prefix && names.length === 0) emptyDirectories?.push(prefix);
+    for (const name of names) {
       const rel = prefix ? prefix + '/' + name : name;
       const file = fromRoot(root, rel);
       const stat = fs.lstatSync(file);
@@ -89,9 +91,12 @@ export function sealDirectory(dir) {
 }
 
 // A failed copy remains private for inspection. No existing score or attempt is ever replaced.
-export function sealRecord(folder, record, evidenceRoot, files) {
+export function sealRecord(folder, record, evidenceRoot, files, emptyDirectories = []) {
   freshDirectory(folder);
   put(folder, 'record.json', json(record));
+  for (const relative of emptyDirectories) {
+    fs.mkdirSync(fromRoot(folder, 'evidence/' + relative), { recursive: true, mode: 0o700 });
+  }
   for (const [rel, digest] of Object.entries(files)) {
     const copy = fromRoot(folder, 'evidence/' + rel);
     fs.mkdirSync(path.dirname(copy), { recursive: true, mode: 0o700 });

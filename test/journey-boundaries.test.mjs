@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { readJourney } from '../lib/journey.mjs';
 import { inspectImage } from '../lib/image.mjs';
 import { finalMatrix, hasPassPicture, passNames, stateFile } from '../lib/project.mjs';
 import { browserSkip, cli, sandbox } from './helpers.mjs';
@@ -103,4 +104,17 @@ test('actual successful and failed journeys cannot supply stage pictures, a fina
     assert.doesNotMatch(notes, /(?:pass-1|final)[\\/]contact-sheet/);
     assert.equal(finalMatrix(box.project)?.label, 'core');
   });
+});
+
+test('journey metadata errors do not reveal the rejected path', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const file = path.join(box.project, 'private-recipe.json');
+  try {
+    fs.symlinkSync(file, file);
+  } catch (error) {
+    if (error.code === 'EPERM') return t.skip('Cannot create a symlink here');
+    throw error;
+  }
+  assert.throws(() => readJourney(file), { message: 'Could not read the journey. Check the file and its JSON.' });
 });

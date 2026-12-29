@@ -71,7 +71,7 @@ Cook có thể mất nhiều giờ và dùng một phần đáng kể hạn mứ
 
 Việc đánh giá có thể kéo dài tối đa 15 vòng. Cook dừng khi công việc đã sẵn sàng phát hành, khi 3 lượt kiểm tra trước khi phát hành liên tiếp không mang lại cải thiện, hoặc khi còn quá ít thời gian. Nếu bạn không đặt thời hạn, Cook không bắt đầu đếm giờ.
 
-Khi dùng các kỹ năng độc lập, dịch vụ lưu trữ có thể tự động xuất bản bản xem trước nếu bạn đã đăng nhập. Plugin Claude giữ các bản dựng trên máy. Để tắt bản xem trước, chạy `100x config set deploy.preview off --global` rồi dùng `100x config` để xem có cấu hình ghi đè ở cấp dự án hay không. Việc triển khai lên môi trường chính thức cần được bạn cho phép rõ ràng.
+Khi dùng các kỹ năng độc lập, dịch vụ lưu trữ có thể tự động xuất bản bản xem trước nếu bạn đã đăng nhập. Plugin Claude giữ các bản dựng trên máy. Để tắt bản xem trước theo mặc định, chạy `100x config set deploy.preview off --global`. Trong dự án, chạy `100x config get deploy.preview` để kiểm tra cài đặt đang áp dụng. Việc triển khai lên môi trường chính thức cần được bạn cho phép rõ ràng.
 
 **Đã bắt đầu rồi?** [Mở một bản sao sạch của dự án](../finish-an-app.md). Trong Claude Code, chỉ gửi lệnh. Trong Codex, dùng `$100x-cook`.
 
@@ -298,7 +298,7 @@ Thêm những cụm này vào tin nhắn để thay đổi một lần chạy. C
 
 | Bạn viết | Điều gì xảy ra |
 |---|---|
-| `3 versions` | Tạo 3 phiên bản của ý tưởng, rồi hoàn thiện phiên bản tốt nhất. Có thể dùng số bất kỳ |
+| `3 versions` | Tạo 3 phiên bản của ý tưởng, rồi hoàn thiện phiên bản tốt nhất. Có thể chọn từ 1 đến 12 phiên bản |
 | `for 10 hours`, `for 2 days`, `until 6am` | Dùng hết khoảng thời gian đã định. Lượt chạy không kết thúc sớm |
 | `5 rounds of judging` | Chạy đúng số vòng đánh giá đã ghi |
 | `max 5 subagents` | Tối đa 5 tác nhân con cùng lúc. Mặc định dùng 1 trợ lý |

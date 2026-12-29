@@ -71,7 +71,7 @@ Cook może pracować godzinami i zużyć znaczną część limitu w Twoim planie
 
 Recenzja może objąć łącznie do 15 rund. Kończy się, gdy praca jest gotowa, trzy kolejne testy gotowości do wydania nie przynoszą poprawy albo zostaje zbyt mało czasu. Bez terminu Cook nie uruchamia licznika czasu.
 
-Przy użyciu samodzielnych umiejętności usługa hostingowa może automatycznie opublikować wersję podglądową, jeśli jesteś zalogowany. Wtyczka Claude pozostawia kompilacje lokalnie. Aby wyłączyć podglądy, uruchom `100x config set deploy.preview off --global` i użyj `100x config`, aby sprawdzić, czy projekt nadpisuje to ustawienie. Wdrożenie produkcyjne wymaga Twojej wyraźnej zgody.
+Przy użyciu samodzielnych umiejętności usługa hostingowa może automatycznie opublikować wersję podglądową, jeśli jesteś zalogowany. Wtyczka Claude pozostawia kompilacje lokalnie. Aby domyślnie wyłączyć podglądy, uruchom `100x config set deploy.preview off --global`. W projekcie użyj `100x config get deploy.preview`, aby sprawdzić obowiązujące ustawienie. Wdrożenie produkcyjne wymaga Twojej wyraźnej zgody.
 
 **Masz już początek?** [Otwórz czystą kopię projektu](../finish-an-app.md). W Claude Code wyślij samo polecenie. W Codex użyj `$100x-cook`.
 
@@ -298,7 +298,7 @@ Dodaj je do wiadomości, aby zmienić przebieg. Działają z `/100x`, `/100x-coo
 
 | Co wpisujesz | Co się dzieje |
 |---|---|
-| `3 versions` | Tworzy 3 wersje pomysłu i dopracowuje najlepszą. Liczbę wersji wybierasz samodzielnie |
+| `3 versions` | Tworzy 3 wersje pomysłu i dopracowuje najlepszą. Możesz wybrać od 1 do 12 wersji |
 | `for 10 hours`, `for 2 days`, `until 6am` | Wykorzystuje cały podany czas |
 | `5 rounds of judging` | Przeprowadza wskazaną liczbę rund recenzji |
 | `max 5 subagents` | Najwyżej 5 podagentów jednocześnie. Domyślnie 1 pomocnik |

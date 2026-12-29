@@ -71,7 +71,7 @@ Cook kann Stunden dauern und einen großen Teil des Kontingents deines Abos verb
 
 Die Prüfung kann insgesamt bis zu 15 Runden umfassen. Sie endet, sobald das Ergebnis zur Veröffentlichung bereit ist, drei Freigabeprüfungen hintereinander keine Verbesserung bringen oder zu wenig Zeit bleibt. Ohne Frist startet Cook keinen Timer.
 
-Mit den eigenständigen Skills kann der Hostingdienst automatisch eine Vorschau veröffentlichen, wenn du angemeldet bist. Das Claude-Plug-in hält Builds lokal. Um Vorschauen zu deaktivieren, führe `100x config set deploy.preview off --global` aus und prüfe mit `100x config`, ob das Projekt die Einstellung überschreibt. Einer Veröffentlichung in der Produktionsumgebung musst du ausdrücklich zustimmen.
+Mit den eigenständigen Skills kann der Hostingdienst automatisch eine Vorschau veröffentlichen, wenn du angemeldet bist. Das Claude-Plug-in hält Builds lokal. Um Vorschauen standardmäßig zu deaktivieren, führe `100x config set deploy.preview off --global` aus. Prüfe die wirksame Einstellung im Projekt mit `100x config get deploy.preview`. Einer Veröffentlichung in der Produktionsumgebung musst du ausdrücklich zustimmen.
 
 **Schon angefangen?** [Öffne eine saubere Kopie deines Projekts](../finish-an-app.md). Sende in Claude Code nur den Befehl. In Codex verwende `$100x-cook`.
 
@@ -298,7 +298,7 @@ Füge diese deiner Nachricht hinzu, um einen Lauf zu ändern. Sie funktionieren 
 
 | Du schreibst | Was passiert |
 |---|---|
-| `3 versions` | Erstellt 3 Varianten einer Idee und stellt die beste fertig. Die Anzahl ist frei wählbar |
+| `3 versions` | Erstellt 3 Varianten einer Idee und stellt die beste fertig. Wähle zwischen 1 und 12 Varianten |
 | `for 10 hours`, `for 2 days`, `until 6am` | Nutzt die gesamte angegebene Zeit |
 | `5 rounds of judging` | Führt die angegebene Zahl an Prüfrunden durch |
 | `max 5 subagents` | Höchstens 5 Unteragenten gleichzeitig. Standardmäßig ist 1 Helfer vorgesehen |

@@ -38,6 +38,10 @@ const repository = (record) => record?.full_name?.toLowerCase();
 
 function gitHub({ repo, token, fetchImpl }) {
   async function get(route) {
+    // Only repository API paths and the query parameters used by this gate.
+    if (!/^\/[A-Za-z0-9._/-]+(?:\?[A-Za-z0-9_=&]+)?$/.test(route) || route.split('/').some(part => part === '.' || part === '..')) {
+      throw new Error('Invalid release evidence route.');
+    }
     const response = await fetchImpl(`https://api.github.com/repos/${repo}${route}`, {
       headers: {
         accept: 'application/vnd.github+json',
@@ -206,7 +210,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       token: process.env.GITHUB_TOKEN,
     });
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `revision=${result.revision}\ntag-object=${result.tagObject}\n`);
-    console.log(`Release revision ${result.revision} passed CI run ${result.run} and pull request #${result.pull} reviews from CodeRabbit and ${plain(result.approved.join(', '))}.`);
+    console.log('Release revision passed CI, CodeRabbit and code-owner review.');
   } catch (error) {
     console.error(`Release gate failed. ${plain(error.message)}`);
     process.exitCode = 1;

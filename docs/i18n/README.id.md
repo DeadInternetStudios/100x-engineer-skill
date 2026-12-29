@@ -71,7 +71,7 @@ Cook bisa berjalan berjam-jam dan menghabiskan cukup banyak kuota paket Anda. Se
 
 Total tinjauan bisa mencapai 15 putaran. Cook berhenti saat hasilnya siap, jika 3 uji kesiapan rilis berturut-turut tidak menghasilkan perbaikan, atau jika waktu yang tersisa terlalu singkat. Jika Anda tidak memberikan tenggat, Cook tidak memulai penghitung waktu.
 
-Dengan skill mandiri, layanan hosting dapat menerbitkan pratinjau secara otomatis jika Anda sudah masuk. Plugin Claude menyimpan build secara lokal. Untuk menonaktifkannya, jalankan `100x config set deploy.preview off --global` lalu gunakan `100x config` untuk memeriksa apakah pengaturan proyek menggantikan pengaturan global. Penerapan ke produksi perlu izin eksplisit dari Anda.
+Dengan skill mandiri, layanan hosting dapat menerbitkan pratinjau secara otomatis jika Anda sudah masuk. Plugin Claude menyimpan build secara lokal. Untuk menonaktifkan pratinjau secara default, jalankan `100x config set deploy.preview off --global`. Di dalam proyek, jalankan `100x config get deploy.preview` untuk memeriksa pengaturan yang berlaku. Penerapan ke produksi perlu izin eksplisit dari Anda.
 
 **Sudah mulai?** [Buka salinan bersih proyek Anda](../finish-an-app.md). Di Claude Code, kirim perintahnya saja. Di Codex, gunakan `$100x-cook`.
 
@@ -298,7 +298,7 @@ Tambahkan frasa ini ke pesan Anda untuk mengubah sebuah proses. Semuanya berfung
 
 | Anda menulis | Yang terjadi |
 |---|---|
-| `3 versions` | Membangun 3 versi dari satu ide dan menuntaskan yang terbaik. Berlaku untuk angka berapa pun |
+| `3 versions` | Membangun 3 versi dari satu ide dan menuntaskan yang terbaik. Pilih jumlah versi dari 1 sampai 12 |
 | `for 10 hours`, `for 2 days`, `until 6am` | Memakai seluruh waktu yang ditetapkan. Proses tidak selesai lebih awal |
 | `5 rounds of judging` | Menjalankan putaran tinjauan sesuai jumlah yang Anda tulis |
 | `max 5 subagents` | Hingga 5 subagen sekaligus. Secara default memakai 1 pembantu |

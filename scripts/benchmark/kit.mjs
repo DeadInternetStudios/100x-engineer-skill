@@ -92,10 +92,17 @@ export function createKit(archive, destination, checkout = root) {
   return loadKit(dir);
 }
 
+function localPath(name) {
+  if (!/^[^\p{Cc}]+$/u.test(name) || name.split('/').includes('..')) {
+    throw new Error('Use a local path without parent traversal. For another directory, supply its absolute path.');
+  }
+  return path.resolve(name);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     assert.equal(process.argv.length, 4, 'Usage: node scripts/benchmark/kit.mjs <tested-archive.tgz> <new-private-directory>');
-    const kit = createKit(process.argv[2], process.argv[3]);
+    const kit = createKit(localPath(process.argv[2]), localPath(process.argv[3]));
     console.log(json({ root: kit.root, ...kit.identity, kitDigest: hashFile(path.join(kit.root, 'kit.json')), cards: kit.method.sessions.length }));
   } catch (error) {
     console.error(error.message);

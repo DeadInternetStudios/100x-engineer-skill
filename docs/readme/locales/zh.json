@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "bridge": "阅读中文版 README",
   "text": {
     "hook": "**把一个产品做完，胜过做 100 个 Demo**",
@@ -19,7 +19,7 @@
     "cookIntro": "把做了一半的应用或新想法交给 Cook。它会考虑客户需要什么，补上缺失的部分，再用一份全新副本按 README 试一遍。",
     "cookCost": "Cook 可能需要几个小时，用掉相当一部分套餐额度。默认安排三轮界面与交互打磨，每轮都有评审，常规评审最多五轮。你可以在设置中调整轮数。",
     "cookStop": "评审累计最多可到 15 轮。达到发布标准、连续三次发布前验收都没有进展，或剩余时间太少时，流程就会停止。设置截止时间后，Cook 才会开始计时。",
-    "preview": "使用独立安装的技能时，登录托管平台后预览版可能会自动发布。Claude 插件将构建过程保留在本地。要关闭自动预览，请运行 `100x config set deploy.preview off --global`，再用 `100x config` 检查项目是否覆盖了这项设置。部署到生产环境需要你明确许可。",
+    "preview": "使用独立安装的技能时，登录托管平台后预览版可能会自动发布。Claude 插件将构建过程保留在本地。要默认关闭预览，请运行 `100x config set deploy.preview off --global`。在项目目录中运行 `100x config get deploy.preview`，检查实际生效的设置。部署到生产环境需要你明确许可。",
     "existing": "**项目做了一半？** [打开一份干净的项目副本](docs/finish-an-app.md)。在 Claude Code 里单独发送下方命令。在 Codex 里用 `$100x-cook`。",
     "firstCook": "**从零开始？** 打开一个空项目。用 `/100x-mockup`，约 15 分钟就能预览效果，省去独立评审。想做完整的应用，就发送下面这一行。",
     "cookWhy": "理发师最关心的是两个人同时抢周五最后一个时段，会不会都预约成功。应该只有一个人能约到。[检查内容](skills/100x/references/product.md) · [费用](#what-it-costs) · [权限](#what-it-touches)",
@@ -98,7 +98,7 @@
     "phrases": "### 带数字的指令",
     "numbers": "在消息中加入以下短语即可调整运行方式。它们适用于 `/100x`、`/100x-cook` 和 `/100x-overnight`。在 `/100x-cook` 中，时间表示上限，任务做完就会提前停止。“fast”或“quick”等其他词不会改变运行方式。",
     "phraseHead": "| 你输入什么 | 运行方式 |",
-    "versions": "| `3 versions` | 做出同一想法的 3 个版本，再把最好的一个做完。数字可自定 |",
+    "versions": "| `3 versions` | 做出同一想法的 3 个版本，再把最好的一个做完。可指定 1 至 12 个版本 |",
     "hours": "| `for 10 hours`、`for 2 days`、`until 6am` | 运行到指定时间，用满整个时段 |",
     "rounds": "| `5 rounds of judging` | 按指定轮数评审 |",
     "agentsMax": "| `max 5 subagents` | 同时最多运行 5 个子智能体。默认使用 1 个助手 |",

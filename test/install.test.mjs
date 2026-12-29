@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { launcherState, writeLauncher } from '../lib/links.mjs';
 import { runProgram } from '../lib/proc.mjs';
@@ -87,6 +88,80 @@ test('a fresh install links every skill, the CLI and the PATH entry, and the lin
   assert.equal(version.status, 0, version.stderr);
   assert.ok(version.stdout.trim().startsWith(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version), 'the linked CLI prints the package number first, then the commit it is at');
   box.cleanup();
+});
+
+test('a sandbox removes the host CLI and retains Node from its PATH directory', (t) => {
+  const outer = sandbox();
+  t.after(outer.cleanup);
+  const shared = path.join(outer.dir, 'shared tools');
+  fs.mkdirSync(shared);
+  if (WINDOWS) fs.copyFileSync(process.execPath, path.join(shared, 'node.exe'));
+  else fs.symlinkSync(process.execPath, path.join(shared, 'node'));
+  fakeBin(shared, '100x', 'throw new Error("host CLI should never run")');
+  const box = sandbox(shared);
+  t.after(box.cleanup);
+  assert.ok(!box.env.PATH.split(path.delimiter).includes(shared));
+  const result = runProgram('node', ['--version'], { cwd: box.project, env: { ...process.env, ...box.env }, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), process.version);
+});
+
+test('retry after an interrupted first install records only installer-owned entries', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const { global, skills, bin } = layout(box);
+  const config = path.join(global, 'config.json');
+  const userSkill = path.join(skills, '100x-status');
+  write(config, '{}\n');
+  fs.mkdirSync(skills, { recursive: true });
+  symlink(path.join(ROOT, 'skills', '100x-status'), userSkill);
+  const stopped = path.join(box.dir, 'stop-before-manifest.mjs');
+  write(stopped, `
+    import fs from 'node:fs';
+    const rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      if (to === process.env.X100_TEST_MANIFEST) process.exit(71);
+      return rename(from, to);
+    };
+  `);
+  const manifest = path.join(global, 'install.json');
+  const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(stopped).href}`, X100_TEST_MANIFEST: manifest };
+  const first = cli(['install', '--json', '--no-unslop'], { env });
+  assert.equal(first.code, 71, first.out + first.err);
+  assert.ok(fs.existsSync(path.join(skills, '100x-cook', 'SKILL.md')));
+  assert.ok(!fs.existsSync(manifest));
+
+  const retry = install(box, '--json');
+  assert.equal(retry.code, 0, retry.out + retry.err);
+  const owned = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  assert.ok(owned.links.some((record) => record.path === path.join(skills, '100x-cook')));
+  assert.ok(owned.files.some((record) => record.path === path.join(global, 'repo')));
+  assert.ok(owned.links.every((record) => record.path !== userSkill));
+  assert.ok(owned.files.every((record) => record.path !== config));
+  for (const dir of [global, skills, bin]) assert.ok(entries(dir).every((name) => !name.startsWith('.100x-install-')));
+  const removed = install(box, '--uninstall', '--json');
+  assert.equal(removed.code, 0, removed.out + removed.err);
+  assert.deepEqual(entries(skills), ['100x-status']);
+  assert.deepEqual(entries(global), ['config.json']);
+});
+
+test('retry refreshes the recorded hash of an owned file that already has the desired content', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  assert.equal(install(box, '--json').code, 0);
+  const { global } = layout(box);
+  const manifest = path.join(global, 'install.json');
+  const pointer = path.join(global, 'repo');
+  const owned = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const repo = owned.files.find((record) => record.path === pointer);
+  const sha256 = repo.sha256;
+  repo.sha256 = '0'.repeat(64);
+  fs.writeFileSync(manifest, JSON.stringify(owned));
+  const retry = install(box, '--json');
+  assert.equal(retry.code, 0, retry.out + retry.err);
+  assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).files.find((record) => record.path === pointer).sha256, sha256);
+  assert.equal(install(box, '--uninstall', '--json').code, 0);
+  assert.ok(!fs.existsSync(pointer));
 });
 
 test('running it again changes nothing and says so', () => {

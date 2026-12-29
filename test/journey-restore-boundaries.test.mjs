@@ -165,6 +165,7 @@ test('restore rejects an attachment downloaded from a different origin', { skip 
   const app = await serve(t, { '/': page(`<a id="save" href="${other.origin}/export">Save settings</a>${receiver()}`) });
   const result = await runJourney(t, `${app.origin}/`, [save]);
   assert.ok(other.requests.includes('/export'), 'Chromium requested the attachment');
+  assert.equal(result.view.checks[0].detail, 'Restore needs a download from the original local app.');
   assertBlocked(result);
 });
 

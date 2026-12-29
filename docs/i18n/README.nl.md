@@ -71,7 +71,7 @@ Cook kan uren duren en een groot deel van je gebruikstegoed verbruiken. Standaar
 
 De beoordeling kan in totaal 15 rondes duren. Ze eindigt als het werk klaar is, drie releasechecks op rij geen verbetering opleveren of er te weinig tijd over is. Zonder deadline start Cook geen timer.
 
-Met de zelfstandige vaardigheden kan de hostingdienst automatisch een preview publiceren als je bent ingelogd. De Claude-plug-in houdt builds lokaal. Voer `100x config set deploy.preview off --global` uit om previews uit te zetten en gebruik `100x config` om te zien of het project die instelling overschrijft. Voor publicatie naar productie is je uitdrukkelijke toestemming nodig.
+Met de zelfstandige vaardigheden kan de hostingdienst automatisch een preview publiceren als je bent ingelogd. De Claude-plug-in houdt builds lokaal. Voer `100x config set deploy.preview off --global` uit om previews standaard uit te zetten. Controleer de geldende instelling in het project met `100x config get deploy.preview`. Voor publicatie naar productie is je uitdrukkelijke toestemming nodig.
 
 **Al begonnen?** [Open een schone kopie van je project](../finish-an-app.md). Stuur in Claude Code alleen het commando. Gebruik in Codex `$100x-cook`.
 
@@ -298,7 +298,7 @@ Zet deze in je bericht om een run aan te passen. Ze werken met `/100x`, `/100x-c
 
 | Je schrijft | Wat er gebeurt |
 |---|---|
-| `3 versions` | Maakt 3 versies van het idee en werkt de beste af. Je kunt zelf het aantal kiezen |
+| `3 versions` | Maakt 3 versies van het idee en werkt de beste af. Je kunt 1 tot en met 12 versies opgeven |
 | `for 10 hours`, `for 2 days`, `until 6am` | Gebruikt de volledige opgegeven tijd |
 | `5 rounds of judging` | Voert het opgegeven aantal beoordelingsrondes uit |
 | `max 5 subagents` | Maximaal 5 subagents tegelijk. Standaard is er 1 hulpagent |

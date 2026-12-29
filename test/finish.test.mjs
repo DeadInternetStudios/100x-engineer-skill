@@ -876,6 +876,11 @@ test('finish and replay share one optional action after the evidence without cha
   t.after(box.cleanup);
   makeProject(box);
   write(path.join(box.project, 'index.html'), '<!doctype html><title>Glow</title>');
+  fs.writeFileSync(path.join(box.project, 'judge.sh'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
+  const command = cli(['config', 'set', 'review.command', './judge.sh --once', '--global'], { cwd: box.project, env: box.env });
+  assert.equal(command.code, 0, command.err);
+  const subdir = path.join(box.project, 'src');
+  fs.mkdirSync(subdir);
   const check = finish(box, '--check');
   assert.equal(check.code, 0, check.err + check.out);
   assert.doesNotMatch(check.out, /^Next {2}/m);
@@ -884,6 +889,9 @@ test('finish and replay share one optional action after the evidence without cha
   assert.match(first.out, /\nNext {2}No preview URL was recorded\. Ask your agent how to set up a preview\nIt is on the report page/);
   const before = snapshot(box.dir);
   assert.equal(finish(box, '--show').out, first.out);
+  const fromSubdir = cli(['finish', '--show'], { cwd: subdir, env: box.env });
+  assert.equal(fromSubdir.code, 0, fromSubdir.err + fromSubdir.out);
+  assert.equal(fromSubdir.out, first.out);
   assert.deepEqual(snapshot(box.dir), before);
   const json = finish(box, '--json');
   assert.equal(json.code, 0, json.err);

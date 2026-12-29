@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "artwork": {
     "headline": "Doprowadź projekt do końca",
     "credit": "18 miesięcy badań i rozwoju w Cursor/SpaceXSI",
@@ -74,7 +74,7 @@
     "cookIntro": "Daj Cookowi niedokończoną aplikację lub nowy pomysł. Sprawdzi, czego może potrzebować klient, zbuduje brakujące części i wypróbuje README na świeżej kopii.",
     "cookCost": "Cook może pracować godzinami i zużyć znaczną część limitu w Twoim planie. Domyślnie przewiduje trzy oceniane rundy pracy nad wyglądem i obsługą oraz maksymalnie pięć zwykłych rund recenzji. Możesz zmienić te liczby w ustawieniach.",
     "cookStop": "Recenzja może objąć łącznie do 15 rund. Kończy się, gdy praca jest gotowa, trzy kolejne testy gotowości do wydania nie przynoszą poprawy albo zostaje zbyt mało czasu. Bez terminu Cook nie uruchamia licznika czasu.",
-    "preview": "Przy użyciu samodzielnych umiejętności usługa hostingowa może automatycznie opublikować wersję podglądową, jeśli jesteś zalogowany. Wtyczka Claude pozostawia kompilacje lokalnie. Aby wyłączyć podglądy, uruchom `100x config set deploy.preview off --global` i użyj `100x config`, aby sprawdzić, czy projekt nadpisuje to ustawienie. Wdrożenie produkcyjne wymaga Twojej wyraźnej zgody.",
+    "preview": "Przy użyciu samodzielnych umiejętności usługa hostingowa może automatycznie opublikować wersję podglądową, jeśli jesteś zalogowany. Wtyczka Claude pozostawia kompilacje lokalnie. Aby domyślnie wyłączyć podglądy, uruchom `100x config set deploy.preview off --global`. W projekcie użyj `100x config get deploy.preview`, aby sprawdzić obowiązujące ustawienie. Wdrożenie produkcyjne wymaga Twojej wyraźnej zgody.",
     "existing": "**Masz już początek?** [Otwórz czystą kopię projektu](docs/finish-an-app.md). W Claude Code wyślij samo polecenie. W Codex użyj `$100x-cook`.",
     "firstCook": "**Zaczynasz od zera?** Otwórz nowy, pusty projekt. Użyj `/100x-mockup`, aby zobaczyć pierwszy zarys po około 15 minutach bez niezależnej oceny, albo wyślij to polecenie, aby zbudować całość.",
     "cookWhy": "Dla fryzjera przed piątkiem liczy się jeden test: jeśli dwie osoby jednocześnie próbują zarezerwować ostatni termin, powinna go dostać tylko jedna. [Co jest sprawdzane](skills/100x/references/product.md) · [Koszty](#what-it-costs) · [Uprawnienia](#what-it-touches)",
@@ -153,7 +153,7 @@
     "phrases": "### Frazy z liczbami",
     "numbers": "Dodaj je do wiadomości, aby zmienić przebieg. Działają z `/100x`, `/100x-cook` i `/100x-overnight`. W `/100x-cook` czas jest limitem, a przebieg kończy się wcześniej, gdy zadanie jest gotowe. Inne słowa, jak „szybko” czy „prędko”, nic nie robią.",
     "phraseHead": "| Co wpisujesz | Co się dzieje |",
-    "versions": "| `3 versions` | Tworzy 3 wersje pomysłu i dopracowuje najlepszą. Liczbę wersji wybierasz samodzielnie |",
+    "versions": "| `3 versions` | Tworzy 3 wersje pomysłu i dopracowuje najlepszą. Możesz wybrać od 1 do 12 wersji |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Wykorzystuje cały podany czas |",
     "rounds": "| `5 rounds of judging` | Przeprowadza wskazaną liczbę rund recenzji |",
     "agentsMax": "| `max 5 subagents` | Najwyżej 5 podagentów jednocześnie. Domyślnie 1 pomocnik |",

@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "artwork": {
     "headline": "Maak af waar je aan begon",
     "credit": "18 maanden R&D bij Cursor/SpaceXSI",
@@ -74,7 +74,7 @@
     "cookIntro": "Geef Cook een half afgebouwde app of een nieuw idee. Het zoekt uit wat een klant nodig heeft, bouwt de ontbrekende onderdelen en probeert de README op een verse kopie.",
     "cookCost": "Cook kan uren duren en een groot deel van je gebruikstegoed verbruiken. Standaard zijn er drie rondes voor vormgeving en gebruikservaring, elk met een beoordeling, en maximaal vijf gewone beoordelingsrondes. Je kunt die aantallen aanpassen in de instellingen.",
     "cookStop": "De beoordeling kan in totaal 15 rondes duren. Ze eindigt als het werk klaar is, drie releasechecks op rij geen verbetering opleveren of er te weinig tijd over is. Zonder deadline start Cook geen timer.",
-    "preview": "Met de zelfstandige vaardigheden kan de hostingdienst automatisch een preview publiceren als je bent ingelogd. De Claude-plug-in houdt builds lokaal. Voer `100x config set deploy.preview off --global` uit om previews uit te zetten en gebruik `100x config` om te zien of het project die instelling overschrijft. Voor publicatie naar productie is je uitdrukkelijke toestemming nodig.",
+    "preview": "Met de zelfstandige vaardigheden kan de hostingdienst automatisch een preview publiceren als je bent ingelogd. De Claude-plug-in houdt builds lokaal. Voer `100x config set deploy.preview off --global` uit om previews standaard uit te zetten. Controleer de geldende instelling in het project met `100x config get deploy.preview`. Voor publicatie naar productie is je uitdrukkelijke toestemming nodig.",
     "existing": "**Al begonnen?** [Open een schone kopie van je project](docs/finish-an-app.md). Stuur in Claude Code alleen het commando. Gebruik in Codex `$100x-cook`.",
     "firstCook": "**Begin je vanaf nul?** Open een nieuw, leeg project. Gebruik `/100x-mockup` voor een eerste indruk in ongeveer 15 minuten zonder onafhankelijke review, of stuur dit voor een volledige build.",
     "cookWhy": "Voor de kapper telt vóór vrijdag één test: als twee mensen tegelijk de laatste plek proberen te boeken, mag maar één van hen die krijgen. [Wat het controleert](skills/100x/references/product.md) · [Kosten](#what-it-costs) · [Rechten](#what-it-touches)",
@@ -153,7 +153,7 @@
     "phrases": "### Getallen in je bericht",
     "numbers": "Zet deze in je bericht om een run aan te passen. Ze werken met `/100x`, `/100x-cook` en `/100x-overnight`. In `/100x-cook` is een tijd een limiet, en stopt het eerder als het klaar is. Andere woorden, zoals \"snel\" of \"vlug\", doen niets.",
     "phraseHead": "| Je schrijft | Wat er gebeurt |",
-    "versions": "| `3 versions` | Maakt 3 versies van het idee en werkt de beste af. Je kunt zelf het aantal kiezen |",
+    "versions": "| `3 versions` | Maakt 3 versies van het idee en werkt de beste af. Je kunt 1 tot en met 12 versies opgeven |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Gebruikt de volledige opgegeven tijd |",
     "rounds": "| `5 rounds of judging` | Voert het opgegeven aantal beoordelingsrondes uit |",
     "agentsMax": "| `max 5 subagents` | Maximaal 5 subagents tegelijk. Standaard is er 1 hulpagent |",

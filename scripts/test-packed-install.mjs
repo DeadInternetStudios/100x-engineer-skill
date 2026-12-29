@@ -134,7 +134,9 @@ async function verify(archive) {
     }
 
     function pack(from) {
-      const [info] = JSON.parse(npmRun(path.join(scratch, 'pack prefix'), 'pack', from, '--offline', '--ignore-scripts', '--json', '--pack-destination', scratch));
+      const packed = JSON.parse(npmRun(path.join(scratch, 'pack prefix'), 'pack', from, '--offline', '--ignore-scripts', '--json', '--pack-destination', scratch));
+      const [info] = Array.isArray(packed) ? packed : Object.values(packed);
+      assert.equal(typeof info?.filename, 'string', 'npm reports the packed archive filename');
       return path.join(scratch, info.filename);
     }
 

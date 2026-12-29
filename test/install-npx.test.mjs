@@ -366,6 +366,38 @@ test('a late required link error rolls back the package swap and every earlier l
   assert.equal(fs.realpathSync(first), fs.realpathSync(ownerTarget));
 });
 
+test('a process stopped before the first npx manifest can retry and uninstall the package', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const npx = npxCopy(box);
+  const w = where(box);
+  const fault = path.join(box.dir, 'stop-before-manifest.mjs');
+  fs.writeFileSync(fault, `
+    import fs from 'node:fs';
+    const rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      if (to === process.env.X100_TEST_MANIFEST) process.exit(71);
+      return rename(from, to);
+    };
+  `);
+  const manifest = path.join(w.home, 'install.json');
+  const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(fault).href}`, X100_TEST_MANIFEST: manifest };
+  const stopped = cli(['install', '--json'], { env, bin: npx.bin });
+  assert.equal(stopped.code, 71, stopped.out + stopped.err);
+  assert.ok(fs.existsSync(path.join(w.skills, '100x-cook', 'SKILL.md')));
+  assert.ok(fs.existsSync(w.copy));
+  assert.ok(!fs.existsSync(manifest));
+  const retry = run(box, npx, '--json');
+  assert.equal(retry.code, 0, retry.out + retry.err);
+  const record = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  assert.equal(record.package, w.copy);
+  assert.ok(record.links.some(({ path: file }) => file === path.join(w.skills, '100x-cook')));
+  const undo = run(box, npx, '--uninstall', '--json');
+  assert.equal(undo.code, 0, undo.out + undo.err);
+  assert.ok(!fs.existsSync(w.home));
+  assert.ok(!fs.existsSync(w.skills));
+});
+
 test('a swap that fails on its second rename puts the old copy back', () => {
   const box = sandbox();
   const home = path.join(box.home, 'elsewhere');
@@ -554,7 +586,9 @@ test('a real npm exec of the packed package installs it, and the install outlive
   const box = sandbox();
   const packed = runProgram('npm', ['pack', '--pack-destination', box.dir, '--ignore-scripts', '--json'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(packed.status, 0, packed.stderr);
-  const tarball = path.join(box.dir, JSON.parse(packed.stdout)[0].filename);
+  const info = JSON.parse(packed.stdout);
+  const [record] = Array.isArray(info) ? info : Object.values(info);
+  const tarball = path.join(box.dir, record.filename);
   const cache = path.join(box.dir, 'npm-cache');
   const env = { ...process.env, ...box.env, npm_config_cache: cache, npm_config_update_notifier: 'false', npm_config_fund: 'false', npm_config_audit: 'false' };
   const w = where(box);

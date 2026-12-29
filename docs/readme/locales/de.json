@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "artwork": {
     "headline": "Mach dein Projekt fertig",
     "credit": "18 Monate F&E bei Cursor/SpaceXSI",
@@ -74,7 +74,7 @@
     "cookIntro": "Gib Cook eine halbfertige App oder eine neue Idee. Es sucht, was Kunden brauchen, baut die fehlenden Teile und probiert das README an einer frischen Kopie aus.",
     "cookCost": "Cook kann Stunden dauern und einen großen Teil des Kontingents deines Abos verbrauchen. Standardmäßig sind drei Runden zur Gestaltung und Bedienung vorgesehen, deren Ergebnisse jeweils bewertet werden, sowie bis zu fünf reguläre Prüfrunden. Du kannst diese Zahlen in den Einstellungen ändern.",
     "cookStop": "Die Prüfung kann insgesamt bis zu 15 Runden umfassen. Sie endet, sobald das Ergebnis zur Veröffentlichung bereit ist, drei Freigabeprüfungen hintereinander keine Verbesserung bringen oder zu wenig Zeit bleibt. Ohne Frist startet Cook keinen Timer.",
-    "preview": "Mit den eigenständigen Skills kann der Hostingdienst automatisch eine Vorschau veröffentlichen, wenn du angemeldet bist. Das Claude-Plug-in hält Builds lokal. Um Vorschauen zu deaktivieren, führe `100x config set deploy.preview off --global` aus und prüfe mit `100x config`, ob das Projekt die Einstellung überschreibt. Einer Veröffentlichung in der Produktionsumgebung musst du ausdrücklich zustimmen.",
+    "preview": "Mit den eigenständigen Skills kann der Hostingdienst automatisch eine Vorschau veröffentlichen, wenn du angemeldet bist. Das Claude-Plug-in hält Builds lokal. Um Vorschauen standardmäßig zu deaktivieren, führe `100x config set deploy.preview off --global` aus. Prüfe die wirksame Einstellung im Projekt mit `100x config get deploy.preview`. Einer Veröffentlichung in der Produktionsumgebung musst du ausdrücklich zustimmen.",
     "existing": "**Schon angefangen?** [Öffne eine saubere Kopie deines Projekts](docs/finish-an-app.md). Sende in Claude Code nur den Befehl. In Codex verwende `$100x-cook`.",
     "firstCook": "**Fängst du von vorne an?** Öffne ein neues, leeres Projekt. Verwende `/100x-mockup` für einen ersten Eindruck in etwa 15 Minuten ohne unabhängige Prüfung, oder sende diesen Befehl für einen vollständigen Build.",
     "cookWhy": "Für den Friseur zählt vor Freitag ein Test: Wenn zwei Personen gleichzeitig den letzten Termin buchen wollen, sollte nur eine ihn bekommen. [Was geprüft wird](skills/100x/references/product.md) · [Kosten](#what-it-costs) · [Berechtigungen](#what-it-touches)",
@@ -153,7 +153,7 @@
     "phrases": "### Zahlenangaben",
     "numbers": "Füge diese deiner Nachricht hinzu, um einen Lauf zu ändern. Sie funktionieren mit `/100x`, `/100x-cook` und `/100x-overnight`. In `/100x-cook` ist eine Zeit eine Grenze, und der Lauf endet früher, wenn er fertig ist. Andere Wörter wie „schnell“ oder „zügig“ bewirken nichts.",
     "phraseHead": "| Du schreibst | Was passiert |",
-    "versions": "| `3 versions` | Erstellt 3 Varianten einer Idee und stellt die beste fertig. Die Anzahl ist frei wählbar |",
+    "versions": "| `3 versions` | Erstellt 3 Varianten einer Idee und stellt die beste fertig. Wähle zwischen 1 und 12 Varianten |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Nutzt die gesamte angegebene Zeit |",
     "rounds": "| `5 rounds of judging` | Führt die angegebene Zahl an Prüfrunden durch |",
     "agentsMax": "| `max 5 subagents` | Höchstens 5 Unteragenten gleichzeitig. Standardmäßig ist 1 Helfer vorgesehen |",

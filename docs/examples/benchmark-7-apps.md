@@ -100,7 +100,7 @@ Use the first visit to observe C2 while attempting C1. Run C8 from a clean state
 
 | ID | C1. Main job | C8. Second task and exact pass condition |
 |---|---|---|
-| 01 | Enter A, B, C and D. Get all six distinct unordered pairs exactly once, with no self-match | Start over with A through E. Get all ten pairs exactly once. No team plays itself or twice in a round. A bye never counts as a game |
+| 01 | Enter A, B, C and D. Get all six distinct unordered pairs exactly once in three rounds. Each team plays once per round and never plays itself | Start over with A through E. Get all ten pairs exactly once. No team plays itself or twice in a round. A bye never counts as a game |
 | 02 | Load three labeled test pictures. Download one sheet, open it independently and find all three pictures once | Load the two different files called `tile.png` together. The downloaded sheet contains the red wide picture and the blue tall picture once each, with all four corner markers visible on both |
 | 03 | Lend Atlas to Jo. See the active loan, record its return and verify it is no longer outstanding | Lend Atlas and Dune to Jo and Emma to Lee. Return only Dune. The outstanding list contains exactly Atlas with Jo and Emma with Lee |
 | 04 | Enter 15 January 2027 at 18:30 in London. Tokyo shows 03:30 on 16 January | Use 09:00 in New York on 20 March and 3 April 2027. London shows 13:00 on the first date and 14:00 on the second, both on the same local date as New York |

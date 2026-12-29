@@ -71,7 +71,7 @@ Cook saatler sürebilir ve planınızdaki kullanım hakkının önemli bir böl�
 
 İnceleme toplamda 15 tura kadar sürebilir. İş hazır olduğunda, art arda üç yayına hazırlık kontrolü iyileşme sağlamadığında veya yeterli süre kalmadığında sona erer. Cook ancak bir son tarih belirlediğinizde süreyi takip etmeye başlar.
 
-Bağımsız becerilerle, barındırma hizmetinde oturumunuz açıksa bir önizleme otomatik olarak yayımlanabilir. Claude eklentisi derlemeleri yerelde tutar. Önizlemeleri kapatmak için `100x config set deploy.preview off --global` komutunu çalıştırın ve `100x config` ile proje ayarlarının bu değeri değiştirip değiştirmediğine bakın. Canlı ortama dağıtım için açık izniniz gerekir.
+Bağımsız becerilerle, barındırma hizmetinde oturumunuz açıksa bir önizleme otomatik olarak yayımlanabilir. Claude eklentisi derlemeleri yerelde tutar. Önizlemeleri varsayılan olarak kapatmak için `100x config set deploy.preview off --global` komutunu çalıştırın. Projede geçerli ayarı görmek için `100x config get deploy.preview` komutunu çalıştırın. Canlı ortama dağıtım için açık izniniz gerekir.
 
 **Başladınız mı?** [Projenizin temiz bir kopyasını açın](../finish-an-app.md). Claude Code’da komutu tek başına gönderin. Codex’te `$100x-cook` kullanın.
 
@@ -298,7 +298,7 @@ Bir çalışmayı değiştirmek için bunları mesajınıza ekleyin. `/100x`, `/
 
 | Yazdığınız | Ne olur |
 |---|---|
-| `3 versions` | Fikrin 3 sürümünü geliştirir ve en iyisini tamamlar. İstediğiniz sayıyı yazabilirsiniz |
+| `3 versions` | Fikrin 3 sürümünü geliştirir ve en iyisini tamamlar. 1 ile 12 arasında bir sayı yazabilirsiniz |
 | `for 10 hours`, `for 2 days`, `until 6am` | Belirtilen sürenin tamamını kullanır. Çalışma erken bitmez |
 | `5 rounds of judging` | Belirtilen sayıda inceleme turu yapar |
 | `max 5 subagents` | Aynı anda en fazla 5 alt ajan kullanır. Varsayılan ayar 1 yardımcıdır |

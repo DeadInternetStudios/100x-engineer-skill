@@ -259,7 +259,8 @@ test('the install page pins a version and a checksum that the check can read, an
   const page = assertInstallPin(fs.readFileSync(path.join(ROOT, 'docs', 'install.md'), 'utf8'), version, { releaseCandidate: process.env.X100_RELEASE_CANDIDATE === '1' });
   const packed = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
   assert.equal(packed.status, 0, packed.stderr);
-  const [info] = JSON.parse(packed.stdout);
+  const report = JSON.parse(packed.stdout);
+  const [info] = Array.isArray(report) ? report : Object.values(report);
   assert.equal(info.filename, `100x-engineer-skill-${version}.tgz`, 'the one file the release publishes');
   const holdsPin = info.files.filter((file) => fs.readFileSync(path.join(ROOT, file.path)).includes(page.sha256));
   assert.deepEqual(holdsPin.map((file) => file.path), [], 'no file inside the release file names the checksum of the release file, so the pin does not chase itself');

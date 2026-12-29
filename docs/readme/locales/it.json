@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "text": {
     "hook": "**Un prodotto finito vale più di 100 demo**",
     "story": "La tua demo mi lascia prenotare l’ultimo taglio di venerdì. Lascia prenotare lo stesso appuntamento anche a te.",
@@ -18,7 +18,7 @@
     "cookIntro": "Affida a Cook un’app a metà o una nuova idea. Cerca ciò di cui avrà bisogno un cliente, costruisce le parti mancanti e prova il README su una nuova copia.",
     "cookCost": "Cook può richiedere ore e consumare buona parte della quota del tuo piano. La configurazione predefinita prevede tre interventi sull’aspetto e sull’esperienza d’uso, ciascuno con una valutazione, e fino a cinque cicli di revisione ordinari. Puoi cambiare questi valori dalle impostazioni.",
     "cookStop": "La revisione può arrivare a 15 cicli in tutto. Si ferma quando il lavoro è pronto, quando tre verifiche consecutive in vista della consegna non portano miglioramenti o quando rimane troppo poco tempo. In assenza di una scadenza, Cook lavora senza conto alla rovescia.",
-    "preview": "Con le skill autonome, il servizio di hosting può pubblicare automaticamente un’anteprima se hai effettuato l’accesso. Il plugin Claude mantiene le build in locale. Per tenere disattivate le anteprime, esegui `100x config set deploy.preview off --global` e usa `100x config` per controllare se il progetto ha un’impostazione diversa. Per pubblicare in produzione serve la tua autorizzazione esplicita.",
+    "preview": "Con le skill autonome, il servizio di hosting può pubblicare automaticamente un’anteprima se hai effettuato l’accesso. Il plugin Claude mantiene le build in locale. Per disattivare le anteprime per impostazione predefinita, esegui `100x config set deploy.preview off --global`. Nel progetto, controlla l’impostazione effettiva con `100x config get deploy.preview`. Per pubblicare in produzione serve la tua autorizzazione esplicita.",
     "existing": "**Hai già iniziato?** [Apri una copia pulita del tuo progetto](docs/finish-an-app.md). In Claude Code invia il comando da solo. In Codex usa `$100x-cook`.",
     "firstCook": "**Parti da zero?** Apri un progetto nuovo e vuoto. Usa `/100x-mockup` per una prima anteprima in circa 15 minuti senza revisione indipendente, oppure invia la richiesta qui sotto per lo sviluppo completo.",
     "cookWhy": "Per il barbiere, c’è un test che conta prima di venerdì. Se due persone provano a prenotare l’ultimo appuntamento nello stesso momento, solo una deve ottenerlo. [Cosa verifica](skills/100x/references/product.md) · [Costi](#what-it-costs) · [Permessi](#what-it-touches)",
@@ -97,7 +97,7 @@
     "phrases": "### Frasi con numeri",
     "numbers": "Aggiungile al tuo messaggio per cambiare un’esecuzione. Funzionano con `/100x`, `/100x-cook` e `/100x-overnight`. In `/100x-cook` un tempo è un limite, e si ferma prima quando ha finito. Altre parole, come \"fast\" o \"quick\", non fanno niente.",
     "phraseHead": "| Scrivi | Cosa succede |",
-    "versions": "| `3 versions` | Sviluppa 3 versioni dell’idea e completa la migliore. Puoi indicare qualsiasi numero |",
+    "versions": "| `3 versions` | Sviluppa 3 versioni dell’idea e completa la migliore. Puoi scegliere da 1 a 12 versioni |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | L’esecuzione usa tutto il tempo indicato |",
     "rounds": "| `5 rounds of judging` | Esegue il numero indicato di cicli di revisione |",
     "agentsMax": "| `max 5 subagents` | Al massimo 5 sottoagenti alla volta. Per impostazione predefinita, 1 aiutante |",

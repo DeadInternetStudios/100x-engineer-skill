@@ -71,7 +71,7 @@ Cook peut prendre des heures et consommer une bonne partie de votre forfait. La 
 
 La revue peut se poursuivre jusqu’à 15 tours au total. Elle s’arrête quand le travail est prêt, quand trois tests de préparation à la livraison d’affilée ne débouchent sur aucune amélioration, ou quand il reste trop peu de temps. Sans échéance, Cook ne lance aucun compte à rebours.
 
-Avec les compétences autonomes, le service d’hébergement peut publier un aperçu automatiquement si vous êtes connecté. Le module Claude garde les builds en local. Pour désactiver les aperçus, lancez `100x config set deploy.preview off --global`, puis vérifiez avec `100x config` si le projet redéfinit ce réglage. La mise en production exige votre autorisation explicite.
+Avec les compétences autonomes, le service d’hébergement peut publier un aperçu automatiquement si vous êtes connecté. Le module Claude garde les builds en local. Pour désactiver les aperçus par défaut, lancez `100x config set deploy.preview off --global`. Dans le projet, vérifiez le réglage effectif avec `100x config get deploy.preview`. La mise en production exige votre autorisation explicite.
 
 **Déjà commencé ?** [Ouvrez une copie propre de votre projet](../finish-an-app.md). Dans Claude Code, envoyez la commande seule. Dans Codex, utilisez `$100x-cook`.
 
@@ -298,7 +298,7 @@ Ajoutez-les à votre message pour modifier un run. Elles fonctionnent avec `/100
 
 | Vous écrivez | Ce qui se passe |
 |---|---|
-| `3 versions` | Développe 3 versions de l’idée et termine la meilleure. Vous pouvez indiquer n’importe quel nombre |
+| `3 versions` | Développe 3 versions de l’idée et termine la meilleure. Choisissez de 1 à 12 versions |
 | `for 10 hours`, `for 2 days`, `until 6am` | Utilise toute la durée indiquée |
 | `5 rounds of judging` | Effectue le nombre de tours de revue indiqué |
 | `max 5 subagents` | Au maximum 5 sous-agents à la fois. Par défaut, 1 assistant |

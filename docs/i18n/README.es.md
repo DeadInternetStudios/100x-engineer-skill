@@ -71,7 +71,7 @@ Cook puede durar horas y consumir buena parte de la cuota de tu plan. Por defect
 
 La revisión puede extenderse hasta 15 rondas en total. Se detiene cuando el trabajo está listo, cuando tres pruebas consecutivas de preparación para la entrega no aportan ninguna mejora o cuando queda demasiado poco tiempo. Sin plazo, Cook trabaja sin temporizador.
 
-Con las skills independientes, el servicio de alojamiento puede publicar una vista previa automáticamente si has iniciado sesión. El plugin de Claude mantiene las compilaciones en local. Para desactivar las vistas previas, ejecuta `100x config set deploy.preview off --global` y usa `100x config` para comprobar si el proyecto modifica esa opción. Publicar en producción requiere tu permiso explícito.
+Con las skills independientes, el servicio de alojamiento puede publicar una vista previa automáticamente si has iniciado sesión. El plugin de Claude mantiene las compilaciones en local. Para desactivar las vistas previas por defecto, ejecuta `100x config set deploy.preview off --global`. Comprueba la configuración efectiva con `100x config get deploy.preview` dentro del proyecto. Publicar en producción requiere tu permiso explícito.
 
 **¿Ya empezaste?** [Abre una copia limpia de tu proyecto](../finish-an-app.md). En Claude Code envía el comando por separado. En Codex usa `$100x-cook`.
 
@@ -298,7 +298,7 @@ Añádelas a tu mensaje para cambiar una ejecución. Funcionan con `/100x`, `/10
 
 | Escribes | Qué pasa |
 |---|---|
-| `3 versions` | Desarrolla 3 versiones de la idea y termina la mejor. Puedes indicar cualquier número |
+| `3 versions` | Desarrolla 3 versiones de la idea y termina la mejor. Puedes elegir entre 1 y 12 versiones |
 | `for 10 hours`, `for 2 days`, `until 6am` | La ejecución ocupa todo el tiempo indicado |
 | `5 rounds of judging` | Realiza el número indicado de rondas de revisión |
 | `max 5 subagents` | Hasta 5 subagentes a la vez. Por defecto, 1 ayudante |

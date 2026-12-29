@@ -12,7 +12,7 @@ import { writeFixtures } from '../scripts/benchmark/fixtures.mjs';
 import { createKit } from '../scripts/benchmark/kit.mjs';
 import { checks, parseMethod, runCard, testPage } from '../scripts/benchmark/method.mjs';
 import { blankRecord, freezeForm, validateFreeze, validateRecord } from '../scripts/benchmark/records.mjs';
-import { takeSnapshot } from '../scripts/benchmark/snapshot.mjs';
+import { takeSnapshot, verifySnapshot } from '../scripts/benchmark/snapshot.mjs';
 import { checkDraft, clearance, forPublication, freezeSeries, loadKit, prepare, recordsOf, saveIncident } from '../scripts/benchmark/store.mjs';
 import { exportCopies, spread, summarize } from '../scripts/benchmark/summary.mjs';
 import { ROOT, sandbox, write } from './helpers.mjs';
@@ -450,6 +450,25 @@ function approvedKit(t) {
   assert.throws(() => prepare(kit, '00-P-1'), /closed/);
   return { kit, home, dest };
 }
+
+test('approved snapshots preserve empty source trees and nested empty directories', posix, (t) => {
+  const { file, project, dir, home } = candidate(t);
+  const dest = path.join(dir, 'kit');
+  const kit = createKit(file, dest, project);
+  for (const session of kit.method.sessions.slice(0, 2)) {
+    const followups = session.arm === 'K';
+    const empty = followups ? 'files/nested/empty' : 'files';
+    if (followups) fs.mkdirSync(path.join(home, 'nested/empty'), { recursive: true });
+    const { record, ev } = setDraft(kit, session, home);
+    checkDraft(kit, record.run, true);
+    for (const snapshot of followups ? ['final', 'answer-0', 'answer-1'] : ['final']) {
+      const copy = path.join(dest, 'approved', record.run, 'evidence', snapshot);
+      assert.deepEqual(verifySnapshot(copy), verifySnapshot(path.join(ev, snapshot)));
+      assert.deepEqual(fs.readdirSync(path.join(copy, empty)), []);
+      assert.equal(fs.statSync(path.join(copy, empty)).mode & 0o777, 0o500);
+    }
+  }
+});
 
 test('separate read-only approvals bind measurements, evidence and clearances without exporting private files', posix, (t) => {
   const { kit, dest, home } = approvedKit(t);

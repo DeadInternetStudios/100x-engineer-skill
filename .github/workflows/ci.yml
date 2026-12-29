@@ -21,7 +21,7 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -110,7 +110,7 @@ jobs:
   # and the script says so in the run summary instead of skipping the job.
   coderabbit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
       checks: read
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER"
+      - run: node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER" --timeout 2100
         env:
           GITHUB_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

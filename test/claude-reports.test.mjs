@@ -169,6 +169,17 @@ test('a Claude Solo challenge asks for a file and an approved check without chan
   assert.doesNotMatch(form, /commit|git |100x review-call/i);
 });
 
+test('Claude Solo reports a damaged run before checking its mode', (t) => {
+  const { box } = fixture(t, { mode: 'prototype' });
+  refuses(claude(box, 'solo', 'check'), /This is not a Solo run/);
+  const damaged = '{"mode":';
+  write(state(box, 'run.json'), damaged);
+  refuses(claude(box, 'solo', 'check'), /Cannot read \.100x\/run\.json/);
+  refuses(claude(box, 'solo', 'new', 'plan'), /Cannot read \.100x\/run\.json/);
+  assert.equal(read(box, 'run.json'), damaged);
+  assert.equal(fs.existsSync(state(box, 'solo', 'plan.md')), false);
+});
+
 test('Claude produces readable static reports with local picture data and inert project text', (t) => {
   const { box } = fixture(t, {
     title: 'Glow <example>',

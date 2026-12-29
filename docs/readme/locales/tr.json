@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "bridge": "Türkçe README’yi okuyun",
   "text": {
     "hook": "**Bitmiş bir ürün 100 demodan daha iyidir**",
@@ -19,7 +19,7 @@
     "cookIntro": "Cook’a yarım kalmış bir uygulama veya yeni bir fikir verin. Müşterinin nelere ihtiyaç duyacağını araştırır, eksik parçaları geliştirir ve README’yi yeni bir kopyada dener.",
     "cookCost": "Cook saatler sürebilir ve planınızdaki kullanım hakkının önemli bir bölümünü tüketebilir. Varsayılan olarak görünüm ve kullanım deneyimi için, her biri değerlendirilen üç iyileştirme turu ve en fazla beş olağan inceleme turu öngörür. Bu sayıları ayarlardan değiştirebilirsiniz.",
     "cookStop": "İnceleme toplamda 15 tura kadar sürebilir. İş hazır olduğunda, art arda üç yayına hazırlık kontrolü iyileşme sağlamadığında veya yeterli süre kalmadığında sona erer. Cook ancak bir son tarih belirlediğinizde süreyi takip etmeye başlar.",
-    "preview": "Bağımsız becerilerle, barındırma hizmetinde oturumunuz açıksa bir önizleme otomatik olarak yayımlanabilir. Claude eklentisi derlemeleri yerelde tutar. Önizlemeleri kapatmak için `100x config set deploy.preview off --global` komutunu çalıştırın ve `100x config` ile proje ayarlarının bu değeri değiştirip değiştirmediğine bakın. Canlı ortama dağıtım için açık izniniz gerekir.",
+    "preview": "Bağımsız becerilerle, barındırma hizmetinde oturumunuz açıksa bir önizleme otomatik olarak yayımlanabilir. Claude eklentisi derlemeleri yerelde tutar. Önizlemeleri varsayılan olarak kapatmak için `100x config set deploy.preview off --global` komutunu çalıştırın. Projede geçerli ayarı görmek için `100x config get deploy.preview` komutunu çalıştırın. Canlı ortama dağıtım için açık izniniz gerekir.",
     "existing": "**Başladınız mı?** [Projenizin temiz bir kopyasını açın](docs/finish-an-app.md). Claude Code’da komutu tek başına gönderin. Codex’te `$100x-cook` kullanın.",
     "firstCook": "**Sıfırdan mı başlıyorsunuz?** Yeni ve boş bir proje açın. Bağımsız inceleme yapılmadan ilk sonucu yaklaşık 15 dakikada görmek için `/100x-mockup` kullanın veya ürünün tamamını geliştirmek için şu isteği gönderin.",
     "cookWhy": "Berber için cumadan önce bir test önemlidir. İki kişi son randevuyu aynı anda almaya çalışırsa yalnızca biri alabilmelidir. [Neleri kontrol eder](skills/100x/references/product.md) · [Maliyet](#what-it-costs) · [İzinler](#what-it-touches)",
@@ -98,7 +98,7 @@
     "phrases": "### Sayılı ifadeler",
     "numbers": "Bir çalışmayı değiştirmek için bunları mesajınıza ekleyin. `/100x`, `/100x-cook` ve `/100x-overnight` ile çalışırlar. `/100x-cook` içinde bir süre sınırdır ve iş bittiğinde daha erken durur. “Hızlı” ya da “çabuk” gibi başka kelimeler hiçbir şey yapmaz.",
     "phraseHead": "| Yazdığınız | Ne olur |",
-    "versions": "| `3 versions` | Fikrin 3 sürümünü geliştirir ve en iyisini tamamlar. İstediğiniz sayıyı yazabilirsiniz |",
+    "versions": "| `3 versions` | Fikrin 3 sürümünü geliştirir ve en iyisini tamamlar. 1 ile 12 arasında bir sayı yazabilirsiniz |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Belirtilen sürenin tamamını kullanır. Çalışma erken bitmez |",
     "rounds": "| `5 rounds of judging` | Belirtilen sayıda inceleme turu yapar |",
     "agentsMax": "| `max 5 subagents` | Aynı anda en fazla 5 alt ajan kullanır. Varsayılan ayar 1 yardımcıdır |",

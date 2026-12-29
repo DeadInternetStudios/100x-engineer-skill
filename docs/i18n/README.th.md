@@ -5,7 +5,7 @@
     <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="../img/readme/th/100x.lg.still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="../img/readme/th/100x.sm.still.svg">
     <source media="(min-width: 760px)" srcset="../img/readme/th/100x.lg.svg">
-    <img src="../img/readme/th/100x.sm.svg" width="840" alt="100x Engineer Skill · ทำสิ่งที่เริ่มไว้ให้เสร็จ · วิจัยและพัฒนาที่ Cursor/SpaceXSI นาน 18 เดือน · ร้านตัดผมที่เปิดไฟสว่างและหน้ากาก Guy Fawkes บนถนนในเมืองยามค่ำคืน">
+    <img src="../img/readme/th/100x.sm.svg" width="840" alt="100x Engineer Skill · เริ่มแล้วทำให้จบ · วิจัยและพัฒนาที่ Cursor/SpaceXSI นาน 18 เดือน · ร้านตัดผมที่เปิดไฟสว่างและหน้ากาก Guy Fawkes บนถนนในเมืองยามค่ำคืน">
   </picture>
 </p>
 
@@ -71,7 +71,7 @@ Cook อาจใช้เวลาหลายชั่วโมงและใ
 
 การรีวิวรวมกันได้สูงสุด 15 รอบ โดยจะหยุดเมื่อผลงานพร้อมปล่อย เมื่อทดสอบความพร้อมก่อนปล่อย 3 ครั้งติดกันแล้วไม่ดีขึ้น หรือเมื่อเหลือเวลาน้อยเกินไป ถ้าไม่ได้กำหนดเส้นตาย Cook จะไม่เริ่มจับเวลา
 
-เมื่อใช้สกิลแบบแยก หากลงชื่อเข้าใช้บริการโฮสต์ไว้ ระบบอาจเผยแพร่พรีวิวให้อัตโนมัติ ปลั๊กอิน Claude เก็บงานสร้างไว้ในเครื่อง หากต้องการปิดพรีวิว ให้รัน `100x config set deploy.preview off --global` แล้วใช้ `100x config` ตรวจว่ามีการตั้งค่าระดับโปรเจกต์ที่ใช้แทนค่ากลางหรือไม่ การเผยแพร่ขึ้นระบบจริงต้องได้รับอนุญาตจากคุณอย่างชัดเจน
+เมื่อใช้สกิลแบบแยก หากลงชื่อเข้าใช้บริการโฮสต์ไว้ ระบบอาจเผยแพร่พรีวิวให้อัตโนมัติ ปลั๊กอิน Claude เก็บงานสร้างไว้ในเครื่อง หากต้องการปิดพรีวิวเป็นค่าเริ่มต้น ให้รัน `100x config set deploy.preview off --global` จากนั้นรัน `100x config get deploy.preview` ในโปรเจกต์เพื่อตรวจค่าที่ใช้งานจริง การเผยแพร่ขึ้นระบบจริงต้องได้รับอนุญาตจากคุณอย่างชัดเจน
 
 **เริ่มทำไว้แล้ว?** [เปิดสำเนาโปรเจกต์ที่สะอาด](../finish-an-app.md) ใน Claude Code ให้ส่งเฉพาะคำสั่ง ส่วน Codex ให้ใช้ `$100x-cook`
 
@@ -97,7 +97,7 @@ Cook อาจใช้เวลาหลายชั่วโมงและใ
     <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="../img/readme/th/cook.lg.still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="../img/readme/th/cook.sm.still.svg">
     <source media="(min-width: 760px)" srcset="../img/readme/th/cook.lg.svg">
-    <img src="../img/readme/th/cook.sm.svg" alt="ระบุ — สิ่งที่แอปที่เสร็จสมบูรณ์ต้องมี · สร้าง — ลงมือตามรายการ · ตรวจ — ให้ผู้ประเมินคนใหม่ช่วยดู · ทำซ้ำ — ไม่เกินรอบรีวิวที่กำหนด">
+    <img src="../img/readme/th/cook.sm.svg" alt="ระบุ — แอปที่เสร็จต้องมีอะไร · สร้าง — ลงมือตามรายการ · ตรวจ — ให้ผู้ตรวจคนใหม่ดู · ทำซ้ำ — ไม่เกินรอบที่กำหนด">
   </picture>
 </p>
 
@@ -129,7 +129,7 @@ Cook อาจใช้เวลาหลายชั่วโมงและใ
     <source media="(prefers-reduced-motion: reduce)" srcset="../img/readme/th/receipt.still.svg">
     <img src="../img/readme/th/receipt.svg" width="400" align="top" alt="คูปองที่คิดย้อนทาง · SAVE10 ทำให้ตะกร้าราคา $49.00 กลายเป็น $53.90 · ผลลัพธ์ไม่มี $44.10 · แก้ไข · src/cart.mjs · SAVE10 ทำให้ตะกร้าเดิมกลายเป็น $44.10">
   </picture>
-  <img src="../img/readme/th/norules.svg" width="400" align="top" alt="คุณจะไม่ได้บันทึกหลักฐานถ้า · ไม่เคยแสดงบั๊กให้เห็น — การแก้บั๊กที่ไม่มีใครเห็นไม่พิสูจน์อะไรเลย · ยังมีบางอย่างไม่ผ่าน — การตรวจสอบที่ไม่ผ่านเพียงข้อเดียวก็เพียงพอ · โค้ดเปลี่ยนไปแล้วหลังจากนั้น — ต้องลองใหม่อีกครั้ง">
+  <img src="../img/readme/th/norules.svg" width="400" align="top" alt="ไม่มีบันทึกหลักฐานถ้า · ไม่เคยแสดงบั๊กให้เห็น — แก้บั๊กที่ไม่เคยเห็นก็พิสูจน์ไม่ได้ · ยังมีบางอย่างไม่ผ่าน — ไม่ผ่านข้อเดียวก็พอ · โค้ดเปลี่ยนไปแล้วหลังจากนั้น — ต้องลองใหม่อีกครั้ง">
 </p>
 
 <!-- benchmark: keep hidden until the owner approves the records -->
@@ -298,7 +298,7 @@ Claude Code, Cursor, Grok, Gemini CLI และ GitHub Copilot เริ่ม�
 
 | คุณเขียน | เกิดอะไรขึ้น |
 |---|---|
-| `3 versions` | สร้างไอเดียนั้น 3 เวอร์ชัน แล้วทำเวอร์ชันที่ดีที่สุดให้เสร็จ ใช้ตัวเลขใดก็ได้ |
+| `3 versions` | สร้างไอเดียนั้น 3 เวอร์ชัน แล้วทำเวอร์ชันที่ดีที่สุดให้เสร็จ เลือกได้ตั้งแต่ 1 ถึง 12 เวอร์ชัน |
 | `for 10 hours`, `for 2 days`, `until 6am` | ใช้เวลาที่กำหนดทั้งหมด การรันจะไม่จบก่อนกำหนด |
 | `5 rounds of judging` | รันรอบรีวิวตามจำนวนนั้น |
 | `max 5 subagents` | ใช้ซับเอเจนต์พร้อมกันได้สูงสุด 5 ตัว ค่าเริ่มต้นคือผู้ช่วย 1 ตัว |
@@ -395,5 +395,5 @@ node skills/100x/assets/property-checker.mjs
 ฉันเคยเป็นวิศวกรที่ Cursor [สิ่งที่เปลี่ยนแปลงจาก pstack](../../NOTICE.md) · [ต้นทาง](../upstream.md) · [ใบอนุญาต MIT](../../LICENSE)
 
 <p align="center">
-  <img src="../img/readme/th/star.svg" width="400" alt="ติดดาวที่เก็บนี้ไว้เพื่อหาพบอีกครั้ง">
+  <img src="../img/readme/th/star.svg" width="400" alt="ติดดาวไว้ จะได้หาเจออีก">
 </p>

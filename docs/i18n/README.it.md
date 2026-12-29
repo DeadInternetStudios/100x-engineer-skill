@@ -71,7 +71,7 @@ Cook può richiedere ore e consumare buona parte della quota del tuo piano. La c
 
 La revisione può arrivare a 15 cicli in tutto. Si ferma quando il lavoro è pronto, quando tre verifiche consecutive in vista della consegna non portano miglioramenti o quando rimane troppo poco tempo. In assenza di una scadenza, Cook lavora senza conto alla rovescia.
 
-Con le skill autonome, il servizio di hosting può pubblicare automaticamente un’anteprima se hai effettuato l’accesso. Il plugin Claude mantiene le build in locale. Per tenere disattivate le anteprime, esegui `100x config set deploy.preview off --global` e usa `100x config` per controllare se il progetto ha un’impostazione diversa. Per pubblicare in produzione serve la tua autorizzazione esplicita.
+Con le skill autonome, il servizio di hosting può pubblicare automaticamente un’anteprima se hai effettuato l’accesso. Il plugin Claude mantiene le build in locale. Per disattivare le anteprime per impostazione predefinita, esegui `100x config set deploy.preview off --global`. Nel progetto, controlla l’impostazione effettiva con `100x config get deploy.preview`. Per pubblicare in produzione serve la tua autorizzazione esplicita.
 
 **Hai già iniziato?** [Apri una copia pulita del tuo progetto](../finish-an-app.md). In Claude Code invia il comando da solo. In Codex usa `$100x-cook`.
 
@@ -298,7 +298,7 @@ Aggiungile al tuo messaggio per cambiare un’esecuzione. Funzionano con `/100x`
 
 | Scrivi | Cosa succede |
 |---|---|
-| `3 versions` | Sviluppa 3 versioni dell’idea e completa la migliore. Puoi indicare qualsiasi numero |
+| `3 versions` | Sviluppa 3 versioni dell’idea e completa la migliore. Puoi scegliere da 1 a 12 versioni |
 | `for 10 hours`, `for 2 days`, `until 6am` | L’esecuzione usa tutto il tempo indicato |
 | `5 rounds of judging` | Esegue il numero indicato di cicli di revisione |
 | `max 5 subagents` | Al massimo 5 sottoagenti alla volta. Per impostazione predefinita, 1 aiutante |

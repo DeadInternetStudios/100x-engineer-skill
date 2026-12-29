@@ -180,7 +180,8 @@ export function checkDraft(kit, run, approve = false) {
   }
   const result = validateRecord(record, context);
   const evidence = fromRoot(kit.root, 'evidence/' + run);
-  const files = inventory(evidence);
+  const emptyDirectories = [];
+  const files = inventory(evidence, '', emptyDirectories);
   checkEvidence(kit, record, files, saved);
   const existing = recordsOf(kit);
   assert.ok(!existing.some((item) => item.record.run === run), 'Duplicate approval');
@@ -190,7 +191,7 @@ export function checkDraft(kit, run, approve = false) {
       assert.ok(Date.parse(other.timing.stoppedAt) <= Date.parse(record.timing.startedAt), 'Sessions overlap or are out of order');
     }
   }
-  if (approve) return sealRecord(fromRoot(kit.root, 'approved/' + run), record, evidence, files);
+  if (approve) return sealRecord(fromRoot(kit.root, 'approved/' + run), record, evidence, files, emptyDirectories);
   return result;
 }
 

@@ -1,5 +1,5 @@
 {
-  "source": "89b6506394191da93a48d447004f72f380e4e862be4793b3c97e0a978ec3c371",
+  "source": "c218a8d67e66f751b12275d40027bd490a597eaf517a28d04ed7b9c2b7936da2",
   "bridge": "Baca README berbahasa Indonesia",
   "artwork": {
     "headline": "Tuntaskan yang Anda mulai",
@@ -75,7 +75,7 @@
     "cookIntro": "Berikan Cook aplikasi yang belum selesai atau ide baru. Cook mencari kebutuhan pelanggan, membangun bagian yang belum ada, lalu mencoba README pada salinan baru.",
     "cookCost": "Cook bisa berjalan berjam-jam dan menghabiskan cukup banyak kuota paket Anda. Secara default, Cook meminta penilaian atas 3 putaran penyempurnaan tampilan dan pengalaman pengguna, serta hingga 5 putaran tinjauan biasa. Jumlahnya bisa Anda ubah di pengaturan.",
     "cookStop": "Total tinjauan bisa mencapai 15 putaran. Cook berhenti saat hasilnya siap, jika 3 uji kesiapan rilis berturut-turut tidak menghasilkan perbaikan, atau jika waktu yang tersisa terlalu singkat. Jika Anda tidak memberikan tenggat, Cook tidak memulai penghitung waktu.",
-    "preview": "Dengan skill mandiri, layanan hosting dapat menerbitkan pratinjau secara otomatis jika Anda sudah masuk. Plugin Claude menyimpan build secara lokal. Untuk menonaktifkannya, jalankan `100x config set deploy.preview off --global` lalu gunakan `100x config` untuk memeriksa apakah pengaturan proyek menggantikan pengaturan global. Penerapan ke produksi perlu izin eksplisit dari Anda.",
+    "preview": "Dengan skill mandiri, layanan hosting dapat menerbitkan pratinjau secara otomatis jika Anda sudah masuk. Plugin Claude menyimpan build secara lokal. Untuk menonaktifkan pratinjau secara default, jalankan `100x config set deploy.preview off --global`. Di dalam proyek, jalankan `100x config get deploy.preview` untuk memeriksa pengaturan yang berlaku. Penerapan ke produksi perlu izin eksplisit dari Anda.",
     "existing": "**Sudah mulai?** [Buka salinan bersih proyek Anda](docs/finish-an-app.md). Di Claude Code, kirim perintahnya saja. Di Codex, gunakan `$100x-cook`.",
     "firstCook": "**Mulai dari nol?** Buka proyek baru yang masih kosong. Gunakan `/100x-mockup` untuk melihat gambaran awal dalam sekitar 15 menit tanpa tinjauan independen, atau kirim ini untuk membangun versi lengkap.",
     "cookWhy": "Untuk tukang cukur, ada satu tes penting sebelum hari Jumat. Jika dua orang mencoba memesan jadwal terakhir pada saat yang sama, hanya satu yang boleh mendapatkannya. [Yang diperiksa](skills/100x/references/product.md) · [Biaya](#what-it-costs) · [Izin](#what-it-touches)",
@@ -154,7 +154,7 @@
     "phrases": "### Frasa angka",
     "numbers": "Tambahkan frasa ini ke pesan Anda untuk mengubah sebuah proses. Semuanya berfungsi dengan `/100x`, `/100x-cook`, dan `/100x-overnight`. Dalam `/100x-cook`, waktu adalah batas, dan ia berhenti lebih awal saat sudah selesai. Kata lain, seperti \"cepat\" atau \"kilat\", tidak berpengaruh.",
     "phraseHead": "| Anda menulis | Yang terjadi |",
-    "versions": "| `3 versions` | Membangun 3 versi dari satu ide dan menuntaskan yang terbaik. Berlaku untuk angka berapa pun |",
+    "versions": "| `3 versions` | Membangun 3 versi dari satu ide dan menuntaskan yang terbaik. Pilih jumlah versi dari 1 sampai 12 |",
     "hours": "| `for 10 hours`, `for 2 days`, `until 6am` | Memakai seluruh waktu yang ditetapkan. Proses tidak selesai lebih awal |",
     "rounds": "| `5 rounds of judging` | Menjalankan putaran tinjauan sesuai jumlah yang Anda tulis |",
     "agentsMax": "| `max 5 subagents` | Hingga 5 subagen sekaligus. Secara default memakai 1 pembantu |",

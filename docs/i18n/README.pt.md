@@ -71,7 +71,7 @@ O Cook pode levar horas e consumir boa parte da cota do seu plano. Por padrão, 
 
 A revisão pode chegar a 15 rodadas no total. Ela para quando o trabalho está pronto, quando três testes consecutivos de prontidão para entrega não trazem nenhuma melhoria ou quando resta pouco tempo. Sem prazo definido, o Cook roda sem iniciar um cronômetro.
 
-Com as skills independentes, o serviço de hospedagem pode publicar uma prévia automaticamente se você estiver conectado. O plugin do Claude mantém as compilações locais. Para manter as prévias desativadas, execute `100x config set deploy.preview off --global` e use `100x config` para conferir se há uma configuração diferente no projeto. Publicar em produção exige sua autorização explícita.
+Com as skills independentes, o serviço de hospedagem pode publicar uma prévia automaticamente se você estiver conectado. O plugin do Claude mantém as compilações locais. Para desativar as prévias por padrão, execute `100x config set deploy.preview off --global`. Dentro do projeto, use `100x config get deploy.preview` para conferir a configuração em vigor. Publicar em produção exige sua autorização explícita.
 
 **Já começou?** [Abra uma cópia limpa do seu projeto](../finish-an-app.md). No Claude Code, envie o comando sozinho. No Codex, use `$100x-cook`.
 
@@ -298,7 +298,7 @@ Adicione estas frases à sua mensagem para mudar uma execução. Elas funcionam 
 
 | Você escreve | O que acontece |
 |---|---|
-| `3 versions` | Desenvolve 3 versões da ideia e termina a melhor. Você pode indicar qualquer número |
+| `3 versions` | Desenvolve 3 versões da ideia e termina a melhor. Você pode escolher de 1 a 12 versões |
 | `for 10 hours`, `for 2 days`, `until 6am` | A execução usa todo o tempo indicado |
 | `5 rounds of judging` | Faz o número indicado de rodadas de revisão |
 | `max 5 subagents` | Até 5 subagentes ao mesmo tempo. O padrão é 1 ajudante |

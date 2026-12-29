@@ -68,7 +68,7 @@ Each size stops at its first missed step. If a check fails or shows **Not reache
 
 ## Write a journey
 
-Start with one outcome. Save this as `"$review/journey.json"` and run `100x shots "$cart_url" --journey "$review/journey.json"` in the second terminal while the fixed cart is running. Look for two passing checks, then stop the server with Ctrl+C in the first terminal.
+Start with one outcome. Save this as `"$review/journey.json"` and run `100x shots "$cart_url" --journey "$review/journey.json"` in the second terminal while the fixed cart is running. Look for two passing checks and leave the server running for the larger-text check below.
 
 ```json
 {
@@ -123,6 +123,8 @@ Use `--out` with a new folder path or let the CLI create a folder under `.100x/j
 
 Use one suffix or up to four distinct suffixes for `extension`, such as `["mp4", "webm"]`. Use 1 to 12 lowercase letters or digits without dots. The filename match ignores case. `minBytes` takes a positive integer and defaults to 1. The runner also checks the header for PNG, JPG, JPEG, PDF, TTF, WOFF, WOFF2, WebM, and MP4.
 
+Use a download link or a control that starts the download during its click handler. If Chromium cannot tie the file to that activation, the check reports that it could not confirm the source.
+
 `"open": true` parses UTF-8 JSON or uses offline Chromium to decode PNG, JPG, JPEG, MP4, WebM, TTF, WOFF, and WOFF2. For images and videos, set positive integer `width` and `height` in `open` to require exact pixel dimensions. Videos must decode a frame after seeking and can check `durationMs` within 50 ms. The opening limit is 32 MiB. The runner deletes the temporary file after checking it. Inspect the content separately when it matters.
 
 ## Check that a backup works
@@ -161,7 +163,7 @@ Use a test app and sample data. Each size starts with fresh browser storage. Its
 100x shots "$cart_url" --viewports 390x844@3,1440x900 --large-text --fail-on-broken
 ```
 
-This standalone option doubles the computed root font size and takes an extra picture at each size, after regular `--steps` and before rotation. Fixed pixel font sizes stay fixed. Inspect the `large-text` picture and `matrix.md` for clipping and overflow. Test browser zoom, system text settings, and assistive technology separately.
+This standalone option doubles the computed root font size and takes an extra picture at each size, after regular `--steps` and before rotation. Fixed pixel font sizes stay fixed. Inspect the `large-text` picture and `matrix.md` for clipping and overflow. Stop the cart server with Ctrl+C in the first terminal when you finish. Test browser zoom, system text settings, and assistive technology separately.
 
 ## Review and finish a run
 

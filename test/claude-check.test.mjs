@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -12,22 +13,28 @@ const BIN = fileURLToPath(new URL('../bin/100x.mjs', import.meta.url));
 const execute = promisify(execFile);
 const NOW = new Date().toISOString();
 const CONTENT = JSON.stringify({ updated_at: NOW, items: ['PRIVATE_ITEM'] });
+const TEST_OPTIONS = { timeout: 30000 };
+const DIRECTORY_LINK = process.platform === 'win32' ? 'junction' : 'dir';
 
 function sandbox(t) {
-  const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), '100x-claude-check-'));
-  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const temp = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), '100x-claude-check-'));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const project = path.join(temp, 'project');
   const home = path.join(temp, 'home');
+  const outside = path.join(temp, 'outside');
   fs.mkdirSync(project);
   fs.mkdirSync(home);
+  fs.mkdirSync(outside);
   const env = {
     ...process.env, HOME: home, USERPROFILE: home, X100_HOME: path.join(home, '.100x'),
     NODE_OPTIONS: '', X100_DEBUG: 'true',
   };
+  delete env.NODE_TEST_CONTEXT;
   async function run(...args) {
     try {
       const { stdout, stderr } = await execute(process.execPath, [BIN, 'claude', 'check', ...args], {
-        cwd: project, env, encoding: 'utf8', timeout: 5000,
+        cwd: project, env, encoding: 'utf8', timeout: 5000, signal: t.signal,
+        killSignal: 'SIGKILL', windowsHide: true,
       });
       return { status: 0, output: stdout + stderr };
     } catch (error) {
@@ -41,7 +48,7 @@ function sandbox(t) {
     fs.writeFileSync(file, data);
     return file;
   }
-  return { temp, project, home, run, put };
+  return { project, home, outside, run, put };
 }
 
 function assertCheck(result, status, message) {
@@ -57,7 +64,7 @@ function gif(width = 32, height = width) {
   return bytes;
 }
 
-test('fresh checks nested local JSON fields and omits the values from its output', async (t) => {
+test('fresh checks nested local JSON fields and omits the values from its output', TEST_OPTIONS, async (t) => {
   const { put, run, home } = sandbox(t);
   const file = put('data/snapshot.json', JSON.stringify({
     meta: { collectedAt: NOW.replace('Z', '+00:00') },
@@ -71,7 +78,7 @@ test('fresh checks nested local JSON fields and omits the values from its output
   assert.deepEqual(fs.readdirSync(home), []);
 });
 
-test('fresh fails on stale, future, malformed and empty data without echoing input', async (t) => {
+test('fresh fails on stale, future, malformed and empty data without echoing input', TEST_OPTIONS, async (t) => {
   const { put, run } = sandbox(t);
   put('stale.json', JSON.stringify({ updated_at: new Date(Date.now() - 3600001).toISOString() }));
   put('future.json', JSON.stringify({ updated_at: Date.now() + 600000 }));
@@ -96,16 +103,16 @@ test('fresh fails on stale, future, malformed and empty data without echoing inp
     [['fresh', 'future.json', '--field', 'updated_at', '--field', 'PRIVATE_DUPLICATE'], /supported options/],
     [['fresh', 'future.json', '--PRIVATE_UNKNOWN'], /supported options/],
   ];
-  await Promise.all(cases.map(async ([args, message]) => assertCheck(await run(...args), 1, message)));
+  for (const [args, message] of cases) assertCheck(await run(...args), 1, message);
 });
 
-test('fresh confines reads to visible regular project files and visible own JSON keys', async (t) => {
-  const { put, project, temp, run } = sandbox(t);
-  const outside = path.join(temp, 'OPAQUE_OUTSIDE.json');
-  fs.writeFileSync(outside, CONTENT);
-  fs.symlinkSync(outside, path.join(project, 'OPAQUE_LINK.json'));
-  fs.symlinkSync(temp, path.join(project, 'OPAQUE_DIRECTORY'), 'dir');
-  fs.linkSync(outside, path.join(project, 'OPAQUE_HARD.json'));
+test('fresh confines reads to visible regular project files and visible own JSON keys', TEST_OPTIONS, async (t) => {
+  const { put, project, outside, run } = sandbox(t);
+  const external = path.join(outside, 'OPAQUE_OUTSIDE.json');
+  fs.writeFileSync(external, CONTENT);
+  fs.symlinkSync(external, path.join(project, 'OPAQUE_LINK.json'), 'file');
+  fs.symlinkSync(outside, path.join(project, 'OPAQUE_DIRECTORY'), DIRECTORY_LINK);
+  fs.linkSync(external, path.join(project, 'OPAQUE_HARD.json'));
   put('.PRIVATE_HIDDEN.json', CONTENT);
   put('credentials/PRIVATE_CONFIG.json', CONTENT);
   put('serviceAccount.json', CONTENT);
@@ -117,21 +124,21 @@ test('fresh confines reads to visible regular project files and visible own JSON
   const marker = path.join(project, 'ran-code');
   put('fixture.mjs', 'import fs from "node:fs"; fs.writeFileSync(' + JSON.stringify(marker) + ', "ran");');
   const inputs = [
-    '../OPAQUE_OUTSIDE.json', outside, 'OPAQUE_LINK.json', 'OPAQUE_HARD.json',
+    '../outside/OPAQUE_OUTSIDE.json', external, 'OPAQUE_LINK.json', 'OPAQUE_HARD.json',
     'OPAQUE_DIRECTORY/OPAQUE_OUTSIDE.json', '.PRIVATE_HIDDEN.json', 'credentials/PRIVATE_CONFIG.json',
     'serviceAccount.json', 'dir/../data.json', 'fixture.mjs',
   ];
   const fields = ['_PRIVATE_KEY', 'profile.__proto__.updated_at', 'profile.constructor', 'profile.apiKey'];
   const positive = await run('fresh', 'data.json');
   assertCheck(positive, 0, /pass {2}fresh/);
-  await Promise.all([
-    ...inputs.map(async (input) => assertCheck(await run('fresh', input), 1, /project|local/)),
-    ...fields.map(async (field) => assertCheck(await run('fresh', 'data.json', '--field', field), 1, /visible, non-sensitive JSON keys/)),
-  ]);
+  for (const input of inputs) assertCheck(await run('fresh', input), 1, /project|local/);
+  for (const field of fields) {
+    assertCheck(await run('fresh', 'data.json', '--field', field), 1, /visible, non-sensitive JSON keys/);
+  }
   assert.equal(fs.existsSync(marker), false);
 });
 
-test('fresh and assets make zero requests, including to a local redirect or SVG external reference', async (t) => {
+test('fresh and assets make zero requests, including to a local redirect or SVG external reference', TEST_OPTIONS, async (t) => {
   const { put, run } = sandbox(t);
   const requests = [];
   const server = createServer((request, response) => {
@@ -144,11 +151,13 @@ test('fresh and assets make zero requests, including to a local redirect or SVG 
       response.end(CONTENT);
     }
   });
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+  t.after(() => {
+    const closed = new Promise((resolve) => server.close(resolve));
+    server.closeAllConnections();
+    return closed;
   });
-  t.after(() => new Promise((resolve) => server.close(resolve)));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening', { signal: t.signal });
   const base = 'http://127.0.0.1:' + server.address().port;
   const credentials = base.replace('://', '://user:HTTP_SECRET@');
   put('snapshot.json', JSON.stringify({ updated_at: NOW, url: credentials + '/redirect' }));
@@ -162,11 +171,11 @@ test('fresh and assets make zero requests, including to a local redirect or SVG 
     [['fresh', 'snapshot.json'], 0, /pass {2}fresh/],
     [['assets', 'media'], 0, /pass {2}opens/],
   ];
-  await Promise.all(cases.map(async ([args, status, message]) => assertCheck(await run(...args), status, message)));
+  for (const [args, status, message] of cases) assertCheck(await run(...args), status, message);
   assert.deepEqual(requests, []);
 });
 
-test('assets check headers, image size, duplicate content, frame dimensions, and both budgets', async (t) => {
+test('assets check headers, image size, duplicate content, frame dimensions, and both budgets', TEST_OPTIONS, async (t) => {
   const { put, run } = sandbox(t);
   put('valid/nested/run_01.gif', gif());
   put('valid/nested/run_02.gif', Buffer.concat([gif(), Buffer.from([0])]));
@@ -221,18 +230,18 @@ test('assets check headers, image size, duplicate content, frame dimensions, and
     [['deep'], 1, /up to 32 levels deep/],
     [['valid', '--max-kb', 'Infinity'], 1, /positive number/],
   ];
-  await Promise.all(cases.map(async ([args, status, message]) => assertCheck(await run('assets', ...args), status, message)));
+  for (const [args, status, message] of cases) assertCheck(await run('assets', ...args), status, message);
 });
 
-test('assets reject linked files or scanned folders without disclosing their names', async (t) => {
-  const { put, project, temp, run } = sandbox(t);
-  const outside = path.join(temp, 'PRIVATE_OUTSIDE.gif');
-  fs.writeFileSync(outside, gif());
+test('assets reject linked files or scanned folders without disclosing their names', TEST_OPTIONS, async (t) => {
+  const { put, project, outside, run } = sandbox(t);
+  const external = path.join(outside, 'PRIVATE_OUTSIDE.gif');
+  fs.writeFileSync(external, gif());
   put('media/ordinary.gif', gif());
-  fs.symlinkSync(outside, path.join(project, 'media/OPAQUE_SYMLINK.gif'));
+  fs.symlinkSync(external, path.join(project, 'media/OPAQUE_SYMLINK.gif'), 'file');
   fs.mkdirSync(path.join(project, 'media-hard'));
-  fs.linkSync(outside, path.join(project, 'media-hard/OPAQUE_HARD.gif'));
-  fs.symlinkSync(temp, path.join(project, 'OPAQUE_OUTSIDE_FOLDER'), 'dir');
+  fs.linkSync(external, path.join(project, 'media-hard/OPAQUE_HARD.gif'));
+  fs.symlinkSync(outside, path.join(project, 'OPAQUE_OUTSIDE_FOLDER'), DIRECTORY_LINK);
   const cases = ['media', 'media-hard', 'OPAQUE_OUTSIDE_FOLDER', '..'];
-  await Promise.all(cases.map(async (folder) => assertCheck(await run('assets', folder), 1, /links|visible path/)));
+  for (const folder of cases) assertCheck(await run('assets', folder), 1, /links|visible path/);
 });
