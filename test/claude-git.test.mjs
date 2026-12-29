@@ -20,7 +20,7 @@ function fixture(t) {
   const system = Object.fromEntries(['PATH', 'SystemRoot', 'WINDIR', 'PATHEXT', 'TEMP', 'TMP', 'TMPDIR']
     .filter((name) => process.env[name] !== undefined)
     .map((name) => [name, process.env[name]]));
-  const env = { ...system, HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const env = { ...system, HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
   const options = { cwd: project, env, encoding: 'utf8', timeout: 10000 };
   const git = (...args) => execFileSync('git', [
     '-c', 'user.name=Git fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', ...args,
@@ -56,6 +56,14 @@ test('Claude resolves Git from an outside PATH and refuses executable links into
   const box = fixture(t);
   box.git('init', '-q', '-b', 'main');
   box.addCommit();
+  if (WINDOWS) {
+    // Report link counts without publishing any user-specific paths.
+    for (const dir of box.options.env.PATH.split(path.delimiter)) {
+      if (!path.isAbsolute(dir)) continue;
+      const stat = fs.statSync(path.join(dir, 'git.exe'), { throwIfNoEntry: false });
+      if (stat) t.diagnostic('Git executable on PATH has ' + stat.nlink + ' link(s)');
+    }
+  }
   const filename = WINDOWS ? 'git.exe' : 'git';
   const selected = path.join(box.project, filename);
   const outsideBin = path.join(box.dir, 'bin');

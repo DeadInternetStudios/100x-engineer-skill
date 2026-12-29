@@ -46,7 +46,7 @@ function fixture() {
     job('lint', ['npm run lint']),
     job('skill-lint', ['node scripts/skill-lint.mjs']),
     job('scorecard', ['node scripts/scorecard-gate.mjs --mode local']),
-    job('coderabbit', ['node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER"']),
+    job('coderabbit', ['node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER" --timeout 2100']),
     job('ci-green', ['node scripts/ci-green.mjs --expect test,lint,skill-lint,scorecard,coderabbit']),
   ];
   const check = {

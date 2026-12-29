@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { cli, sandbox } from './helpers.mjs';
@@ -50,7 +49,7 @@ function checkpoint(t) {
   });
   const gitEnv = {
     SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR,
-    ...box.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1',
+    ...box.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
   };
   const git = (...args) => execFileSync('git', [
     '-c', 'user.name=Handoff fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', ...args,

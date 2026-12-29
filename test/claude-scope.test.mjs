@@ -31,7 +31,7 @@ function fixture(t) {
     .map((name) => [name, process.env[name]]));
   const env = {
     ...system, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config'),
-    GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
   };
   const cli = (args, { cwd = project, variables = {} } = {}) => {
     const result = spawnSync(process.execPath, [BIN, ...args], { cwd, env: { ...env, ...variables }, encoding: 'utf8', timeout: 10000 });

@@ -398,6 +398,60 @@ test('a process stopped before the first npx manifest can retry and uninstall th
   assert.ok(!fs.existsSync(w.skills));
 });
 
+function stopAfterFirstCopy(box, npx) {
+  const { home, copy } = where(box);
+  const fault = path.join(box.dir, 'stop-after-copy.mjs');
+  fs.writeFileSync(fault, `
+    import fs from 'node:fs';
+    const rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      rename(from, to);
+      if (to === process.env.X100_TEST_COPY) process.exit(71);
+    };
+  `);
+  const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(fault).href}`, X100_TEST_COPY: copy };
+  const stopped = cli(['install', '--json'], { env, bin: npx.bin });
+  assert.equal(stopped.code, 71, stopped.out + stopped.err);
+  assert.ok(fs.existsSync(path.join(copy, 'bin', '100x.mjs')));
+  assert.ok(!fs.existsSync(path.join(home, 'install.pending')));
+  assert.ok(!fs.existsSync(path.join(home, 'install.json')));
+}
+
+test('retry claims the first npx copy even when the process stopped before recording edits', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const npx = npxCopy(box);
+  const w = where(box);
+  stopAfterFirstCopy(box, npx);
+  const retry = run(box, npx, '--json');
+  assert.equal(retry.code, 0, retry.out + retry.err);
+  const record = JSON.parse(fs.readFileSync(path.join(w.home, 'install.json'), 'utf8'));
+  assert.equal(record.package, w.copy);
+  assert.ok(record.dirs.includes(w.home));
+  assert.ok(fs.existsSync(path.join(w.skills, '100x-cook', 'SKILL.md')));
+  assert.ok(list(w.home).every((name) => !name.startsWith('pkg.swap-')));
+  const removed = run(box, npx, '--uninstall', '--json');
+  assert.equal(removed.code, 0, removed.out + removed.err);
+  assert.ok(!fs.existsSync(w.home));
+  assert.ok(!fs.existsSync(w.skills));
+});
+
+test('a first-copy record does not claim another folder placed at the package path', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const npx = npxCopy(box);
+  const { home, copy } = where(box);
+  stopAfterFirstCopy(box, npx);
+  const original = path.join(box.dir, 'original-package');
+  fs.renameSync(copy, original);
+  fs.cpSync(original, copy, { recursive: true });
+  const retry = run(box, npx, '--json');
+  assert.equal(retry.code, 1, retry.out + retry.err);
+  assert.ok(events(retry).some(({ detail }) => detail.includes('an existing package folder is not recorded')));
+  assert.ok(!fs.existsSync(path.join(home, 'install.json')));
+  assert.ok(fs.existsSync(path.join(copy, 'bin', '100x.mjs')));
+});
+
 test('a swap that fails on its second rename puts the old copy back', () => {
   const box = sandbox();
   const home = path.join(box.home, 'elsewhere');

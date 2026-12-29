@@ -43,7 +43,7 @@ test('the CLI-only Claude coupon exercise leaves a local before and after receip
     ...system, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config'),
     APPDATA: path.join(home, 'AppData', 'Roaming'), LOCALAPPDATA: path.join(home, 'AppData', 'Local'),
     TMPDIR: dir, TMP: dir, TEMP: dir,
-    GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_OPTIONAL_LOCKS: '0',
+    GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_OPTIONAL_LOCKS: '0',
   };
   const run = (program, args, expected = 0) => {
     const result = spawnSync(program, args, { cwd: project, env, encoding: 'utf8', timeout: 20_000 });

@@ -23,7 +23,7 @@ const REQUIRED_JOBS = new Map([
   ['lint', ['Run npm run lint']],
   ['skill-lint', ['Run node scripts/skill-lint.mjs']],
   ['scorecard', ['Run node scripts/scorecard-gate.mjs --mode local']],
-  ['coderabbit', ['Run node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER"']],
+  ['coderabbit', ['Run node scripts/coderabbit-gate.mjs --sha "$HEAD_SHA" --pr "$PR_NUMBER" --timeout 2100']],
   ['ci-green', ['Run node scripts/ci-green.mjs --expect test,lint,skill-lint,scorecard,coderabbit']],
 ]);
 

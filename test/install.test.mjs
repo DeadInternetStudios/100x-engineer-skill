@@ -138,11 +138,81 @@ test('retry after an interrupted first install records only installer-owned entr
   assert.ok(owned.files.some((record) => record.path === path.join(global, 'repo')));
   assert.ok(owned.links.every((record) => record.path !== userSkill));
   assert.ok(owned.files.every((record) => record.path !== config));
-  for (const dir of [global, skills, bin]) assert.ok(entries(dir).every((name) => !name.startsWith('.100x-install-')));
+  for (const dir of [global, skills, bin]) assert.ok(entries(dir).every((name) => !name.startsWith('.100x.install-')));
   const removed = install(box, '--uninstall', '--json');
   assert.equal(removed.code, 0, removed.out + removed.err);
   assert.deepEqual(entries(skills), ['100x-status']);
   assert.deepEqual(entries(global), ['config.json']);
+});
+
+test('a destination created during staging is preserved and earlier edits roll back', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const { global, skills, bin } = layout(box);
+  fs.mkdirSync(skills, { recursive: true });
+  const target = path.join(skills, '100x-cook');
+  const fault = path.join(box.dir, 'create-destination-during-staging.mjs');
+  write(fault, `
+    import fs from 'node:fs';
+    import path from 'node:path';
+    const write = fs.writeFileSync;
+    fs.writeFileSync = (file, content, ...options) => {
+      write(file, content, ...options);
+      if (typeof file === 'string' && path.basename(file) === 'target' && JSON.parse(content)[0] === process.env.X100_TEST_DEST) {
+        write(process.env.X100_TEST_DEST, 'The owner created this file.', { flag: 'wx' });
+      }
+    };
+  `);
+  const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(fault).href}`, X100_TEST_DEST: target };
+  const result = cli(['install', '--no-unslop', '--json'], { env });
+  assert.equal(result.code, 1, result.out + result.err);
+  const { events } = JSON.parse(result.out);
+  assert.ok(events.some(({ status, path: file, detail }) => status === 'failed' && file === target && detail.includes('destination changed')));
+  assert.ok(events.every(({ status }) => status !== 'rollback error'));
+  assert.equal(fs.readFileSync(target, 'utf8'), 'The owner created this file.');
+  assert.deepEqual(entries(skills), ['100x-cook']);
+  assert.deepEqual(entries(global), []);
+  assert.deepEqual(entries(bin), []);
+});
+
+test('retry and uninstall recover a process stopped before a staged link was ready', (t) => {
+  for (const followup of [[], ['--uninstall']]) {
+    const box = sandbox();
+    t.after(box.cleanup);
+    const { global, skills } = layout(box);
+    fs.mkdirSync(skills, { recursive: true });
+    const owner = path.join(box.dir, 'owner-skill');
+    fs.mkdirSync(owner);
+    const replaced = path.join(skills, '100x');
+    const concurrent = path.join(skills, '100x-cook');
+    symlink(owner, replaced);
+    const fault = path.join(box.dir, 'stop-during-stage.mjs');
+    write(fault, `
+      import fs from 'node:fs';
+      import path from 'node:path';
+      const link = fs.symlinkSync;
+      fs.symlinkSync = (target, staged, type) => {
+        link(target, staged, type);
+        if (path.basename(staged) !== 'new') return;
+        const marker = fs.readFileSync(path.join(path.dirname(staged), 'target'), 'utf8');
+        if (marker === process.env.X100_TEST_DEST || (marker.startsWith('[') && JSON.parse(marker)[0] === process.env.X100_TEST_DEST)) {
+          fs.writeFileSync(process.env.X100_TEST_DEST, 'The owner created this file.', { flag: 'wx' });
+          process.exit(71);
+        }
+      };
+    `);
+    const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(fault).href}`, X100_TEST_DEST: concurrent };
+    const args = ['install', '--no-unslop', '--force', '--json'];
+    const stopped = cli(args, { env });
+    assert.equal(stopped.code, 71, stopped.out + stopped.err);
+    assert.equal(fs.realpathSync(replaced), fs.realpathSync(path.join(ROOT, 'skills', '100x')));
+    const result = cli([...args, ...followup], { env: box.env });
+    assert.equal(result.code, followup.length ? 0 : 1, result.out + result.err);
+    assert.equal(fs.realpathSync(replaced), owner);
+    assert.equal(fs.readFileSync(concurrent, 'utf8'), 'The owner created this file.');
+    assert.deepEqual(entries(skills), ['100x', '100x-cook']);
+    assert.ok(!fs.existsSync(path.join(global, 'install.pending')));
+  }
 });
 
 test('retry refreshes the recorded hash of an owned file that already has the desired content', (t) => {
