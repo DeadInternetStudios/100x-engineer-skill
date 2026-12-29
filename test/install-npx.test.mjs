@@ -586,6 +586,32 @@ test('a second stale-lock reclaimer cannot displace the new live owner', (t) => 
   assert.deepEqual(list(home), []);
 });
 
+test('a process stopped immediately after opening the pid file leaves a recoverable lock', (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const home = where(box).home;
+  const pid = path.join(home, 'install.lock', 'pid');
+  const stopped = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs';
+    import { lockInstall } from ${JSON.stringify(new URL('../lib/package-copy.mjs', import.meta.url).href)};
+    const open = fs.openSync;
+    fs.openSync = (file, ...args) => {
+      const fd = open(file, ...args);
+      if (file === process.argv[2]) process.exit(77);
+      return fd;
+    };
+    lockInstall(process.argv[1]);
+  `, home, pid]);
+  assert.equal(stopped.status, 77, stopped.stderr.toString());
+  assert.equal(fs.statSync(pid).size, 0);
+  const old = new Date(Date.now() - 60_000);
+  fs.utimesSync(pid, old, old);
+  const retry = lockInstall(home, { waitMs: 1000 });
+  assert.equal(fs.readFileSync(pid, 'utf8'), String(process.pid));
+  retry.release();
+  assert.deepEqual(list(home), []);
+});
+
 test('a failed pid write removes the incomplete lock and newly created home', (t) => {
   const box = sandbox();
   t.after(() => box.cleanup());
