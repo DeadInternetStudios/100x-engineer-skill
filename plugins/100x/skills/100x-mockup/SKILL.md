@@ -24,7 +24,7 @@ Answer one visual question. “Can someone compare two trips on a phone without 
 
 Before starting the clock, check that the owner can provide the evidence key, ready browser and approved local app described in `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/shots.md`. If a capture cannot be made, the visual result stays unverified.
 
-For a new project run follow `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/open.md`, set `100x claude run set mode mockup` and immediately start the agreed short clock, normally `100x claude clock set +15m`. Never relabel a longer run as a mockup. Write the question, brief and concrete asks in `.100x/project.md`. A mockup skips the full planning and polish checks.
+For a new project follow `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/open.md`. In step 3, immediately after logging the start row, set `100x claude run set mode mockup` and start the agreed short clock once, normally `100x claude clock set +15m`. Then continue with step 4. Never relabel a longer run as a mockup. Write the question, brief and concrete asks in `.100x/project.md`. A mockup skips the full planning and polish checks.
 
 Choose one world from `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/looks.md`. Use `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/mobile-web.md`. Build just enough of the interaction for the answer to be observable. Try narrow and wide layouts, including one difficult input. Use `${CLAUDE_PLUGIN_ROOT}/skills/100x/references/shots.md` for the final evidence. Log the core verdict. Record zero polish passes and an honest review status.
 
