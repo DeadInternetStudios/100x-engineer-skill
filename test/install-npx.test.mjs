@@ -504,6 +504,36 @@ test('the copied doctor runs under the install lock and a thrown check releases 
   assert.ok(!fs.existsSync(path.join(w.home, 'install.lock')));
 });
 
+test('uninstall waits for the install lock before removing the copied package', async (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const npx = npxCopy(box);
+  const w = where(box);
+  const installed = run(box, npx, '--no-unslop');
+  assert.equal(installed.code, 0, installed.err);
+  const lock = lockInstall(w.home);
+  const child = spawn(process.execPath, [npx.bin, 'install', '--uninstall'], { env: { ...process.env, ...box.env }, cwd: box.project });
+  const result = done(child);
+  let present;
+  try {
+    await Promise.race([result, new Promise((resolve) => {
+      let message = '';
+      child.stderr.on('data', (chunk) => {
+        message += chunk;
+        if (message.includes('Another 100x install is running')) resolve();
+      });
+    })]);
+    present = fs.existsSync(path.join(w.copy, 'lib', 'doctor.mjs'));
+  } finally {
+    lock.release();
+  }
+  const removed = await result;
+  assert.match(removed.err, /Another 100x install is running/);
+  assert.ok(present);
+  assert.equal(removed.code, 0, removed.err);
+  assert.ok(!fs.existsSync(w.home));
+});
+
 test('two installs started at once, from two npm caches, leave one whole install', async () => {
   for (let round = 1; round <= 2; round += 1) {
     const box = sandbox();
