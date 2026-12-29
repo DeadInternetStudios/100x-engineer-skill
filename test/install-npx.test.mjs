@@ -549,6 +549,56 @@ test('two installs started at once, from two npm caches, leave one whole install
   }
 });
 
+test('a queued installer recreates the home after uninstall releases its lock', (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const home = where(box).home;
+  const uninstalling = lockInstall(home);
+  t.mock.method(console, 'error', () => uninstalling.release(), { times: 1 });
+  const queued = lockInstall(home, { waitMs: 2000 });
+  assert.deepEqual(queued.made, [home]);
+  queued.release();
+  assert.ok(!fs.existsSync(home));
+});
+
+test('a second stale-lock reclaimer cannot displace the new live owner', (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const home = where(box).home;
+  const lock = path.join(home, 'install.lock');
+  fs.mkdirSync(lock, { recursive: true });
+  const ended = spawnSync(process.execPath, ['-e', '']);
+  fs.writeFileSync(path.join(lock, 'pid'), String(ended.pid));
+  const mkdir = fs.mkdirSync;
+  let winner;
+  t.mock.method(fs, 'mkdirSync', (dir, ...args) => {
+    if (path.basename(dir).startsWith('reclaim-') && !winner) {
+      // Model another process completing recovery after our stale read.
+      fs.rmSync(lock, { recursive: true });
+      winner = lockInstall(home);
+    }
+    return mkdir(dir, ...args);
+  });
+  t.mock.method(console, 'error', () => {});
+  assert.throws(() => lockInstall(home, { waitMs: 300 }), /another 100x install/);
+  assert.equal(fs.readFileSync(path.join(lock, 'pid'), 'utf8'), String(process.pid));
+  winner.release();
+  assert.deepEqual(list(home), []);
+});
+
+test('a failed pid write removes the incomplete lock and newly created home', (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const home = where(box).home;
+  const write = fs.writeFileSync;
+  t.mock.method(fs, 'writeFileSync', (file, ...args) => {
+    if (typeof file === 'number' && args[0] === String(process.pid)) throw new Error('disk full');
+    return write(file, ...args);
+  });
+  assert.throws(() => lockInstall(home), /disk full/);
+  assert.ok(!fs.existsSync(home));
+});
+
 test('the install lock waits for a run that is there, takes over one that is gone, and gives up the home it made when nothing came into it', () => {
   const box = sandbox();
   const home = path.join(box.home, 'made-here', '.100x');
