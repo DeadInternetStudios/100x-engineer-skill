@@ -809,6 +809,17 @@ test('recovery keeps the whole package when a process stops before or after publ
     assert.equal(fs.readFileSync(path.join(dir, updated), 'utf8'), fs.readFileSync(path.join(expected, updated), 'utf8'));
     assert.deepEqual(list(home), ['pkg']);
   }
+
+  for (const phase of ['before', 'after']) {
+    const { home } = where(box);
+    const first = run(box, old, '--json');
+    assert.equal(first.code, 0, first.out + first.err);
+    const stopped = spawnSync(process.execPath, ['--input-type=module', '--eval', stop, home, newer.dir, phase], { env: { ...process.env, ...box.env }, encoding: 'utf8' });
+    assert.equal(stopped.status, 71, stopped.stdout + stopped.stderr);
+    const undo = run(box, old, '--uninstall', '--json');
+    assert.equal(undo.code, 0, undo.out + undo.err);
+    assert.ok(!fs.existsSync(home), `uninstall recovered the swap ${phase} publication`);
+  }
 });
 
 test('a real npm exec of the packed package installs it, and the install outlives npm\'s cache', { skip: WINDOWS ? 'npm exec unpacks differently on Windows, which was not measured' : false }, () => {
