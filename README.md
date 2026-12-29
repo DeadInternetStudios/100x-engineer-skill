@@ -71,7 +71,7 @@ Cook can take hours and use a large share of your plan. By default it asks for t
 
 Review can extend to 15 rounds in total. It stops when the work is ready, three ship tests in a row bring no improvement, or there is too little time left. Without a deadline Cook starts no clock.
 
-With the standalone skills, signed-in hosting can publish a preview automatically. The Claude plugin keeps builds local. To keep previews off, run `100x config set deploy.preview off --global` and check for project overrides with `100x config`. Production needs your explicit permission.
+With the standalone skills, signed-in hosting can publish a preview automatically. The Claude plugin keeps builds local. To turn off previews by default, run `100x config set deploy.preview off --global`. In your project, run `100x config get deploy.preview` to check the effective setting. Production needs your explicit permission.
 
 **Already started?** [Open a clean copy of your project](docs/finish-an-app.md). In Claude Code send the command alone. In Codex use `$100x-cook`.
 
@@ -298,7 +298,7 @@ Add these to your message to change a run. They work with `/100x`, `/100x-cook` 
 
 | You write | What happens |
 |---|---|
-| `3 versions` | Builds 3 versions of the idea and finishes the best. Any number works |
+| `3 versions` | Builds 3 versions of the idea and finishes the best. Choose 1 to 12 versions |
 | `for 10 hours`, `for 2 days`, `until 6am` | Uses all that time. The run won't finish early |
 | `5 rounds of judging` | Runs that many review rounds |
 | `max 5 subagents` | At most 5 subagents at once. The default is 1 helper |

@@ -56,7 +56,7 @@ Read the failing output. Fix the cause in the app, not in the check. Never loose
 
 ## Before the tag
 
-Run `100x finish --check --stage must-not-break`. This check writes nothing. Every changed code file needs a property or a waiver. If Git could not list changes, say coverage is unknown and check `100x verify gaps` in the repository.
+Run `100x finish --check --stage must-not-break`. This check writes nothing. When verification is enabled, every changed code file needs a property or a waiver. The owner's `no verification` skips that requirement. If Git could not list changes, say coverage is unknown and check `100x verify gaps` in the repository.
 
 Record `polishPasses` as a whole number from zero up. Each pass needs a readable screenshot from `100x shots` in `.100x/shots/pass-N`. An empty folder, a failed capture or a contact sheet alone does not count. A project with no screen records why with `100x run set matrixSkipped "<reason>"`. Fix what the check names, run it again, then tag.
 

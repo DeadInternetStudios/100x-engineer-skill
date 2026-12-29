@@ -27,7 +27,7 @@ The owner reads what you write. A setting name, a setting value or an internal s
 | fill clock | working for the whole time you asked for, not stopping early |
 | judge round | the judge looks, you fix, a fresh judge looks again. A normal run has one look at everything, and a second when the first was not clean. A longer review looks at the code, then the UI and UX, and last asks if it is ready to ship |
 | grind | the judge looks, you fix, and a fresh judge looks again, until ready, three ship tests without improvement, 15 rounds or too little time |
-| cook | one sentence in, a finished product out: it works out what the product needs, builds it, and goes on until a judge says it is ready to ship |
+| cook | one sentence in, a finished product out: it works out what the product needs, builds it, and stops when a judge says it is ready, three ship tests in a row bring no improvement, 15 review rounds finish or too little time remains |
 | receipt, proof | the short proof at the end of a fix or a feature: what was tried, before and after, and what was not checked |
 | adhd | a short back and forth, a few lines and one question at a time |
 | solo | the whole run done by the model in this chat alone, with no helpers and no second model. It checks its own work in writing at every step, and says nobody else looked |
