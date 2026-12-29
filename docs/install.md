@@ -35,7 +35,7 @@ The same checkout can be installed again. The installer reports `unchanged` for 
 Each release has one file, `100x-engineer-skill-<version>.tgz`. The commands below verify SHA-256 and install only on a match. Stop if any command fails. Use a new empty directory for the download. No clone is needed.
 
 - Version: `0.2.1`
-- SHA-256: `eb884407abd798239678d0347dcf5159ea0a3afc37e6c3d4f32b311eca9a91e8`
+- SHA-256: `9ad379c927ac7b5457b57ed3f68992f23ef3dfb2dffaf9d2aba5d947edb9c03c`
 
 **Using the Claude marketplace plugin?** Skip the standalone commands below. [Use the CLI-only steps](#cli-only-for-the-claude-marketplace). Check that the release above matches the plugin before you download anything. If it differs, wait for a matching verified release.
 
@@ -45,7 +45,7 @@ On macOS and Linux:
 
 ```bash
 curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz &&
-echo "eb884407abd798239678d0347dcf5159ea0a3afc37e6c3d4f32b311eca9a91e8  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
+echo "9ad379c927ac7b5457b57ed3f68992f23ef3dfb2dffaf9d2aba5d947edb9c03c  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
 npm install -g --ignore-scripts ./100x-engineer-skill-0.2.1.tgz &&
 x100_npm_root="$(npm root -g)" &&
 node "$x100_npm_root/100x-engineer-skill/bin/100x.mjs" install --also claude
@@ -60,7 +60,7 @@ On Windows, in PowerShell:
   curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz
   if ($LASTEXITCODE -ne 0) { throw 'Download failed. Nothing was installed.' }
   $x100Archive = '.\100x-engineer-skill-0.2.1.tgz'
-  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'eb884407abd798239678d0347dcf5159ea0a3afc37e6c3d4f32b311eca9a91e8') {
+  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne '9ad379c927ac7b5457b57ed3f68992f23ef3dfb2dffaf9d2aba5d947edb9c03c') {
     throw 'The checksum does not match. Nothing was installed.'
   }
   npm install -g --ignore-scripts $x100Archive
@@ -86,7 +86,7 @@ On macOS and Linux:
 
 ```bash
 curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz &&
-echo "eb884407abd798239678d0347dcf5159ea0a3afc37e6c3d4f32b311eca9a91e8  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
+echo "9ad379c927ac7b5457b57ed3f68992f23ef3dfb2dffaf9d2aba5d947edb9c03c  100x-engineer-skill-0.2.1.tgz" | shasum -a 256 -c - &&
 npm install -g --ignore-scripts ./100x-engineer-skill-0.2.1.tgz &&
 x100_npm_root="$(npm root -g)" &&
 node "$x100_npm_root/100x-engineer-skill/bin/100x.mjs" claude version
@@ -101,7 +101,7 @@ On Windows, in PowerShell:
   curl.exe -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.2.1/100x-engineer-skill-0.2.1.tgz
   if ($LASTEXITCODE -ne 0) { throw 'Download failed. Nothing was installed.' }
   $x100Archive = '.\100x-engineer-skill-0.2.1.tgz'
-  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'eb884407abd798239678d0347dcf5159ea0a3afc37e6c3d4f32b311eca9a91e8') {
+  if ((Get-FileHash $x100Archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne '9ad379c927ac7b5457b57ed3f68992f23ef3dfb2dffaf9d2aba5d947edb9c03c') {
     throw 'The checksum does not match. Nothing was installed.'
   }
   npm install -g --ignore-scripts $x100Archive
