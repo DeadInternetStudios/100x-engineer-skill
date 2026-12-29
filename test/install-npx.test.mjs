@@ -486,6 +486,24 @@ const done = (child) => new Promise((resolve) => {
   child.on('close', (code) => resolve({ code, out, err }));
 });
 
+test('the copied doctor runs under the install lock and a thrown check releases it', (t) => {
+  const box = sandbox();
+  t.after(() => box.cleanup());
+  const npx = npxCopy(box);
+  const w = where(box);
+  const doctor = path.join(npx.dir, 'lib', 'doctor.mjs');
+  fs.appendFileSync(doctor, `
+    if (import.meta.url === ${JSON.stringify(pathToFileURL(path.join(w.copy, 'lib', 'doctor.mjs')).href)}) {
+      const pid = (await import('node:fs')).readFileSync(new URL('../../install.lock/pid', import.meta.url), 'utf8');
+      if (pid === String(process.pid)) throw new Error('doctor observed its install lock');
+    }
+  `);
+  const result = run(box, npx, '--no-unslop');
+  assert.equal(result.code, 1);
+  assert.match(result.err, /doctor observed its install lock/);
+  assert.ok(!fs.existsSync(path.join(w.home, 'install.lock')));
+});
+
 test('two installs started at once, from two npm caches, leave one whole install', async () => {
   for (let round = 1; round <= 2; round += 1) {
     const box = sandbox();
