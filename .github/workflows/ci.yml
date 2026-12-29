@@ -43,6 +43,7 @@ jobs:
           node-version: ${{ matrix.node }}
       # The fast lane leaves out the tests that drive a real browser. Run `npm test` on a machine with Playwright for those.
       - run: npm run test:fast
+      - run: node scripts/test-packed-install.mjs
       - run: node bin/100x.mjs validate --prose
       - run: node scripts/vendor-companions.mjs --check
       - run: node scripts/stamp-skills.mjs --check
@@ -64,6 +65,10 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run lint
+      # Keep the five fast jobs independent of browsers. Check the README and
+      # sharing artwork once on the runner that installs development tools.
+      - run: node node_modules/playwright/cli.js install chromium --only-shell
+      - run: node --test test/visual/readme.mjs test/visual/cards.mjs test/visual/lettering.mjs
 
   # Text of the skills against a short list of findings that scanners have reported before. A guard, not a scanner.
   skill-lint:

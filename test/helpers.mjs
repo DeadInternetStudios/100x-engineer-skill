@@ -11,6 +11,9 @@ import { browserCacheDir, resolvePlaywright } from '../lib/playwright.mjs';
 
 const REAL_BROWSER_CACHE = browserCacheDir();
 const PLAYWRIGHT_BASE = resolvePlaywright()?.base;
+// A host installation under the developer's home is a different prefix. Don't leak it into a simulated first install.
+const testPath = (process.env.PATH ?? '').split(path.delimiter).filter((dir) =>
+  !['100x', '100x.cmd', '100x.exe'].some((file) => fs.existsSync(path.join(dir, file)))).join(path.delimiter);
 // Tests that start a gallery in this process point X100_HOME at a sandbox, and Playwright must still resolve there.
 if (PLAYWRIGHT_BASE) process.env.X100_PLAYWRIGHT_FROM ??= PLAYWRIGHT_BASE;
 
@@ -31,7 +34,7 @@ export function sandbox() {
     dir,
     home,
     project,
-    env: { HOME: home, USERPROFILE: home, X100_HOME: path.join(home, '.100x'), X100_SKILLS_DIR: path.join(home, '.agents', 'skills'), PLAYWRIGHT_BROWSERS_PATH: REAL_BROWSER_CACHE, ...(PLAYWRIGHT_BASE ? { X100_PLAYWRIGHT_FROM: PLAYWRIGHT_BASE } : {}) },
+    env: { HOME: home, USERPROFILE: home, PATH: testPath, X100_HOME: path.join(home, '.100x'), X100_SKILLS_DIR: path.join(home, '.agents', 'skills'), PLAYWRIGHT_BROWSERS_PATH: REAL_BROWSER_CACHE, ...(PLAYWRIGHT_BASE ? { X100_PLAYWRIGHT_FROM: PLAYWRIGHT_BASE } : {}) },
     cleanup: () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
   };
 }
