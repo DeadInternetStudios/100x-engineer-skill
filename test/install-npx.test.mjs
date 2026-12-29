@@ -410,12 +410,30 @@ function stopAfterFirstCopy(box, npx) {
     };
   `);
   const env = { ...box.env, NODE_OPTIONS: `--import=${pathToFileURL(fault).href}`, X100_TEST_COPY: copy };
-  const stopped = cli(['install', '--json'], { env, bin: npx.bin });
+  const manifest = path.join(home, 'install.json');
+  const before = fs.existsSync(manifest) ? fs.readFileSync(manifest, 'utf8') : null;
+  const stopped = cli(before ? ['install', '--force', '--json'] : ['install', '--json'], { env, bin: npx.bin });
   assert.equal(stopped.code, 71, stopped.out + stopped.err);
   assert.ok(fs.existsSync(path.join(copy, 'bin', '100x.mjs')));
   assert.ok(!fs.existsSync(path.join(home, 'install.pending')));
-  assert.ok(!fs.existsSync(path.join(home, 'install.json')));
+  assert.equal(fs.existsSync(manifest) ? fs.readFileSync(manifest, 'utf8') : null, before);
 }
+
+test('an interrupted conversion from a clone can retry with the original links', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const npx = npxCopy(box);
+  const w = where(box);
+  const first = cli(['install', '--json'], { env: box.env });
+  assert.equal(first.code, 0, first.out + first.err);
+  stopAfterFirstCopy(box, npx);
+  const retry = run(box, npx, '--force', '--json');
+  assert.equal(retry.code, 0, retry.out + retry.err);
+  assert.ok(inside(path.join(w.skills, '100x'), w.copy));
+  const undo = run(box, npx, '--uninstall', '--json');
+  assert.equal(undo.code, 0, undo.out + undo.err);
+  assert.ok(!fs.existsSync(w.copy));
+});
 
 test('retry claims the first npx copy even when the process stopped before recording edits', (t) => {
   const box = sandbox();
@@ -586,6 +604,30 @@ test('a second stale-lock reclaimer cannot displace the new live owner', (t) => 
   assert.deepEqual(list(home), []);
 });
 
+test('a paused pid writer keeps its claim until the complete pid is published', (t) => {
+  const box = sandbox();
+  t.after(box.cleanup);
+  const home = where(box).home;
+  const lock = path.join(home, 'install.lock');
+  const write = fs.writeFileSync;
+  let paused = false;
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(fs, 'writeFileSync', (file, ...args) => {
+    if (!paused && typeof file === 'number' && args[0] === String(process.pid)) {
+      paused = true;
+      const old = new Date(Date.now() - 60_000);
+      fs.utimesSync(lock, old, old);
+      assert.throws(() => lockInstall(home, { waitMs: 300 }), /another 100x install/);
+    }
+    return write(file, ...args);
+  });
+  const owner = lockInstall(home);
+  assert.ok(paused);
+  assert.equal(fs.readFileSync(path.join(lock, 'pid'), 'utf8'), String(process.pid));
+  owner.release();
+  assert.ok(!fs.existsSync(home));
+});
+
 test('a process stopped immediately after opening the pid file leaves a recoverable lock', (t) => {
   const box = sandbox();
   t.after(() => box.cleanup());
@@ -597,15 +639,18 @@ test('a process stopped immediately after opening the pid file leaves a recovera
     const open = fs.openSync;
     fs.openSync = (file, ...args) => {
       const fd = open(file, ...args);
-      if (file === process.argv[2]) process.exit(77);
+      if (String(file).includes('publish-') && args[0] === 'wx') process.exit(77);
       return fd;
     };
     lockInstall(process.argv[1]);
   `, home, pid]);
   assert.equal(stopped.status, 77, stopped.stderr.toString());
-  assert.equal(fs.statSync(pid).size, 0);
+  assert.ok(!fs.existsSync(pid));
+  const lock = path.dirname(pid);
+  const staged = list(lock).find((name) => name.startsWith('publish-'));
+  assert.equal(fs.statSync(path.join(lock, staged, 'pid')).size, 0);
   const old = new Date(Date.now() - 60_000);
-  fs.utimesSync(pid, old, old);
+  fs.utimesSync(lock, old, old);
   const retry = lockInstall(home, { waitMs: 1000 });
   assert.equal(fs.readFileSync(pid, 'utf8'), String(process.pid));
   retry.release();
@@ -661,6 +706,12 @@ test('the install lock waits for a run that is there, takes over one that is gon
     fs.utimesSync(path.join(home, 'install.lock'), old, old);
     lockInstall(home, { waitMs: 600 }).release();
     assert.deepEqual(list(home), [], 'the lock folder is gone');
+    const empty = path.join(home, 'install.lock', 'pid');
+    fs.mkdirSync(path.dirname(empty));
+    fs.writeFileSync(empty, '');
+    fs.utimesSync(empty, old, old);
+    lockInstall(home, { waitMs: 600 }).release();
+    assert.deepEqual(list(home), [], 'a legacy empty pid is recoverable');
   } finally {
     said.mock.restore();
   }
