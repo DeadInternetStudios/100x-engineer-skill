@@ -71,7 +71,7 @@ Long runs use your Claude plan and may incur charges. Agree on limits first. Gri
 
 ## Network access
 
-- Claude Code obtains the plugin from the marketplace source. You download the verified CLI archive from GitHub Releases. Optional browser setup downloads Playwright 1.65.1 and playwright-core from npm with package scripts disabled. The installer checks the pinned SHA-512 package hashes before downloading the corresponding Chromium build from Playwright’s distribution servers into `~/.100x/claude-browser/`.
+- Claude Code obtains the plugin from the marketplace source. You download the verified CLI archive from GitHub Releases. Optional browser setup downloads Playwright 1.66.1 and playwright-core from npm with package scripts disabled. The installer checks the pinned SHA-512 package hashes before downloading the corresponding Chromium build from Playwright’s distribution servers into `~/.100x/claude-browser/`.
 - Your model host processes the brief, files, screenshots and tool output shared with your Claude session, including material you authorize for review. The plugin has no analytics or separate review service. Its guides are bundled files.
 - Screenshot checks use an approved local test app at `http://127.0.0.1` on one explicit port. The capture browser restricts requests to that origin. The app’s own server and approved test code can have effects beyond the browser. Use synthetic data. Freshness and asset checks read local files. Live integrations and uploads are yours to test separately.
 

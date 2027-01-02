@@ -105,7 +105,7 @@ In short:
 
 **Network.** The tool has no analytics and sends nothing to a server of its own. The only server it starts listens on `127.0.0.1`.
 
-- `100x browsers` downloads Playwright 1.65.1 from npm and Chromium from Playwright's download host. `100x helper setup` downloads `@cursor/sdk` 1.4.2 from npm. Both pin the exact version and the SHA-512 of every package, run npm with scripts off, and remove a package whose hash differs (`lib/pins.mjs`, `test/pins.test.mjs`).
+- `100x browsers` downloads Playwright 1.66.1 from npm and Chromium from Playwright's download host. `100x helper setup` downloads `@cursor/sdk` 1.4.2 from npm. Both pin the exact version and the SHA-512 of every package, run npm with scripts off, and remove a package whose hash differs (`lib/pins.mjs`, `test/pins.test.mjs`).
 - `100x helper login` and `100x helper run` talk to Cursor through its SDK, on your account.
 - `100x upstream` reads GitHub through `gh`.
 - `100x shots <address>` opens the address in Chromium. It is usually your own dev server, or a preview address. The standalone browser can make network requests, submit forms and change server data. Review the steps first.
