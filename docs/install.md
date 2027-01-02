@@ -113,7 +113,7 @@ On Windows, in PowerShell:
 }
 ```
 
-Confirm that `100x claude version` on your PATH prints the same version. Stop if it does not. In your chosen project run `100x claude doctor`. For signed evidence, run `100x claude prepare` once to create or reuse the private key in `~/.100x/audit.key`. A screenshot check is optional. Only you run `100x claude browsers --install` to add the pinned browser. Both `100x claude browsers` and `100x claude browsers --check` just check readiness.
+Confirm that `100x claude version` on your PATH prints the same version. Stop if it does not. In your chosen project run `100x claude doctor`. For signed evidence, run `100x claude prepare` once to create or reuse the private key in `~/.100x/audit.key`. A screenshot check is optional. Only you run `100x claude browsers --install` to add the pinned browser. When a release pins a newer browser, delete `~/.100x/claude-browser/` yourself before you run it again, because the command never replaces a folder that is already there. Both `100x claude browsers` and `100x claude browsers --check` just check readiness.
 
 The [Claude privacy guide](claude-privacy.md) describes the local files, network access and removal. The remaining installation options on this page refer to the standalone skills.
 
@@ -125,7 +125,7 @@ Uninstall uses `install.json` to remove recorded links, untouched project copies
 
 For versions published to npm, use `npm view 100x-engineer-skill@<version> dist.integrity` to inspect the registry's checksum for that version. The package page links any npm provenance to the workflow run and commit that built it.
 
-What 100x downloads later is pinned too. `100x browsers` installs Playwright 1.65.1 and `100x helper setup` installs `@cursor/sdk` 1.4.2. The tool holds an exact version and the npm integrity hash (SHA-512) for every package in both: Playwright and playwright-core, and the SDK with its dependencies, its zod peer and the platform package for your machine. It asks npm for each of them by exact name, so a range that the SDK publishes cannot pick a newer release. It installs with package scripts off (`--ignore-scripts`), so nothing from a package runs during the install, and checks every hash right after. Only then does it run a browser download or the helper. On a mismatch it deletes the package from `node_modules`, from the prefix's `package.json` and from both lockfiles, so a later install cannot bring it back, and stops. The browser build is the one that Playwright version names.
+What 100x downloads later is pinned too. `100x browsers` installs Playwright 1.66.1 and `100x helper setup` installs `@cursor/sdk` 1.4.2. The tool holds an exact version and the npm integrity hash (SHA-512) for every package in both: Playwright and playwright-core, and the SDK with its dependencies, its zod peer and the platform package for your machine. It asks npm for each of them by exact name, so a range that the SDK publishes cannot pick a newer release. It installs with package scripts off (`--ignore-scripts`), so nothing from a package runs during the install, and checks every hash right after. Only then does it run a browser download or the helper. On a mismatch it deletes the package from `node_modules`, from the prefix's `package.json` and from both lockfiles, so a later install cannot bring it back, and stops. The browser build is the one that Playwright version names.
 
 ### Check where a release was built
 

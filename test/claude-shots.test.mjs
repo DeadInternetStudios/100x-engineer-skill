@@ -58,7 +58,7 @@ async function localServer(t, handler) {
 function fakeProjectPlaywright(project) {
   const fake = path.join(project, 'node_modules', 'playwright');
   fs.mkdirSync(fake, { recursive: true });
-  fs.writeFileSync(path.join(fake, 'package.json'), '{"name":"playwright","version":"1.65.1"}');
+  fs.writeFileSync(path.join(fake, 'package.json'), '{"name":"playwright","version":"1.66.1"}');
   fs.writeFileSync(path.join(fake, 'index.js'), 'require("fs").writeFileSync("playwright-ran", "bad"); module.exports = { chromium: {} };');
 }
 
